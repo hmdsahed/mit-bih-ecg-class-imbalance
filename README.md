@@ -1,0 +1,47 @@
+# MIT-BIH ECG: class imbalance in subject-independent heartbeat classification
+
+Why do models that score ~92% accuracy on MIT-BIH still miss most S and F beats in **unseen patients**? This repo holds the code, notebooks and results for that question.
+
+Preprint: *The Accuracy Paradox in Medical AI: Evidence from Subject-Independent ECG Arrhythmia Classification* (Preprints.org, 2026). doi: [10.20944/preprints202611.2459.v1](https://doi.org/10.20944/preprints202611.2459.v1)
+
+## Setup
+
+**Mac (M1/M2/M3):**
+```bash
+git clone https://github.com/hmdsahed/mit-bih-ecg-class-imbalance.git
+cd mit-bih-ecg-class-imbalance
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+jupyter lab
+```
+
+**Colab:** open a notebook from GitHub (File → Open notebook → GitHub tab, paste the repo URL). The first cell clones the repo and installs what's missing. Data goes to Google Drive so you only download it once.
+
+GPU: `src.utils.get_device()` picks `cuda` (Colab) → `mps` (Mac) → `cpu`.
+
+## Layout
+
+```
+data/         raw + processed data (not in git, see data/README.md)
+notebooks/    numbered, run in order: 01_preprocess, 02_..., ...
+src/          shared code, imported by notebooks
+  config.py     paths, record lists, DS1/DS2, AAMI mapping
+  data.py       download, filter, segment, RR features
+  features.py   38 features per beat
+  splits.py     de Chazal DS1/DS2, LOSO (43 subjects), inner subject split
+  metrics.py    macro F1, per-class P/R/F1, AP, subject bootstrap CI
+  utils.py      device, seeds, results folder
+results/      one folder per run: <date>_<experiment>/
+docs/         EXPERIMENT_LOG.md, citation notes
+```
+
+## Rules we follow
+
+1. **Split by subject, never by beat.** 201 and 202 are one subject.
+2. **Fit anything (scaler, imputer, threshold, SMOTE) on training subjects only.**
+3. **Report macro F1 and per-class F1**, not just accuracy.
+4. Every run gets a `results/` folder and a line in `docs/EXPERIMENT_LOG.md`.
+
+## Data
+
+MIT-BIH Arrhythmia Database, PhysioNet. See [data/README.md](data/README.md).

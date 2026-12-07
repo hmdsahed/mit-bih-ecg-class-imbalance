@@ -1,0 +1,15 @@
+numpy>=1.26
+pandas>=2.1
+scipy>=1.11
+PyWavelets>=1.5
+wfdb>=4.1
+scikit-learn>=1.4
+xgboost>=2.0
+pyarrow>=14
+matplotlib>=3.8
+seaborn>=0.13
+tqdm>=4.66
+jupyter
+# Deep learning (only needed for CNN experiments). On M3 Mac, pip's default
+# torch wheel already includes MPS support. Colab has torch preinstalled.
+torch>=2.2

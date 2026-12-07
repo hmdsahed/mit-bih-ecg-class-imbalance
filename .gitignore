@@ -1,0 +1,25 @@
+# Data (download it yourself, see data/README.md)
+data/*
+!data/README.md
+
+# Large result artifacts (keep metrics CSVs, figures, configs)
+results/**/*.npy
+results/**/*.npz
+results/**/*.pkl
+results/**/*.joblib
+results/**/*.pt
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
