@@ -586,15 +586,47 @@ if CHECK_AGAINST_06 and FP06 is not None:
         print("PASS: temperature and V threshold match notebook 06.")
 
     if BASELINE_06_DIR is not None:
-        diffs = []
+        # XGBoost (subsample = 0.8) is only bit-identical with the same library version, threads and input file.
+        # So compare our seed-42 probabilities with 06's seed 42 against the yardstick of 06's own seed-to-seed spread.
+        prob_rows = []
         for s, f in FOLDS.items():
             d06 = np.load(Path(BASELINE_06_DIR) / f"{MODEL}_fold{FOLD_OF[s]:02d}_subject_{s}.npz", allow_pickle=False)
-            k42 = list(d06["seeds"]).index(SEED)
+            seeds06 = list(d06["seeds"]); k42 = seeds06.index(SEED)
             order = np.argsort(f["all_rows"]); o06 = np.argsort(d06["test_rows"])
-            assert np.array_equal(f["all_rows"][order], d06["test_rows"][o06])
-            diffs.append(np.abs(f["raw_all_probs"][order] - d06["probs_seed"][k42][o06]).max())
-        print(f"Max |prob diff| vs notebook 06 seed {SEED}: {max(diffs):.2e}")
-        assert max(diffs) < 0.02, "Probabilities differ from notebook 06"
+            assert np.array_equal(f["all_rows"][order], d06["test_rows"][o06]), f"{s}: beats differ from notebook 06"
+            p13 = f["raw_all_probs"][order].astype(np.float64)
+            P06 = d06["probs_seed"][:, o06].astype(np.float64)
+            tau06 = float(fp06.loc[s, "v_threshold"])
+            pred06 = apply_v_threshold(P06[k42], tau06)
+            r = {"subject": s, "beats": len(p13),
+                 "mean_abs_13_vs_06": np.abs(p13 - P06[k42]).mean(), "p99_abs_13_vs_06": np.percentile(np.abs(p13 - P06[k42]), 99),
+                 "max_abs_13_vs_06": np.abs(p13 - P06[k42]).max(),
+                 "class_agree_13_vs_06": (apply_v_threshold(p13, float(f["tau"][i0])) == pred06).mean()}
+            others = [j for j in range(len(seeds06)) if j != k42]
+            if others:                                                    # 06's own seed-to-seed spread on the same beats
+                r["mean_abs_06_seed_vs_seed"] = np.mean([np.abs(P06[j] - P06[k42]).mean() for j in others])
+                r["p99_abs_06_seed_vs_seed"] = np.mean([np.percentile(np.abs(P06[j] - P06[k42]), 99) for j in others])
+                r["max_abs_06_seed_vs_seed"] = np.mean([np.abs(P06[j] - P06[k42]).max() for j in others])
+                r["class_agree_06_seed_vs_seed"] = np.mean([(apply_v_threshold(P06[j], tau06) == pred06).mean() for j in others])
+            prob_rows.append(r)
+        PROBCHK = pd.DataFrame(prob_rows)
+        display(PROBCHK.round(4))
+        w = PROBCHK["beats"] / PROBCHK["beats"].sum()
+        m13 = float((w * PROBCHK["mean_abs_13_vs_06"]).sum()); a13 = float((w * PROBCHK["class_agree_13_vs_06"]).sum())
+        print(f"Notebook 13 vs 06 (seed {SEED}): mean |prob diff| {m13:.4f}, class agreement {a13:.2%}")
+        if "mean_abs_06_seed_vs_seed" in PROBCHK:
+            mseed = float((w * PROBCHK["mean_abs_06_seed_vs_seed"]).sum()); aseed = float((w * PROBCHK["class_agree_06_seed_vs_seed"]).sum())
+            print(f"Notebook 06 seed vs seed (yardstick): mean |prob diff| {mseed:.4f}, class agreement {aseed:.2%}")
+            if m13 < 1e-4:
+                print("PASS: probabilities are identical to notebook 06.")
+            else:
+                assert m13 <= 2 * mseed + 0.002 and a13 >= aseed - 0.01, (
+                    "k = 0 differs from notebook 06 by more than 06's own seed-to-seed noise. Likely cause: a different feature file "
+                    "than 06 used (06 read artifacts/v6/X_candidate_v6 from notebook 05). Point FEATURE_FILE to that folder.")
+                print("PASS: the difference from notebook 06 is within 06's own seed-to-seed noise "
+                      "(not bit-identical, as expected with another xgboost version or thread count).")
+        else:
+            assert m13 <= 0.01 and a13 >= 0.98, "Probabilities differ from notebook 06"
 
     if MODE == "full" and (RESULTS_06 / "pooled_metrics.csv").exists():
         rows_all = np.concatenate([f["all_rows"] for f in FOLDS.values()])
