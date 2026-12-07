@@ -1,0 +1,13 @@
+model,scope,false_F_total,N_to_F,S_to_F,V_to_F
+M1_RF,fold 208,1,0,0,1
+M1_RF,fold 213,0,0,0,0
+M1_RF,outside key (41 subjects),1142,1083,32,27
+M2_LogReg,fold 208,178,68,0,110
+M2_LogReg,fold 213,111,1,0,110
+M2_LogReg,outside key (41 subjects),11949,11277,201,471
+M3_XGB,fold 208,16,12,0,4
+M3_XGB,fold 213,49,1,0,48
+M3_XGB,outside key (41 subjects),5080,4906,44,130
+M4_XGB_morph,fold 208,10,0,0,10
+M4_XGB_morph,fold 213,1,0,0,1
+M4_XGB_morph,outside key (41 subjects),9946,9313,121,512

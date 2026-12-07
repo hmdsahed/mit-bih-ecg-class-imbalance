@@ -1,0 +1,22 @@
+{
+  "notebook": "07_headroom_oracle_power_analysis",
+  "created_local_date": "2026-11-27",
+  "run_dir": "artifacts/baseline_loso_v6_fixed/run_6d7cdf0a9f",
+  "candidate_models": [
+    "M1_RF",
+    "M3_XGB"
+  ],
+  "subjects": 43,
+  "aligned_beats": 100693,
+  "bootstrap_reps": 10000,
+  "split_reps": 500,
+  "power_reps": 5000,
+  "power_estimand": "paired pooled V-F1 difference using subject-cluster bootstrap error distribution",
+  "target_gains": [
+    0.005,
+    0.01,
+    0.015
+  ],
+  "analysis_only_no_refit": true,
+  "note": "Record any protocol amendment separately with date and rationale."
+}

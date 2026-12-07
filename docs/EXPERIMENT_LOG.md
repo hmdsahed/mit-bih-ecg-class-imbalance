@@ -1,7 +1,20 @@
 # Experiment log
 
-One line per run. Newest at the bottom.
+One line per run. Newest at the bottom. Notebooks are in `notebooks/`, outputs in `results/`. Full audit of runs before 2026-12-07: [AUDIT_2026-12-07.md](AUDIT_2026-12-07.md).
 
 | Date | What ran | Key result | Next step |
 |---|---|---|---|
-| 2026-12-07 | Repo scaffold | - | Run `01_preprocess`, check beat counts match preprint (100,693) |
+| 2026-11-14 | archive/01 data inspection, ADF/KPSS, rolling variance | ADF rejects unit root 48/48; KPSS rejects stationarity 19/48 | Exploratory only |
+| 2026-11-21 | archive/02 model selection + design (RF/XGB/SVM/CNN, subject split) | Subject-independent macro-F1 0.31–0.40; edge-corrected signal best | Freeze protocol |
+| 2026-11-22 | archive/03 protocol audit, archive/04 draft, 05 preprocessing v6 | 44 records / 43 subjects / 100,693 beats; 38 features | Baselines |
+| 2026-11-22 | 06 LOSO (first two versions, not kept) | Superseded: SVM probabilities broken, threshold seed-dependent | Use 06 (fixed) |
+| 2026-11-27 | 06 LOSO, 4 models × 3 seeds (run 6d7cdf0a9f) | Acc 0.93 vs bal-acc 0.49. V-F1 RF 0.874 / XGB 0.852. S-F1 ≤ 0.27. F-F1 ≤ 0.04 | Headroom check |
+| 2026-11-27 | 07 headroom (oracle + cross-block selector) | Oracle gain +0.007 V-F1; realistic selector 0.000 | Drop model-selector idea |
+| 2026-11-30 | 08 F distribution audit | 208 + 213 = 91.5% of F beats | Audit F on existing preds |
+| 2026-11-30 | 09 LOSO F audit | F-AP 0.23–0.51 on 208/213, 0.001–0.002 elsewhere | Within-patient test |
+| 2026-11-30 | Experiment 01 class weighting (not kept) | Did not run; design not comparable to 06 | Rerun 06 with `CLASS_WEIGHT_MODE="none"` |
+| 2026-12-05 | 10 within-patient 208/213, v3–v7 (not kept) | **Invalid**: loader zeroed all features (AP = prevalence) | Fixed in v8 |
+| 2026-12-05 | 11 SFV vs N, within-patient vs other subjects (23 subjects) | AP 0.91–0.97 within vs 0.70–0.89 other subjects | Patient-shift framing |
+| 2026-12 | 12 XGB subject-aware weighting ablation | Macro-F1 ≈ unchanged (0.50–0.51); bal-acc 0.53→0.58, F-F1 0.01→0.04. Settings tuned on outer LOSO → exploratory | Paired rerun inside 06 |
+| 2026-12-07 | Audit of all past work | 1 critical bug (nb10), preprint tables need regenerating from 06 | Run nb10 v8 |
+| 2026-12-07 | 10 within-patient 208/213 **v8** | F-AP within-patient 0.87–0.93 (208), 0.80–0.85 (213) vs LOSO 0.22–0.39 on same beats; shuffled control 0.08–0.22 | Run sections 6–9 for CIs; patient-adaptation experiment |
