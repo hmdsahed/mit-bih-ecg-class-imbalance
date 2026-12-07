@@ -561,7 +561,8 @@ if CHECK_AGAINST_06:
         check_rows.append({"subject": s, "T_06": fp06.loc[s, "temperature"], "T_13": float(f["T"][i0]),
                            "tau_06": fp06.loc[s, "v_threshold"], "tau_13": float(f["tau"][i0])})
     if PRED06_PATH is not None:                                   # 06 strategy prediction = 3-seed average, so expect high, not perfect, agreement
-        p06 = pd.read_pickle(PRED06_PATH).query("model == @MODEL").set_index("row")
+        p06 = pd.read_pickle(PRED06_PATH)
+        p06 = p06[p06["model"] == MODEL].set_index("row")
         agree = []
         for s, f in FOLDS.items():
             pred13 = np.asarray(CLASS_NAMES)[apply_v_threshold(f["raw_all_probs"].astype(np.float64), f["tau"][i0])]
@@ -635,7 +636,8 @@ if CHECK_AGAINST_06 and FP06 is not None:
         rows_all = np.concatenate([f["all_rows"] for f in FOLDS.values()])
         pred_all = np.concatenate([apply_v_threshold(f["raw_all_probs"].astype(np.float64), f["tau"][i0]) for f in FOLDS.values()])
         ours = pooled_core(Y_IDX[rows_all], pred_all)
-        pm = pd.read_csv(RESULTS_06 / "pooled_metrics.csv").query("model == @MODEL")
+        pm = pd.read_csv(RESULTS_06 / "pooled_metrics.csv")
+        pm = pm[pm["model"] == MODEL]
         seed_rows = pm[pm["variant"].str.startswith("seed")]
         pm06 = seed_rows[seed_rows["variant"] == f"seed {SEED}"].iloc[0]
         cmp = pd.DataFrame({"notebook_06": [pm06[c] for c in ours], "notebook_13_k0": list(ours.values()),
