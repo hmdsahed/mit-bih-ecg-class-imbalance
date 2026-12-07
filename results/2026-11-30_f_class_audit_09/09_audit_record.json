@@ -1,0 +1,163 @@
+{
+  "notebook": "09_existing_LOSO_F_fold_audit",
+  "created_utc": "2026-11-30T08:54:15+00:00",
+  "run_dir": "artifacts/baseline_loso_v6_fixed/run_6d7cdf0a9f",
+  "models": [
+    "M1_RF",
+    "M2_LogReg",
+    "M3_XGB",
+    "M4_XGB_morph"
+  ],
+  "tiers": {
+    "A": [
+      "208",
+      "213"
+    ],
+    "B": [
+      "108",
+      "109",
+      "114",
+      "124",
+      "200",
+      "201_202",
+      "203",
+      "205",
+      "210",
+      "214",
+      "215",
+      "219",
+      "223",
+      "233"
+    ],
+    "C_count": 27
+  },
+  "tier_summary": [
+    {
+      "tier": "Tier A (208, 213)",
+      "subjects": 2,
+      "beats": 6201,
+      "F_beats": 734,
+      "non_F_beats": 5467,
+      "F_prevalence_pct": 11.836800516045798
+    },
+    {
+      "tier": "Tier B (other F-bearing)",
+      "subjects": 14,
+      "beats": 36228,
+      "F_beats": 68,
+      "non_F_beats": 36160,
+      "F_prevalence_pct": 0.18770012145301976
+    },
+    {
+      "tier": "Tier C (no F)",
+      "subjects": 27,
+      "beats": 58264,
+      "F_beats": 0,
+      "non_F_beats": 58264,
+      "F_prevalence_pct": 0.0
+    },
+    {
+      "tier": "Outside key (B + C)",
+      "subjects": 41,
+      "beats": 94492,
+      "F_beats": 68,
+      "non_F_beats": 94424,
+      "F_prevalence_pct": 0.07196376412818016
+    },
+    {
+      "tier": "All",
+      "subjects": 43,
+      "beats": 100693,
+      "F_beats": 802,
+      "non_F_beats": 99891,
+      "F_prevalence_pct": 0.7964803908911245
+    }
+  ],
+  "outside_key_prevalence": 0.0007196376412818016,
+  "highest_pooled_F_AP_model": "M2_LogReg",
+  "highest_outside_key_F_AP_model": "M2_LogReg",
+  "comparison": [
+    {
+      "model": "M2_LogReg",
+      "F_AP_pooled_all43 (primary)": 0.085917,
+      "F_AP_fold208": 0.511703,
+      "F_AP_fold213": 0.25081,
+      "F_AP_outside_key": 0.001958,
+      "outside_key_AP_CI95": "[0.0006, 0.0060]",
+      "outside_key_lift": 2.720155,
+      "F_recall_fold208": 0.467742,
+      "F_recall_fold213": 0.248619,
+      "F_recall_outside_key": 0.411765,
+      "false_F_per_1000_outside_key": 126.546217,
+      "recall_at_1_false_per_1000_key": 0.133515,
+      "recall_at_1_false_per_1000_outside": 0.0,
+      "pooled_V_F1": 0.65277,
+      "pooled_S_F1": 0.270709
+    },
+    {
+      "model": "M3_XGB",
+      "F_AP_pooled_all43 (primary)": 0.012675,
+      "F_AP_fold208": 0.360417,
+      "F_AP_fold213": 0.30651,
+      "F_AP_outside_key": 0.00127,
+      "outside_key_AP_CI95": "[0.0005, 0.0025]",
+      "outside_key_lift": 1.76542,
+      "F_recall_fold208": 0.018817,
+      "F_recall_fold213": 0.049724,
+      "F_recall_outside_key": 0.147059,
+      "false_F_per_1000_outside_key": 53.799881,
+      "recall_at_1_false_per_1000_key": 0.004087,
+      "recall_at_1_false_per_1000_outside": 0.0,
+      "pooled_V_F1": 0.851876,
+      "pooled_S_F1": 0.234074
+    },
+    {
+      "model": "M1_RF",
+      "F_AP_pooled_all43 (primary)": 0.008784,
+      "F_AP_fold208": 0.480451,
+      "F_AP_fold213": 0.234376,
+      "F_AP_outside_key": 0.001058,
+      "outside_key_AP_CI95": "[0.0005, 0.0019]",
+      "outside_key_lift": 1.46966,
+      "F_recall_fold208": 0.0,
+      "F_recall_fold213": 0.0,
+      "F_recall_outside_key": 0.0,
+      "false_F_per_1000_outside_key": 12.094383,
+      "recall_at_1_false_per_1000_key": 0.002725,
+      "recall_at_1_false_per_1000_outside": 0.0,
+      "pooled_V_F1": 0.87441,
+      "pooled_S_F1": 0.155155
+    },
+    {
+      "model": "M4_XGB_morph",
+      "F_AP_pooled_all43 (primary)": 0.006828,
+      "F_AP_fold208": 0.457295,
+      "F_AP_fold213": 0.188038,
+      "F_AP_outside_key": 0.000945,
+      "outside_key_AP_CI95": "[0.0004, 0.0023]",
+      "outside_key_lift": 1.312951,
+      "F_recall_fold208": 0.067204,
+      "F_recall_fold213": 0.002762,
+      "F_recall_outside_key": 0.191176,
+      "false_F_per_1000_outside_key": 105.33339,
+      "recall_at_1_false_per_1000_key": 0.002725,
+      "recall_at_1_false_per_1000_outside": 0.0,
+      "pooled_V_F1": 0.658182,
+      "pooled_S_F1": 0.255644
+    }
+  ],
+  "settings": {
+    "FPR_targets_per_1000": [
+      0.1,
+      0.5,
+      1.0,
+      5.0
+    ],
+    "bootstrap_reps": 1000,
+    "key_subjects": [
+      "208",
+      "213"
+    ]
+  },
+  "analysis_only_no_model_training": true
+}

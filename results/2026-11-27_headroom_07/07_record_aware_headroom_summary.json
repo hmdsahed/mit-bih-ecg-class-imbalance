@@ -1,0 +1,39 @@
+{
+  "run_dir": "./artifacts/baseline_loso_v6_fixed/run_6d7cdf0a9f",
+  "n_subjects": 43,
+  "n_beats": 100693,
+  "fixed_M1_pooled_V_F1": 0.8744103773584906,
+  "fixed_M3_pooled_V_F1": 0.8518760432542275,
+  "fixed_M1_minus_M3": 0.022534334104263087,
+  "fixed_difference_subject_bootstrap_CI": [
+    -0.0027969202471840814,
+    0.0205998763648218,
+    0.06400012091939099
+  ],
+  "label_informed_pooled_oracle_F1": 0.8811375249944456,
+  "oracle_gain_over_best_fixed": 0.006727147635955055,
+  "oracle_gain_conditional_bootstrap_CI": [
+    0.0026853857150016813,
+    0.006413602477774449,
+    0.01292014368002034
+  ],
+  "crossblock_eligible_subjects": 24,
+  "crossblock_beat_weighted_selected_F1": 0.8745642876566709,
+  "crossblock_beat_weighted_M1_F1": 0.8750092394116342,
+  "crossblock_beat_weighted_M3_F1": 0.8545162702466074,
+  "crossblock_gain_over_best_fixed": -0.0004449517549632853,
+  "crossblock_gain_subject_bootstrap_CI": [
+    -0.006218713057338463,
+    -0.0006181603095607446,
+    0.00594243556659752
+  ],
+  "crossblock_subject_equal_selected_mean_F1": 0.7581436762836491,
+  "crossblock_subject_equal_M1_mean_F1": 0.7576513219467064,
+  "crossblock_subject_equal_M3_mean_F1": 0.7356162658539261,
+  "seed_noise_reference": 0.0006469920960000541,
+  "crossblock_gain_minus_seed_noise": -0.0010919438509633395,
+  "n_blocks_per_record": 4,
+  "minimum_V_support_in_selection_chunk": 5,
+  "formal_power_analysis": false,
+  "analysis_only_no_refit": true
+}

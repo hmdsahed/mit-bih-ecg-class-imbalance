@@ -1,0 +1,112 @@
+{
+  "config_id": "6d7cdf0a9f",
+  "run_scope": "full",
+  "config": {
+    "models": {
+      "M1_RF": {
+        "kind": "rf",
+        "features": "all"
+      },
+      "M2_LogReg": {
+        "kind": "lr",
+        "features": "all"
+      },
+      "M3_XGB": {
+        "kind": "xgb",
+        "features": "all"
+      },
+      "M4_XGB_morph": {
+        "kind": "xgb",
+        "features": "morph"
+      }
+    },
+    "hyperparameters": {
+      "rf": {
+        "n_estimators": 300,
+        "max_features": "sqrt",
+        "min_samples_leaf": 2
+      },
+      "xgb": {
+        "n_estimators": 300,
+        "max_depth": 4,
+        "learning_rate": 0.05,
+        "subsample": 0.8,
+        "colsample_bytree": 0.8,
+        "reg_lambda": 2.0,
+        "min_child_weight": 2
+      },
+      "lr": {
+        "C": 1.0,
+        "max_iter": 500
+      }
+    },
+    "seeds": [
+      42,
+      123,
+      2026
+    ],
+    "inner_oof_seeds": [
+      42
+    ],
+    "n_inner_folds": 5,
+    "inner_split_seed": 20261121,
+    "class_weight_mode": "balanced",
+    "temperature_bounds": [
+      0.05,
+      20.0
+    ],
+    "threshold_grid": [
+      0.02,
+      0.98,
+      97
+    ],
+    "features": [
+      "amplitude_max",
+      "amplitude_min",
+      "amplitude_range",
+      "amplitude_mean",
+      "amplitude_std",
+      "amplitude_rms",
+      "qrs_max",
+      "qrs_min",
+      "qrs_range",
+      "qrs_energy",
+      "derivative_mean_abs",
+      "derivative_std",
+      "derivative_max_abs",
+      "wavelet_cA4_std",
+      "wavelet_cA4_mean",
+      "wavelet_cA4_entropy",
+      "wavelet_cA4_max_abs",
+      "wavelet_cD4_std",
+      "wavelet_cD4_mean",
+      "wavelet_cD4_entropy",
+      "wavelet_cD4_max_abs",
+      "wavelet_cD3_std",
+      "wavelet_cD3_mean",
+      "wavelet_cD3_entropy",
+      "wavelet_cD3_max_abs",
+      "wavelet_cD2_std",
+      "wavelet_cD2_mean",
+      "wavelet_cD2_entropy",
+      "wavelet_cD2_max_abs",
+      "wavelet_cD1_std",
+      "wavelet_cD1_mean",
+      "wavelet_cD1_entropy",
+      "wavelet_cD1_max_abs",
+      "rr_previous",
+      "rr_next",
+      "rr_median_previous_10",
+      "rr_previous_ratio",
+      "rr_next_ratio"
+    ],
+    "manifest_created": "2026-11-22T09:47:14+00:00"
+  },
+  "created_utc": "2026-11-27T05:18:12+00:00",
+  "versions": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1"
+  }
+}
