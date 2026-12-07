@@ -1,0 +1,71 @@
+{
+  "notebook": "13_patient_adaptation",
+  "mode": "quick",
+  "config_id": "40ce5b97ad",
+  "synthetic_data": false,
+  "model": "M3_XGB",
+  "patients": [
+    "208",
+    "213",
+    "201_202",
+    "232",
+    "209",
+    "222",
+    "119",
+    "233"
+  ],
+  "k_grid": [
+    0,
+    25,
+    100
+  ],
+  "arms": {
+    "add_w1": {
+      "features": "raw",
+      "upweight": 1,
+      "label": "Add k beats (weight 1)"
+    },
+    "add_w20": {
+      "features": "raw",
+      "upweight": 20,
+      "label": "Add k beats (weight x20)"
+    },
+    "norm_add_w20": {
+      "features": "norm",
+      "upweight": 20,
+      "label": "Patient-relative features + k beats (x20)"
+    }
+  },
+  "calibrate_per_k": false,
+  "test_beats": 20951,
+  "checked_against_06": true,
+  "loso_k0": {
+    "macro_F1": 0.504946095566236,
+    "S_F1": 0.2800199302441455,
+    "V_F1": 0.8935449735449735,
+    "F_F1": 0.01863102470635885,
+    "F_AP": 0.05743345164777781
+  },
+  "best_arm_at_k100": {
+    "arm": "norm_add_w20",
+    "macro_F1": 0.7856588801937977,
+    "S_F1": 0.7648648648648648,
+    "V_F1": 0.9182517199514366,
+    "F_F1": 0.5046594982078854,
+    "F_AP": 0.5703040309394957
+  },
+  "created_utc": "2026-12-07T12:58:07+00:00",
+  "versions": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1",
+    "xgboost": "3.4.1"
+  },
+  "limitations": [
+    "One model seed (42); notebook 06 averaged three seeds.",
+    "Without CALIBRATE_PER_K, adapted models reuse the k = 0 temperature and V threshold; AP and recall at fixed false alarms do not depend on them.",
+    "Signal-level median/IQR scaling (notebook 05) uses the whole record (label-free), as in all earlier notebooks.",
+    "rr_next uses the next beat: offline benchmark.",
+    "F results rest on two patients (208, 213)."
+  ]
+}
