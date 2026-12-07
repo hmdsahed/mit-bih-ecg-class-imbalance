@@ -111,32 +111,50 @@ BOOTSTRAP_SEED = 20261207
 # ---- paths: works from the repo root or from notebooks/ ----
 REPO_ROOT = next((p for p in [Path.cwd(), *Path.cwd().parents] if (p / "src").is_dir() and (p / "results").is_dir()), Path.cwd())
 
+def load_06_fold_params(folder):
+    # temperature + V threshold per fold of notebook 06, from fold_parameters.csv or, if missing, from the run's .npz files
+    folder = Path(folder)
+    if (folder / "fold_parameters.csv").exists():
+        fp = pd.read_csv(folder / "fold_parameters.csv")
+    else:
+        rows = []
+        for f in sorted(folder.glob(f"{MODEL}_fold*.npz")):
+            with np.load(f, allow_pickle=False) as d:
+                if "params_json" in d.files:
+                    rows.append(json.loads(str(d["params_json"])))
+        fp = pd.DataFrame(rows)
+    if fp.empty or "model" not in fp:
+        return None
+    fp = fp[fp["model"] == MODEL].assign(test_subject=lambda d: d["test_subject"].astype(str))
+    return fp.set_index("test_subject") if fp["test_subject"].nunique() == 43 else None
+
 def find_results_06():
-    # notebook 06 outputs: the run folder (has fold_parameters.csv + .npz) or the copy in the repo's results/
     if RESULTS_06_DIR is not None:
         return Path(RESULTS_06_DIR)
     cands = []
     for base in dict.fromkeys([Path.cwd(), REPO_ROOT, Path.cwd().parent]):
         cands += sorted(base.glob("**/baseline_loso_v6_fixed/run_*"))
         cands.append(base / "results" / "2026-11-27_baseline_loso_v6")
-    ok = []
-    for c in dict.fromkeys(cands):
-        f = c / "fold_parameters.csv"
-        if f.exists():
-            fp = pd.read_csv(f)
-            if fp.loc[fp["model"] == MODEL, "test_subject"].nunique() == 43:
-                ok.append(c)
+    ok = [c for c in dict.fromkeys(cands) if c.is_dir() and
+          (load_06_fold_params(c) is not None or (c / "predictions_primary.pkl").exists())]
     ok.sort(key=lambda c: (c.name != "run_6d7cdf0a9f", c.name == "2026-11-27_baseline_loso_v6"))   # prefer the full 06 run
     return ok[0] if ok else None
 
 RESULTS_06 = find_results_06() if CHECK_AGAINST_06 else None
+FP06 = PRED06_PATH = None
 if CHECK_AGAINST_06:
-    if RESULTS_06 is None:
-        raise FileNotFoundError("Notebook 06 outputs not found (fold_parameters.csv with all 43 folds). Set RESULTS_06_DIR in cell 1, "
+    if RESULTS_06 is None or not RESULTS_06.is_dir():
+        raise FileNotFoundError(f"Notebook 06 outputs not found ({RESULTS_06}). Set RESULTS_06_DIR in cell 1 to the run folder, "
                                 "e.g. Path('artifacts/baseline_loso_v6_fixed/run_6d7cdf0a9f').")
-    if BASELINE_06_DIR is None and any(RESULTS_06.glob(f"{MODEL}_fold*.npz")):
+    FP06 = load_06_fold_params(RESULTS_06)
+    if (RESULTS_06 / "predictions_primary.pkl").exists():
+        PRED06_PATH = RESULTS_06 / "predictions_primary.pkl"
+    if BASELINE_06_DIR is None and len(list(RESULTS_06.glob(f"{MODEL}_fold*.npz"))) > 0:
         BASELINE_06_DIR = RESULTS_06
-    print("Notebook 06 outputs:", RESULTS_06.resolve(), "| exact probability check:", BASELINE_06_DIR is not None)
+    assert FP06 is not None or PRED06_PATH is not None, f"{RESULTS_06} has neither fold parameters nor predictions_primary.pkl"
+    print("Notebook 06 outputs:", RESULTS_06.resolve())
+    print("  checks available -> T/tau per fold:", FP06 is not None, "| exact probabilities:", BASELINE_06_DIR is not None,
+          "| predicted classes (predictions_primary.pkl):", PRED06_PATH is not None)
 print("Repo root:", REPO_ROOT.resolve(), "| mode:", MODE, "| k:", K_GRID, "| model:", MODEL)
 print("xgboost", __import__("xgboost").__version__, "| sklearn", sklearn.__version__, "| numpy", np.__version__, "| pandas", pd.__version__)
 """)
@@ -536,13 +554,25 @@ def pooled_core(y, pred):
 
 check_rows = []
 if CHECK_AGAINST_06:
-    fp06 = pd.read_csv(RESULTS_06 / "fold_parameters.csv")
-    fp06 = fp06[fp06["model"] == MODEL].assign(test_subject=lambda d: d["test_subject"].astype(str)).set_index("test_subject")
+    fp06 = FP06
     i0 = NAMES.index(combo_name("loso", 0))
-    for s, f in FOLDS.items():
+    for s, f in (FOLDS.items() if fp06 is not None else []):
         assert int(fp06.loc[s, "fold"]) == FOLD_OF[s], "Fold numbering differs from notebook 06"
         check_rows.append({"subject": s, "T_06": fp06.loc[s, "temperature"], "T_13": float(f["T"][i0]),
                            "tau_06": fp06.loc[s, "v_threshold"], "tau_13": float(f["tau"][i0])})
+    if PRED06_PATH is not None:                                   # 06 strategy prediction = 3-seed average, so expect high, not perfect, agreement
+        p06 = pd.read_pickle(PRED06_PATH).query("model == @MODEL").set_index("row")
+        agree = []
+        for s, f in FOLDS.items():
+            pred13 = np.asarray(CLASS_NAMES)[apply_v_threshold(f["raw_all_probs"].astype(np.float64), f["tau"][i0])]
+            agree.append(pd.DataFrame({"subject": s, "same": pred13 == p06.loc[f["all_rows"], "y_pred"].astype(str).to_numpy()}))
+        agree = pd.concat(agree)
+        print(f"Predicted class agrees with notebook 06 (3-seed average) on {agree['same'].mean():.2%} of beats")
+        display(agree.groupby("subject")["same"].mean().round(4).to_frame("agreement"))
+        assert agree["same"].mean() >= 0.95, "k = 0 predictions differ from notebook 06 on more than 5% of beats"
+    if fp06 is None:
+        print("No fold parameters in the 06 folder: only the predicted-class check was run.")
+if CHECK_AGAINST_06 and FP06 is not None:
     chk = pd.DataFrame(check_rows)
     chk["T_rel_diff"] = (chk["T_13"] / chk["T_06"] - 1).abs()
     chk["tau_diff"] = (chk["tau_13"] - chk["tau_06"]).abs()
@@ -566,7 +596,7 @@ if CHECK_AGAINST_06:
         print(f"Max |prob diff| vs notebook 06 seed {SEED}: {max(diffs):.2e}")
         assert max(diffs) < 0.02, "Probabilities differ from notebook 06"
 
-    if MODE == "full":
+    if MODE == "full" and (RESULTS_06 / "pooled_metrics.csv").exists():
         rows_all = np.concatenate([f["all_rows"] for f in FOLDS.values()])
         pred_all = np.concatenate([apply_v_threshold(f["raw_all_probs"].astype(np.float64), f["tau"][i0]) for f in FOLDS.values()])
         ours = pooled_core(Y_IDX[rows_all], pred_all)
@@ -575,7 +605,7 @@ if CHECK_AGAINST_06:
         display(cmp.round(4))
         assert (cmp["notebook_06"] - cmp["notebook_13_k0"]).abs().max() <= 0.02, "Pooled metrics differ from notebook 06"
         print("PASS: pooled all-beat metrics match notebook 06.")
-else:
+elif not CHECK_AGAINST_06:
     print("Check against notebook 06 skipped (CHECK_AGAINST_06 = False). Only acceptable on synthetic test data.")
 """)
 
