@@ -18,3 +18,5 @@ Shuffled-label control AP (mean of 5): 0.08–0.12 (208), 0.09–0.22 (213). The
 Under LOSO, missed F beats are mostly called N (208: 25–82/93, 213: 81–139/140).
 
 `10_within_patient_208_213_diagnostics.png`: the top row shows PR curves (solid = within-patient, dashed = LOSO). The bottom row shows prob_F over the test block, with true F beats as red dots.
+
+This figure is the original output from the run (180 dpi), meant for the manuscript's patient-shift results section.
