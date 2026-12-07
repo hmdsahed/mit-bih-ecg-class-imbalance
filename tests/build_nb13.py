@@ -37,7 +37,8 @@ from pathlib import Path
 # ===================== USER SETTINGS =====================
 MODE = "quick"            # "quick" (8 patients, k = 0/25/100) or "full" (43 patients, all k)
 FEATURE_FILE = None       # None = search. Or e.g. Path("v6/mitdb_features_v6.pkl") or Path("artifacts/v6")
-BASELINE_06_DIR = None    # optional: notebook 06 run folder (run_6d7cdf0a9f, has the .npz files) -> exact probability check
+RESULTS_06_DIR = None     # None = search. Folder with notebook 06 fold_parameters.csv, e.g. Path("artifacts/baseline_loso_v6_fixed/run_6d7cdf0a9f")
+BASELINE_06_DIR = None    # None = use RESULTS_06_DIR if it holds 06's .npz files (exact probability check)
 CHECK_AGAINST_06 = True   # k = 0 must reproduce notebook 06. Keep True on real data
 CALIBRATE_PER_K = False   # True = refit temperature + V threshold for every k by simulated adaptation in the inner folds (about 5x slower)
 N_JOBS = -1               # CPU cores
@@ -109,7 +110,33 @@ BOOTSTRAP_SEED = 20261207
 
 # ---- paths: works from the repo root or from notebooks/ ----
 REPO_ROOT = next((p for p in [Path.cwd(), *Path.cwd().parents] if (p / "src").is_dir() and (p / "results").is_dir()), Path.cwd())
-RESULTS_06 = REPO_ROOT / "results" / "2026-11-27_baseline_loso_v6"
+
+def find_results_06():
+    # notebook 06 outputs: the run folder (has fold_parameters.csv + .npz) or the copy in the repo's results/
+    if RESULTS_06_DIR is not None:
+        return Path(RESULTS_06_DIR)
+    cands = []
+    for base in dict.fromkeys([Path.cwd(), REPO_ROOT, Path.cwd().parent]):
+        cands += sorted(base.glob("**/baseline_loso_v6_fixed/run_*"))
+        cands.append(base / "results" / "2026-11-27_baseline_loso_v6")
+    ok = []
+    for c in dict.fromkeys(cands):
+        f = c / "fold_parameters.csv"
+        if f.exists():
+            fp = pd.read_csv(f)
+            if fp.loc[fp["model"] == MODEL, "test_subject"].nunique() == 43:
+                ok.append(c)
+    ok.sort(key=lambda c: (c.name != "run_6d7cdf0a9f", c.name == "2026-11-27_baseline_loso_v6"))   # prefer the full 06 run
+    return ok[0] if ok else None
+
+RESULTS_06 = find_results_06() if CHECK_AGAINST_06 else None
+if CHECK_AGAINST_06:
+    if RESULTS_06 is None:
+        raise FileNotFoundError("Notebook 06 outputs not found (fold_parameters.csv with all 43 folds). Set RESULTS_06_DIR in cell 1, "
+                                "e.g. Path('artifacts/baseline_loso_v6_fixed/run_6d7cdf0a9f').")
+    if BASELINE_06_DIR is None and any(RESULTS_06.glob(f"{MODEL}_fold*.npz")):
+        BASELINE_06_DIR = RESULTS_06
+    print("Notebook 06 outputs:", RESULTS_06.resolve(), "| exact probability check:", BASELINE_06_DIR is not None)
 print("Repo root:", REPO_ROOT.resolve(), "| mode:", MODE, "| k:", K_GRID, "| model:", MODEL)
 print("xgboost", __import__("xgboost").__version__, "| sklearn", sklearn.__version__, "| numpy", np.__version__, "| pandas", pd.__version__)
 """)
