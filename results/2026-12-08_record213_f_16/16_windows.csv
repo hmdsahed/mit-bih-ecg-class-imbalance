@@ -1,0 +1,3 @@
+window,beats,N,S,V,F,F_in_first_25,F_in_first_50,F_in_first_100,F_in_first_200
+first,0-199,198,1,0,1,0,0,0,1
+first_F,111-310,156,1,8,35,1,1,2,35

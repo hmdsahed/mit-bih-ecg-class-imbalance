@@ -1,0 +1,12 @@
+train,hypothesis,evidence,verdict
+DS1,H1/H2: F labels in the window are what is missing,F-AP / F-F1: k=0 0.446 / 0.000 | first-200 k=200 0.364 / 0.000 | from-first-F k=200 0.792 / 0.547,supported
+LOSO-42,H1/H2: F labels in the window are what is missing,F-AP / F-F1: k=0 0.364 / 0.354 | first-200 k=200 0.382 / 0.310 | from-first-F k=200 0.783 / 0.512,supported
+both,"H3: training set (window none, k=0)",F-AP DS1 0.446 vs LOSO-42 0.364; F-F1 0.000 vs 0.354,matters
+both,"H3: training set (window first, k=200)",F-AP DS1 0.364 vs LOSO-42 0.382; F-F1 0.000 vs 0.310,matters
+both,"H3: training set (window first_F, k=200)",F-AP DS1 0.792 vs LOSO-42 0.783; F-F1 0.547 vs 0.512,small effect
+DS1,"H4: decision rule, window first",F-F1 deployed 0.000 vs best threshold 0.536,threshold problem
+DS1,"H4: decision rule, window first_F",F-F1 deployed 0.547 vs best threshold 0.776,threshold problem
+DS1,"H5: F confused with V more than N (first window, k=200)","F→N 154, F→V 171, F→S 0, F→F 0",supported
+LOSO-42,"H4: decision rule, window first",F-F1 deployed 0.310 vs best threshold 0.499,threshold problem
+LOSO-42,"H4: decision rule, window first_F",F-F1 deployed 0.512 vs best threshold 0.780,threshold problem
+LOSO-42,"H5: F confused with V more than N (first window, k=200)","F→N 212, F→V 42, F→S 0, F→F 71",not supported (mostly called N)
