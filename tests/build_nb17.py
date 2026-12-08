@@ -30,7 +30,7 @@ md(r"""
 
 **Metrics.** Per class F1, macro-F1, AP on the test halves, pooled; **label yield** (how many S, V, F beats each strategy got labeled); paired Δ vs `first` at the same k with patient-bootstrap 95% CIs.
 
-**How to run.** `MODE = "quick"` (DS2 only, k = 0/50, about 10 min on an M3). Then `MODE = "full"` (DS2 + LOSO, k = 0/25/50/100, about 1.5 h). Every fit is cached, so you can stop and resume.
+**How to run.** `MODE = "quick"` (DS2 only, k = 0/50, about 5–10 min on an M3). Then `MODE = "full"` (DS2 + LOSO, k = 0/25/50/100, about 2 h; set `PROTOCOLS = ["DS2"]` for a 30-min run). Every fit is cached, so you can stop and resume.
 """)
 
 md("## 1. Settings")
