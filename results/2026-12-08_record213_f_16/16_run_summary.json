@@ -1,0 +1,128 @@
+{
+  "notebook": "16_record213_f_diagnosis",
+  "mode": "full",
+  "config_id": "36b6655308",
+  "synthetic_data": false,
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "k_grid": [
+    0,
+    25,
+    50,
+    100,
+    200
+  ],
+  "first_F_beat_index": 111,
+  "test_start": 321,
+  "test_beats": 2929,
+  "test_F": 325,
+  "windows": [
+    {
+      "window": "first",
+      "beats": "0-199",
+      "N": 198,
+      "S": 1,
+      "V": 0,
+      "F": 1,
+      "F_in_first_25": 0,
+      "F_in_first_50": 0,
+      "F_in_first_100": 0,
+      "F_in_first_200": 1
+    },
+    {
+      "window": "first_F",
+      "beats": "111-310",
+      "N": 156,
+      "S": 1,
+      "V": 8,
+      "F": 35,
+      "F_in_first_25": 1,
+      "F_in_first_50": 1,
+      "F_in_first_100": 2,
+      "F_in_first_200": 35
+    }
+  ],
+  "verdicts": [
+    {
+      "train": "DS1",
+      "hypothesis": "H1/H2: F labels in the window are what is missing",
+      "evidence": "F-AP / F-F1: k=0 0.446 / 0.000 | first-200 k=200 0.364 / 0.000 | from-first-F k=200 0.792 / 0.547",
+      "verdict": "supported"
+    },
+    {
+      "train": "LOSO-42",
+      "hypothesis": "H1/H2: F labels in the window are what is missing",
+      "evidence": "F-AP / F-F1: k=0 0.364 / 0.354 | first-200 k=200 0.382 / 0.310 | from-first-F k=200 0.783 / 0.512",
+      "verdict": "supported"
+    },
+    {
+      "train": "both",
+      "hypothesis": "H3: training set (window none, k=0)",
+      "evidence": "F-AP DS1 0.446 vs LOSO-42 0.364; F-F1 0.000 vs 0.354",
+      "verdict": "matters"
+    },
+    {
+      "train": "both",
+      "hypothesis": "H3: training set (window first, k=200)",
+      "evidence": "F-AP DS1 0.364 vs LOSO-42 0.382; F-F1 0.000 vs 0.310",
+      "verdict": "matters"
+    },
+    {
+      "train": "both",
+      "hypothesis": "H3: training set (window first_F, k=200)",
+      "evidence": "F-AP DS1 0.792 vs LOSO-42 0.783; F-F1 0.547 vs 0.512",
+      "verdict": "small effect"
+    },
+    {
+      "train": "DS1",
+      "hypothesis": "H4: decision rule, window first",
+      "evidence": "F-F1 deployed 0.000 vs best threshold 0.536",
+      "verdict": "threshold problem"
+    },
+    {
+      "train": "DS1",
+      "hypothesis": "H4: decision rule, window first_F",
+      "evidence": "F-F1 deployed 0.547 vs best threshold 0.776",
+      "verdict": "threshold problem"
+    },
+    {
+      "train": "DS1",
+      "hypothesis": "H5: F confused with V more than N (first window, k=200)",
+      "evidence": "F\u2192N 154, F\u2192V 171, F\u2192S 0, F\u2192F 0",
+      "verdict": "supported"
+    },
+    {
+      "train": "LOSO-42",
+      "hypothesis": "H4: decision rule, window first",
+      "evidence": "F-F1 deployed 0.310 vs best threshold 0.499",
+      "verdict": "threshold problem"
+    },
+    {
+      "train": "LOSO-42",
+      "hypothesis": "H4: decision rule, window first_F",
+      "evidence": "F-F1 deployed 0.512 vs best threshold 0.780",
+      "verdict": "threshold problem"
+    },
+    {
+      "train": "LOSO-42",
+      "hypothesis": "H5: F confused with V more than N (first window, k=200)",
+      "evidence": "F\u2192N 212, F\u2192V 42, F\u2192S 0, F\u2192F 71",
+      "verdict": "not supported (mostly called N)"
+    }
+  ],
+  "created_utc": "2026-12-08T06:06:28+00:00",
+  "versions": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1",
+    "xgboost": "3.4.1"
+  },
+  "limitations": [
+    "One record (213): a case study, not a general result.",
+    "The first_F window uses labels to choose where to look: an upper bound, not deployable.",
+    "The test segment is shorter than in notebook 15 (it starts after both windows)."
+  ]
+}
