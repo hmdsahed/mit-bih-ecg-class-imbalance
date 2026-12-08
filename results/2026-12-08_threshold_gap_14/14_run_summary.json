@@ -1,0 +1,86 @@
+{
+  "notebook": "14_threshold_gap",
+  "mode": "full",
+  "synthetic": false,
+  "primary_model": "M3_XGB",
+  "models": [
+    "M3_XGB",
+    "M1_RF",
+    "M2_LogReg",
+    "M4_XGB_morph"
+  ],
+  "results_06_dir": "artifacts/baseline_loso_v6_fixed/run_6d7cdf0a9f (local)",
+  "config_id_06": "6d7cdf0a9f",
+  "created_utc": "2026-12-08T05:09:32+00:00",
+  "settings": {
+    "threshold_grid_06": [
+      0.02,
+      0.98,
+      0.01
+    ],
+    "oracle_grid": [
+      0.01,
+      0.99,
+      0.01,
+      "+1.01"
+    ],
+    "bias_grid": [
+      -4,
+      4,
+      0.25
+    ],
+    "min_pos_patient": 5,
+    "split_min_pos": 3,
+    "bootstrap_reps": 2000,
+    "bootstrap_seed": 20261208
+  },
+  "checks": [
+    {
+      "model": "M3_XGB",
+      "V_tau_identical_folds": 43,
+      "V_tau_median_abs_diff": 0.0,
+      "V_tau_max_abs_diff": 0.0,
+      "pred06_reproduced": 1.0,
+      "macroF1_from_06_preds": 0.5065103583499126,
+      "macroF1_06_csv": 0.5065103583499126
+    },
+    {
+      "model": "M1_RF",
+      "V_tau_identical_folds": 43,
+      "V_tau_median_abs_diff": 0.0,
+      "V_tau_max_abs_diff": 0.0,
+      "pred06_reproduced": 1.0,
+      "macroF1_from_06_preds": 0.4976641360829606,
+      "macroF1_06_csv": 0.4976641360829606
+    },
+    {
+      "model": "M2_LogReg",
+      "V_tau_identical_folds": 43,
+      "V_tau_median_abs_diff": 0.0,
+      "V_tau_max_abs_diff": 0.0,
+      "pred06_reproduced": 1.0,
+      "macroF1_from_06_preds": 0.4607471672058011,
+      "macroF1_06_csv": 0.4607471672058011
+    },
+    {
+      "model": "M4_XGB_morph",
+      "V_tau_identical_folds": 43,
+      "V_tau_median_abs_diff": 0.0,
+      "V_tau_max_abs_diff": 0.0,
+      "pred06_reproduced": 1.0,
+      "macroF1_from_06_preds": 0.44720036498698695,
+      "macroF1_06_csv": 0.44720036498698695
+    }
+  ],
+  "summary_lines": [
+    "S: F1 tuned 0.203 -> best single tau 0.258 -> per-patient tau 0.597. Gap share: global miscalibration 7%, patient miscalibration 43%, separability 51%. AUROC pooled 0.661 vs per-patient median 0.935. Honest split-half per-patient tau: 0.194 -> 0.327 (2nd halves).",
+    "V: F1 tuned 0.852 -> best single tau 0.867 -> per-patient tau 0.933. Gap share: global miscalibration 10%, patient miscalibration 44%, separability 45%. AUROC pooled 0.990 vs per-patient median 0.998. Honest split-half per-patient tau: 0.848 -> 0.898 (2nd halves).",
+    "F: F1 tuned 0.026 -> best single tau 0.029 -> per-patient tau 0.418. Gap share: global miscalibration 0%, patient miscalibration 40%, separability 60%. AUROC pooled 0.683 vs per-patient median 0.597. Honest split-half per-patient tau: 0.020 -> 0.025 (2nd halves).",
+    "Macro-F1: 06 rule (tuned V threshold) 0.507, bias, tuned on OOF 0.503, bias, oracle global 0.513"
+  ],
+  "versions": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1"
+  }
+}
