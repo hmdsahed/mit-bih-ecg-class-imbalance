@@ -1,0 +1,109 @@
+{
+  "notebook": "13_patient_adaptation",
+  "mode": "full",
+  "config_id": "8cb9968bc7",
+  "synthetic_data": false,
+  "model": "M3_XGB",
+  "patients": [
+    "100",
+    "101",
+    "103",
+    "105",
+    "106",
+    "108",
+    "109",
+    "111",
+    "112",
+    "113",
+    "114",
+    "115",
+    "116",
+    "117",
+    "118",
+    "119",
+    "121",
+    "122",
+    "123",
+    "124",
+    "200",
+    "201_202",
+    "203",
+    "205",
+    "207",
+    "208",
+    "209",
+    "210",
+    "212",
+    "213",
+    "214",
+    "215",
+    "219",
+    "220",
+    "221",
+    "222",
+    "223",
+    "228",
+    "230",
+    "231",
+    "232",
+    "233",
+    "234"
+  ],
+  "k_grid": [
+    0,
+    10,
+    25,
+    50,
+    100,
+    200
+  ],
+  "arms": {
+    "add_w1": {
+      "features": "raw",
+      "upweight": 1,
+      "label": "Add k beats (weight 1)"
+    },
+    "add_w20": {
+      "features": "raw",
+      "upweight": 20,
+      "label": "Add k beats (weight x20)"
+    },
+    "norm_add_w20": {
+      "features": "norm",
+      "upweight": 20,
+      "label": "Patient-relative features + k beats (x20)"
+    }
+  },
+  "calibrate_per_k": false,
+  "test_beats": 91663,
+  "checked_against_06": true,
+  "loso_k0": {
+    "macro_F1": 0.5053568033211076,
+    "S_F1": 0.23056443024494142,
+    "V_F1": 0.8542818232796603,
+    "F_F1": 0.00967221923696937,
+    "F_AP": 0.01317057570956542
+  },
+  "best_arm_at_k200": {
+    "arm": "norm_add_w20",
+    "macro_F1": 0.7776396092266664,
+    "S_F1": 0.695049504950495,
+    "V_F1": 0.9169419537517697,
+    "F_F1": 0.5137952176578786,
+    "F_AP": 0.5650241647140605
+  },
+  "created_utc": "2026-12-07T16:33:24+00:00",
+  "versions": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1",
+    "xgboost": "3.4.1"
+  },
+  "limitations": [
+    "One model seed (42); notebook 06 averaged three seeds.",
+    "Without CALIBRATE_PER_K, adapted models reuse the k = 0 temperature and V threshold; AP and recall at fixed false alarms do not depend on them.",
+    "Signal-level median/IQR scaling (notebook 05) uses the whole record (label-free), as in all earlier notebooks.",
+    "rr_next uses the next beat: offline benchmark.",
+    "F results rest on two patients (208, 213)."
+  ]
+}

@@ -23,3 +23,6 @@ venv/
 .DS_Store
 .vscode/
 .idea/
+
+# Local caches written by notebooks (06, 13)
+artifacts/
