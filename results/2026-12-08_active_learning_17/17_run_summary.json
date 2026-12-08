@@ -1,0 +1,72 @@
+{
+  "notebook": "17_active_learning",
+  "mode": "full",
+  "config_id": "7230070065",
+  "synthetic_data": false,
+  "protocols": [
+    "DS2",
+    "LOSO"
+  ],
+  "k_grid": [
+    0,
+    25,
+    50,
+    100
+  ],
+  "strategies": [
+    "first",
+    "random",
+    "uncertainty",
+    "rare",
+    "diversity",
+    "hybrid"
+  ],
+  "results_at_kmax": {
+    "DS2": {
+      "k": 100,
+      "first": {
+        "macro_F1": 0.6161095101594738,
+        "S_F1": 0.6097756410256411,
+        "V_F1": 0.8839184597961495,
+        "F_F1": 0.0
+      },
+      "best_strategy": "diversity",
+      "best": {
+        "macro_F1": 0.8118654438814553,
+        "S_F1": 0.7388864911523522,
+        "V_F1": 0.9509090909090909,
+        "F_F1": 0.5771144278606966
+      }
+    },
+    "LOSO": {
+      "k": 100,
+      "first": {
+        "macro_F1": 0.7183194415401262,
+        "S_F1": 0.5925702204771972,
+        "V_F1": 0.8969784172661871,
+        "F_F1": 0.40358744394618834
+      },
+      "best_strategy": "diversity",
+      "best": {
+        "macro_F1": 0.777301357180515,
+        "S_F1": 0.6614739364889155,
+        "V_F1": 0.9206616204093075,
+        "F_F1": 0.5462962962962963
+      }
+    }
+  },
+  "created_utc": "2026-12-08T09:20:03+00:00",
+  "versions": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1",
+    "xgboost": "3.4.1"
+  },
+  "limitations": [
+    "One selection round from the k = 0 model (no iterative re-selection).",
+    "One seed (42).",
+    "Adapted models reuse the k = 0 temperature and V threshold.",
+    "Pool = first half of the recording: assumes a cardiologist reviews early beats before the model runs alone.",
+    "F rests on records 208 and 213."
+  ]
+}
