@@ -42,6 +42,7 @@ MODE = "quick"            # "quick" (DS2, k = 0/50) or "full" (DS2 + LOSO, k = 0
 PROTOCOLS = None          # None = by mode. Or e.g. ["DS2"] / ["LOSO"] / ["DS2", "LOSO"]
 FEATURE_FILE = None       # None = search. Or e.g. Path("v6/mitdb_features_v6.pkl") or Path("artifacts/v6")
 N_JOBS = -1
+RANDOM_REPEATS = 0        # section 7b: extra random draws per patient (0 = use the one draw already cached; 4 = about 1 h of new fits)
 # =========================================================
 
 import os, sys, json, time, hashlib, warnings, zlib
@@ -380,6 +381,94 @@ for prot in PROTOCOLS:
     print(f"{prot} k = 0 macro-F1 on test halves: {k0['macro_F1']:.3f} (notebooks 13/15 label-free arm: about 0.51-0.55; a different test segment, so only roughly comparable)")
     if not IS_SYNTHETIC and not 0.35 <= k0["macro_F1"] <= 0.75:
         print("WARNING: k = 0 is far from earlier notebooks. Check FEATURE_FILE.")
+""")
+
+md(r"""
+## 7b. Diversity vs random: paired test
+
+Is choosing beats by **diversity** (k-means medoids) better than choosing them **at random** from the same pool? Same patients, same test beats, same patient-bootstrap resamples, so Δ = diversity − random is paired. With `RANDOM_REPEATS = 0` this reuses the cached fits (no training, about 1 min). With `RANDOM_REPEATS > 0`, extra random draws are fitted (cached) and Δ uses their mean, which removes the luck of a single random draw.
+
+Also reported: in how many patients diversity has the higher macro-F1 (classes present in that patient's test half).
+""")
+code(r"""
+rand_keys = lambda k: [f"random_k{k}"] + [f"random_r{r}_k{k}" for r in range(1, RANDOM_REPEATS + 1)]
+if RANDOM_REPEATS:
+    t0 = time.time()
+    for prot in PROTOCOLS:
+        P = PROT[prot]
+        for p in P["patients"]:
+            pool, test = P["split"][p]["pool"], P["split"][p]["test"]
+            _, _, T, _ = k0_model(prot, p)
+            path = CACHE / f"{prot}_patient_{p}.npz"
+            have = dict(np.load(path)); new = False
+            tr = P["train_of"][p]
+            for r in range(1, RANDOM_REPEATS + 1):
+                for k in [k for k in K_GRID if k > 0]:
+                    key = f"random_r{r}_k{k}"
+                    if key not in have:
+                        chosen = pool[np.random.default_rng(patient_seed(p, k) + 1000 * r).choice(len(pool), k, replace=False)]
+                        trk = np.r_[tr, chosen]; mult = np.r_[np.ones(len(tr)), np.full(k, float(UPWEIGHT))]
+                        have[key] = softmax_temperature(to_logits(fit_predict("xgb", P["X"][trk], Y[trk], P["X"][test], SEED, weight_mult=mult)), T).astype(np.float32)
+                        have[f"sel_{key}"] = chosen.astype(np.int32); new = True
+                    OUT[(prot, p)][key] = np.asarray(have[key])
+            if new:
+                np.savez_compressed(path, **have)
+        print(f"{prot}: extra random draws ready | {(time.time() - t0) / 60:.1f} min", flush=True)
+
+def patient_counts(prot, key):
+    pats = PROT[prot]["patients"]; G = len(pats)
+    out = {c: [np.zeros(G), np.zeros(G), np.zeros(G)] for c in CLASS_NAMES}
+    for gi, p in enumerate(pats):
+        o = OUT[(prot, p)]; y = Y_IDX[o["test"]].astype(int)
+        pred = apply_v_threshold(o[key].astype(np.float64), o["tau"])
+        for c, i in CLASS_INDEX.items():
+            out[c][0][gi] = ((y == i) & (pred == i)).sum(); out[c][1][gi] = ((y != i) & (pred == i)).sum(); out[c][2][gi] = ((y == i) & (pred != i)).sum()
+    return out
+
+def boot_metrics(cnt, W):
+    b = {}
+    for c in CLASS_NAMES:
+        v = f1(*(W @ x for x in cnt[c])); v[(W @ (cnt[c][0] + cnt[c][2])) == 0] = np.nan; b[f"{c}_F1"] = v
+    b["macro_F1"] = np.nanmean(np.stack([b[f"{c}_F1"] for c in CLASS_NAMES]), axis=0)
+    return b
+
+def per_patient_macro(cnt):
+    G = len(cnt["N"][0]); m = np.full(G, np.nan)
+    for gi in range(G):
+        vals = [float(f1(cnt[c][0][gi], cnt[c][1][gi], cnt[c][2][gi])) for c in CLASS_NAMES if cnt[c][0][gi] + cnt[c][2][gi] > 0]
+        m[gi] = np.mean(vals)
+    return m
+
+dvr = []
+for prot in PROTOCOLS:
+    G = len(PROT[prot]["patients"])
+    rng = np.random.default_rng(BOOTSTRAP_SEED)
+    W = np.stack([np.bincount(rng.integers(0, G, G), minlength=G) for _ in range(BOOTSTRAP_REPS)]).astype(float)
+    W_point = np.ones((1, G))
+    for k in [k for k in K_GRID if k > 0]:
+        cd = patient_counts(prot, f"diversity_k{k}")
+        crs = [patient_counts(prot, key) for key in rand_keys(k)]
+        bd, pd_ = boot_metrics(cd, W), boot_metrics(cd, W_point)
+        brs, prs = [boot_metrics(c, W) for c in crs], [boot_metrics(c, W_point) for c in crs]
+        md_ = per_patient_macro(cd); mr = np.mean([per_patient_macro(c) for c in crs], axis=0)
+        for m in ["macro_F1", "S_F1", "V_F1", "F_F1"]:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", RuntimeWarning)      # resamples without a class give NaN, excluded
+                d = bd[m] - np.nanmean(np.stack([b[m] for b in brs]), axis=0)
+            point_r = float(np.nanmean([x[m][0] for x in prs]))
+            dvr.append({"protocol": prot, "k": k, "metric": m, "random_draws": len(crs),
+                        "diversity": float(pd_[m][0]), "random": point_r, "delta": float(pd_[m][0]) - point_r,
+                        "ci_low": np.nanpercentile(d, 2.5), "ci_high": np.nanpercentile(d, 97.5), "P(delta<=0)": float(np.nanmean(d <= 0)),
+                        "patients_diversity_better": f"{int((md_ > mr + 1e-12).sum())}/{G}" if m == "macro_F1" else "",
+                        "patients_tied": int(np.isclose(md_, mr).sum()) if m == "macro_F1" else np.nan})
+DVR = pd.DataFrame(dvr)
+DVR.to_csv(OUT_DIR / "17b_diversity_vs_random.csv", index=False)
+display(DVR.round(3))
+for prot in PROTOCOLS:
+    sub = DVR[(DVR["protocol"] == prot) & (DVR["metric"] == "macro_F1")]
+    sig = sub[(sub["ci_low"] > 0)]["k"].tolist()
+    print(f"{prot}: diversity > random on macro-F1 with CI excluding 0 at k = {sig if sig else 'none'}"
+          + ("" if RANDOM_REPEATS else "  (one random draw; set RANDOM_REPEATS = 4 for a firmer comparison)"))
 """)
 
 md("## 8. Figure: macro-F1, S-F1 and F-F1 against k, per strategy")

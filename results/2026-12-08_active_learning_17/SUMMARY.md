@@ -34,3 +34,15 @@ The first k beats reach S in only 2 of 7 (DS2) and 2 of 12 (LOSO) S patients, an
 **For the paper:** the choice of labeled beats matters as much as their number. Label-free diversity sampling (k-means medoids) is a simple, deployable rule that beats first-k labeling on both protocols. Picking the "most abnormal" beats backfires.
 
 Limitations: one selection round, one seed; the pool is the first half of the recording; F rests on 208/213; adapted models reuse the k = 0 T and τ.
+
+## 3. Diversity vs random, paired (section 7b, RANDOM_REPEATS = 4, run by HMD)
+Diversity is compared with the mean of 5 random draws per patient, using the same test beats and the same bootstrap resamples.
+
+| | k = 25 | k = 50 | k = 100 |
+|---|---|---|---|
+| DS2 Δ macro-F1 | +0.028 [−0.000, 0.053] | +0.039 [0.000, 0.070] | +0.025 [−0.033, 0.056] |
+| LOSO Δ macro-F1 | −0.003 [−0.023, 0.024] | +0.007 [−0.022, 0.030] | −0.002 [−0.015, 0.015] |
+
+- **LOSO: no difference.** Every CI is centred on 0, and diversity wins in about half the patients (21/43, 17/43, 23/43).
+- **DS2: a small, borderline gain.** It is +0.03 to +0.04, with the CI lower bound at 0 for k = 25 and 50. It comes from S (+0.08 to +0.10) and V (+0.03 to +0.04), not from F.
+- **Verdict: the gain over first-k comes from spreading labels across the recording, not from the clustering itself.** Random sampling is the simplest deployable rule. Diversity adds at most a small edge on one fixed split.
