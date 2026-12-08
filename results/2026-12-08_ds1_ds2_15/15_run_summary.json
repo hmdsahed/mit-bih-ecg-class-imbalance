@@ -1,0 +1,198 @@
+{
+  "notebook": "15_ds1_ds2_benchmark",
+  "mode": "full",
+  "config_id": "85e0c38343",
+  "synthetic_data": false,
+  "models": [
+    "M1_RF",
+    "M2_LogReg",
+    "M3_XGB",
+    "M4_XGB_morph"
+  ],
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "primary_model": "M3_XGB",
+  "ds1": [
+    "101",
+    "106",
+    "108",
+    "109",
+    "112",
+    "114",
+    "115",
+    "116",
+    "118",
+    "119",
+    "122",
+    "124",
+    "201",
+    "203",
+    "205",
+    "207",
+    "208",
+    "209",
+    "215",
+    "220",
+    "223",
+    "230"
+  ],
+  "ds2": [
+    "100",
+    "103",
+    "105",
+    "111",
+    "113",
+    "117",
+    "121",
+    "123",
+    "200",
+    "202",
+    "210",
+    "212",
+    "213",
+    "214",
+    "219",
+    "221",
+    "222",
+    "228",
+    "231",
+    "232",
+    "233",
+    "234"
+  ],
+  "ds1_beats": 51002,
+  "ds2_beats": 49691,
+  "count_check": [
+    {
+      "set": "DS1",
+      "class": "N",
+      "ours": 45856,
+      "reference": 45866,
+      "diff": -10,
+      "tolerance": 459,
+      "ok": true
+    },
+    {
+      "set": "DS1",
+      "class": "S",
+      "ours": 944,
+      "reference": 944,
+      "diff": 0,
+      "tolerance": 9,
+      "ok": true
+    },
+    {
+      "set": "DS1",
+      "class": "V",
+      "ours": 3788,
+      "reference": 3788,
+      "diff": 0,
+      "tolerance": 38,
+      "ok": true
+    },
+    {
+      "set": "DS1",
+      "class": "F",
+      "ours": 414,
+      "reference": 415,
+      "diff": -1,
+      "tolerance": 5,
+      "ok": true
+    },
+    {
+      "set": "DS2",
+      "class": "N",
+      "ours": 44246,
+      "reference": 44259,
+      "diff": -13,
+      "tolerance": 443,
+      "ok": true
+    },
+    {
+      "set": "DS2",
+      "class": "S",
+      "ours": 1837,
+      "reference": 1837,
+      "diff": 0,
+      "tolerance": 18,
+      "ok": true
+    },
+    {
+      "set": "DS2",
+      "class": "V",
+      "ours": 3220,
+      "reference": 3221,
+      "diff": -1,
+      "tolerance": 32,
+      "ok": true
+    },
+    {
+      "set": "DS2",
+      "class": "F",
+      "ours": 388,
+      "reference": 388,
+      "diff": 0,
+      "tolerance": 5,
+      "ok": true
+    }
+  ],
+  "primary_raw": {
+    "macro_F1": 0.5188671531771452,
+    "accuracy": 0.9005856191261999,
+    "S_F1": 0.20355229771638003,
+    "V_F1": 0.9262430029634507,
+    "F_F1": 0.0,
+    "S_Se": 0.19651605879150788,
+    "S_+P": 0.2111111111111111,
+    "V_Se": 0.8736024844720497,
+    "V_+P": 0.9856341976173791,
+    "F_Se": 0.0,
+    "F_+P": 0.0
+  },
+  "primary_norm": {
+    "macro_F1": 0.5057391862862762,
+    "S_F1": 0.16764132553606237,
+    "V_F1": 0.8962750716332378,
+    "F_F1": 0.0
+  },
+  "adaptation": {
+    "k_grid": [
+      0,
+      25,
+      50,
+      100,
+      200
+    ],
+    "test_beats": 45071,
+    "raw_k0": {
+      "macro_F1": 0.5200909825901772,
+      "S_F1": 0.21285758228237464,
+      "V_F1": 0.9238505747126436,
+      "F_F1": 0.0
+    },
+    "norm_k200": {
+      "macro_F1": 0.6538177727231742,
+      "S_F1": 0.7142857142857143,
+      "V_F1": 0.9108818011257036,
+      "F_F1": 0.010075566750629723
+    }
+  },
+  "loso_06_found": true,
+  "created_utc": "2026-12-08T05:43:24+00:00",
+  "versions": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1",
+    "xgboost": "3.4.1"
+  },
+  "limitations": [
+    "DS1/DS2 is record-disjoint, not subject-disjoint (201 in DS1, 202 in DS2); a 'without 202' row is reported.",
+    "One fixed split: S results rest mostly on record 232 and F on record 213.",
+    "Patient-relative features use each DS2 record's first 200 beats (unlabeled) before testing: transductive, label-free.",
+    "Adaptation reuses the k = 0 temperature and V threshold, one seed (42).",
+    "rr_next uses the next beat: offline benchmark, as in all earlier notebooks."
+  ]
+}

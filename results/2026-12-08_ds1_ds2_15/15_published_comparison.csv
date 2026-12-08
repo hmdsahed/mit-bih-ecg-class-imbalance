@@ -1,0 +1,8 @@
+ref,method,S_Se,S_+P,S_F1,V_Se,V_+P,V_F1,F_F1,macro_F1,accuracy,F1_computed,numbers_from
+[1] de Chazal 2004,"Linear discriminants, morphology + RR",75.9,38.5,51.08653846153846,77.7,81.9,79.74473684210527,,,,True,abstract of [1]
+[2] Mondéjar-Guerra 2019,"Ensemble of SVMs (wavelet, LBP, HOS, RR)",,,60.74,,,94.29,,,94.5,False,[3] Table 5 (also [4] Table 4)
+[3] Saenz-Cogollo 2020,"Random forest, 6 selected features",78.55,68.29,73.06,87.36,94.62,90.85,,,96.14,False,[3] Tables 4-5
+[4] Zhang 2021,Adversarial CNN + RR,78.8,90.8,84.4,92.5,94.3,93.4,,,94.7,False,"[4] Tables 3, 4, 6"
+[5] Alforja & Aban 2026 (preprint),"XGBoost, timing + context features",15.35,28.31,19.91,,,95.43,19.72,57.99,94.1,False,"[5] text, final XGBoost (S4)"
+This work,"M3_XGB, 38 features, tuned V threshold",19.65160587915079,21.11111111111111,20.355229771638005,87.36024844720497,98.56341976173792,92.62430029634507,0.0,51.88671531771452,90.05856191262,False,"this notebook, all DS2 beats"
+"This work (+ patient-relative features, label-free)","M3_XGB, 38 features, tuned V threshold",16.38541099618944,17.160775370581526,16.764132553606238,97.14285714285714,83.19148936170212,89.62750716332378,0.0,50.573918628627624,92.09313557787124,False,"this notebook, all DS2 beats"
