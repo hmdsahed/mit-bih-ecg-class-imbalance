@@ -1,5 +1,5 @@
 {
-  "notebook": "18_published_comparison",
+  "notebook": "19_published_comparison",
   "run_15": "2026-12-08_ds1_ds2_15",
   "lit_csv": "docs/lit_comparison_ds2.csv",
   "ours_ds2": {

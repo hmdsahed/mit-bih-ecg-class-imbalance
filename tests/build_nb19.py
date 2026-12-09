@@ -1,4 +1,4 @@
-"""Builds notebooks/18_published_comparison.ipynb (edit the cells here, then re-run this script)."""
+"""Builds notebooks/19_published_comparison.ipynb (edit the cells here, then re-run this script)."""
 from pathlib import Path
 import nbformat as nbf
 
@@ -8,7 +8,7 @@ code = lambda s: cells.append(nbf.v4.new_code_cell(s.strip("\n")))
 HERE = Path(__file__).resolve().parent
 
 md(r"""
-# 18 — Our DS2 results in the metrics published papers use
+# 19 — Our DS2 results in the metrics published papers use
 
 **Why.** Published DS1→DS2 papers report S and V sensitivity (Se) and positive predictivity (+P), sometimes the j index or jκ, almost never macro-F1. This notebook converts our notebook 15 results into those metrics and puts them next to the checked literature values in `docs/lit_comparison_ds2.csv` (sources and caveats: `docs/LIT_COMPARISON_DS2.md`).
 
@@ -17,7 +17,7 @@ md(r"""
 1. Defines the metrics, then **checks them** by reproducing numbers printed in two papers (de Chazal 2006 Table III from its Table V confusion matrix; Mar 2011's κ = 0.754 for de Chazal 2006).
 2. Computes our S/V Se, +P, F1, j, κ, jκ for the DS2 benchmark (both V +P conventions).
 3. Adds our adaptation rows (k = 25–200) next to de Chazal 2006's patient-adapted rows.
-4. Saves the merged tables to `results/<date>_published_comparison_18/`.
+4. Saves the merged tables to `results/<date>_published_comparison_19/`.
 
 **Definitions.**
 * Se = TP / (TP + FN), +P = TP / (TP + FP), gross (every beat counts once). Q beats excluded (as in our pipeline).
@@ -53,7 +53,7 @@ LIT_CSV = REPO_ROOT / "docs" / "lit_comparison_ds2.csv"
 for f in ["15_confusion_primary.csv", "15_ds2_metrics.csv", "15_adaptation_ds2.csv"]:
     assert (RUN_15 / f).exists(), f"Missing {RUN_15 / f}"
 assert LIT_CSV.exists(), f"Missing {LIT_CSV}"
-OUT_DIR = REPO_ROOT / "results" / f"{date.today().isoformat()}_published_comparison_18"
+OUT_DIR = REPO_ROOT / "results" / f"{date.today().isoformat()}_published_comparison_19"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 CLASSES = ["N", "S", "V", "F"]
 print("Repo root:", REPO_ROOT.resolve())
@@ -195,22 +195,22 @@ print(f"Published inter-patient S-F1: median {pub['S_F1'].median():.1f}, range {
 
 md("## 7. Save")
 code(r"""
-TAB_A.to_csv(OUT_DIR / "18_table_inter_patient.csv", index=False)
-TAB_B.to_csv(OUT_DIR / "18_table_patient_adapted.csv", index=False)
-checks.to_csv(OUT_DIR / "18_metric_checks.csv", index=False)
+TAB_A.to_csv(OUT_DIR / "19_table_inter_patient.csv", index=False)
+TAB_B.to_csv(OUT_DIR / "19_table_patient_adapted.csv", index=False)
+checks.to_csv(OUT_DIR / "19_metric_checks.csv", index=False)
 fmt = lambda df: rnd(df).fillna("").to_markdown(index=False)
 try:
     text = "## A. Inter-patient DS1 -> DS2\n\n" + fmt(TAB_A) + "\n\n## B. Patient-adapted\n\n" + fmt(TAB_B) + "\n"
 except ImportError:  # to_markdown needs the 'tabulate' package
     text = "A. Inter-patient\n" + rnd(TAB_A).to_string(index=False) + "\n\nB. Patient-adapted\n" + rnd(TAB_B).to_string(index=False) + "\n"
-(OUT_DIR / "18_tables.md").write_text(text)
-summary = {"notebook": "18_published_comparison", "run_15": RUN_15.name, "lit_csv": str(LIT_CSV.relative_to(REPO_ROOT)),
+(OUT_DIR / "19_tables.md").write_text(text)
+summary = {"notebook": "19_published_comparison", "run_15": RUN_15.name, "lit_csv": str(LIT_CSV.relative_to(REPO_ROOT)),
            "ours_ds2": {k: OURS[k] for k in show}, "metric_checks_passed": bool(checks["ok"].all())}
-json.dump(summary, open(OUT_DIR / "18_run_summary.json", "w"), indent=2, default=float)
+json.dump(summary, open(OUT_DIR / "19_run_summary.json", "w"), indent=2, default=float)
 print("Saved to:", OUT_DIR.resolve())
 print("\nEXPERIMENT_LOG line to paste:")
 k200 = ADAPT[ADAPT["test_patient_labels"] == ADAPT["test_patient_labels"].max()].iloc[0]
-print(f"| {date.today().isoformat()} | 18 published-metric comparison (no training) | DS2 M3_XGB: S Se/+P {OURS['S_Se']:.1f}/{OURS['S_+P']:.1f}, V {OURS['V_Se']:.1f}/{OURS['V_+P']:.1f} "
+print(f"| {date.today().isoformat()} | 19 published-metric comparison (no training) | DS2 M3_XGB: S Se/+P {OURS['S_Se']:.1f}/{OURS['S_+P']:.1f}, V {OURS['V_Se']:.1f}/{OURS['V_+P']:.1f} "
       f"(AAMI {OURS['V_+P_AAMI']:.1f}), j {OURS['j']:.3f}, jκ {OURS['jkappa']:.3f}. Published inter-patient S-F1 median {pub['S_F1'].median():.1f}. "
       f"k = {int(k200['test_patient_labels'])}: S {k200['S_Se']:.1f}/{k200['S_+P']:.1f} vs de Chazal 2006 (200 beats) 87.1/50.6. See `{OUT_DIR.relative_to(REPO_ROOT)}/` | Lit review table |")
 """)
@@ -226,6 +226,6 @@ md(r"""
 nb = nbf.v4.new_notebook()
 nb["cells"] = cells
 nb["metadata"] = {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"}, "language_info": {"name": "python"}}
-out = HERE.parents[0] / "notebooks" / "18_published_comparison.ipynb"
+out = HERE.parents[0] / "notebooks" / "19_published_comparison.ipynb"
 nbf.write(nb, out)
 print("Wrote", out)

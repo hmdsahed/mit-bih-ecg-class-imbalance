@@ -1,6 +1,6 @@
 # Published MIT-BIH results vs ours (DS1→DS2), checked against the papers
 
-Dec 9, 2026 · for the literature review and the benchmark table. Machine-readable copy: [`lit_comparison_ds2.csv`](lit_comparison_ds2.csv). Notebook 18 merges it with our own numbers.
+Dec 9, 2026 · for the literature review and the benchmark table. Machine-readable copy: [`lit_comparison_ds2.csv`](lit_comparison_ds2.csv). Notebook 19 merges it with our own numbers.
 
 **How the numbers were checked.** *Primary* = read from the paper's own table or abstract (table or page given). *Secondary* = the original was behind a publisher block, so the value comes from another paper's comparison table. Check every secondary value against the PDF before submission. F1 in *italics* = we computed it from the paper's Se and +P (the paper did not report it).
 
@@ -8,7 +8,7 @@ Dec 9, 2026 · for the literature review and the benchmark table. Machine-readab
 
 - **Se** = sensitivity (recall), **+P** = positive predictivity (precision), in %. Gross statistics (every beat weighted equally) unless noted.
 - **j index** = S Se + S +P + V Se + V +P (as fractions, max 4). **κ** = Cohen's kappa on the 4×4 N/S/V/F confusion matrix. **jκ = κ/2 + j/8** (Mar et al. 2011, Table III). We checked these definitions by reproducing Mar's κ = 0.754 for de Chazal 2006 from its confusion matrix.
-- **V +P has two conventions.** The AAMI EC57 rule does not count F beats called V as false positives. De Chazal 2006 uses it: its V +P 96.2% only comes out of its Table V matrix with that rule (94.3% without it). Notebook 18 reports both for us. The difference is tiny for our model (98.6 vs 98.7).
+- **V +P has two conventions.** The AAMI EC57 rule does not count F beats called V as false positives. De Chazal 2006 uses it: its V +P 96.2% only comes out of its Table V matrix with that rule (94.3% without it). Notebook 19 reports both for us. The difference is tiny for our model (98.6 vs 98.7).
 - **Nobody below reports macro-F1.** F is almost never reported. Compare per class.
 
 ## 2. Inter-patient, DS1→DS2, no labels from the test patient
@@ -54,7 +54,7 @@ These use expert labels from each test record, so they are **not** inter-patient
 | **Ours** k = 100 | first 100 | same | **81.6** | **57.6** | **67.5** | 98.2 | 84.1 | 90.6 | |
 | **Ours** k = 200 | first 200 | same | **86.8** | **60.7** | **71.4** | 98.6 | 84.6 | 91.1 | |
 
-ᶜ De Chazal 2006 V +P uses the AAMI rule (F called V is not an error). Our adaptation V +P counts it as an error. The difference is under 0.1 points for our primary model. Notebook 18 explains how to get the AAMI version for these rows.
+ᶜ De Chazal 2006 V +P uses the AAMI rule (F called V is not an error). Our adaptation V +P counts it as an error. The difference is under 0.1 points for our primary model. Notebook 19 explains how to get the AAMI version for these rows.
 
 **What this shows.** With 200 labels, our S (86.8 / 60.7) matches de Chazal 2006 Se (87.1) with higher +P (50.6). Our V +P is lower (84.6 vs 94.2) because the patient-relative features raise V false alarms (it is already 82.7 at k = 0 with these features). This is a fair head-to-head: same split, same label budgets, both scored on the rest of each record. Their test segments start right after the labeled beats. Ours start after beat 210 for every k.
 

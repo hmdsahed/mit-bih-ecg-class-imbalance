@@ -1,4 +1,4 @@
-# Notebook 18: our DS2 results in published metrics (run 2026-12-09, no training)
+# Notebook 19: our DS2 results in published metrics (run 2026-12-09, no training)
 
 Reads `results/2026-12-08_ds1_ds2_15/` and `docs/lit_comparison_ds2.csv`. Metric code checked first: it reproduces de Chazal 2006 Table III (S 87.7 / 47.0, V 94.3 / 96.2 with the AAMI V rule) and Mar 2011's κ = 0.754.
 
