@@ -1,0 +1,98 @@
+{
+  "notebook": "18_incart_validation",
+  "mode": "full",
+  "config_id": "d09a700536",
+  "protocols": [
+    "MIT2INCART",
+    "LOSO_INCART"
+  ],
+  "k_grid": [
+    0,
+    25,
+    50,
+    100
+  ],
+  "random_draws": 4,
+  "incart_beats": {
+    "N": 153674,
+    "S": 1959,
+    "V": 20007,
+    "F": 219
+  },
+  "roundtrip_median_spearman": 0.9924933880132967,
+  "zero_shot_all_beats": {
+    "plain": {
+      "macro_F1": 0.5200605756530139,
+      "S_F1": 0.23470661672908863,
+      "V_F1": 0.8657455609646284,
+      "F_F1": 0.03035413153456998,
+      "accuracy": 0.894557571690957
+    },
+    "norm": {
+      "macro_F1": 0.5241622281292169,
+      "S_F1": 0.22544016330696606,
+      "V_F1": 0.8760877742946709,
+      "F_F1": 0.043859649122807015,
+      "accuracy": 0.9062715016007142
+    }
+  },
+  "results_at_kmax": {
+    "MIT2INCART": {
+      "first": {
+        "macro_F1": 0.506087428923678,
+        "S_F1": 0.2041958041958042,
+        "V_F1": 0.8677115987460815,
+        "F_F1": 0.007281553398058253
+      },
+      "random": {
+        "macro_F1": 0.5824040429213834,
+        "S_F1": 0.324329770367109,
+        "V_F1": 0.925145379350618,
+        "F_F1": 0.10154330963154491
+      },
+      "diversity": {
+        "macro_F1": 0.6212571486294277,
+        "S_F1": 0.355674709562109,
+        "V_F1": 0.9268542199488491,
+        "F_F1": 0.2198952879581152
+      }
+    },
+    "LOSO_INCART": {
+      "first": {
+        "macro_F1": 0.6659485924609971,
+        "S_F1": 0.7004809794490598,
+        "V_F1": 0.9522634151157624,
+        "F_F1": 0.023017902813299233
+      },
+      "random": {
+        "macro_F1": 0.6863498610567356,
+        "S_F1": 0.7259841926664893,
+        "V_F1": 0.9613688226609471,
+        "F_F1": 0.06565514742815935
+      },
+      "diversity": {
+        "macro_F1": 0.7131183068906026,
+        "S_F1": 0.7619952494061758,
+        "V_F1": 0.955435847208619,
+        "F_F1": 0.14285714285714285
+      }
+    }
+  },
+  "created_utc": "2026-12-09T13:50:03+00:00",
+  "versions": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "sklearn": "1.9.1",
+    "xgboost": "3.4.1",
+    "wfdb": "4.3.1",
+    "scipy": "1.18.1"
+  },
+  "align_r": true,
+  "limitations": [
+    "INCART lead II vs MIT-BIH MLII: similar but not identical leads.",
+    "INCART beat positions were not manually corrected (PhysioNet note); records aligned by median R offset when ALIGN_R. Wavelet detail features are shift-variant.",
+    "Records of one patient are joined in record order; their real time gap is unknown.",
+    "F rests on few INCART patients (see 18_incart_patients.csv).",
+    "One seed (42)."
+  ]
+}
