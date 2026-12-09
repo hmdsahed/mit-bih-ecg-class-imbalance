@@ -1,0 +1,474 @@
+# The Accuracy Paradox in Medical AI: Patient Shift and Label Choice in Subject-Independent ECG Arrhythmia Classification
+
+**Revised draft v2 (2026-12-09).** Revises the preprint doi:10.20944/preprints202611.2459.v1 with the results of notebooks 06–21. Every number comes from `results/` or `docs/` in this repository. Lines marked **[TODO]** need an author action before submission (see the end of the file).
+
+Haris Md. Sahed ¹, Maorufa Zaman ¹ and Fatih Ozaydin ²,*
+
+¹ Department of Computer Science, University of Aizu, Aizu-Wakamatsu, Fukushima, Japan
+² Data Science & AI Major, Tokyo International University, Tokyo, Japan
+\* Correspondence: fatih@tiu.ac.jp
+
+---
+
+## Abstract
+
+ECG heartbeat classifiers tested on unseen patients often report high accuracy while missing most rare beats. We study this accuracy paradox on the MIT-BIH Arrhythmia Database (100,693 beats, 43 subjects, AAMI classes N, S, V and F) with feature-based models (38 waveform, wavelet and RR-interval features). We use 43-fold leave-one-subject-out (LOSO) evaluation and the standard DS1→DS2 split, and we validate on a second database, INCART (32 patients). Under LOSO, Random Forest reaches 0.926 accuracy but only 0.487 balanced accuracy and 0.498 macro-F1. XGBoost reaches 0.507 macro-F1. On DS2, XGBoost gives macro-F1 0.519 and supraventricular (S) F1 0.20, close to a recent independent XGBoost result (0.199). We then ask why the F1 is low. Model choice, a better global threshold and label-free feature normalisation do not close the gap. Choosing the better model per subject with an oracle adds only 0.007 V-F1. The best single threshold lifts macro-F1 from 0.507 to 0.513. Label-free feature changes chosen on DS1 alone did not beat the baseline on DS2 (0.505 and 0.478 vs 0.518). The diagnostics point to patient shift. S beats rank well within a patient (median per-patient AUROC 0.935) but not across patients (pooled AUROC 0.661). Fusion (F) beats in records 208 and 213 are found when the model is trained on the same patient (F-AP 0.80–0.93, vs 0.22–0.39 under LOSO), but a cross-patient model barely ranks F beats even within one patient (median per-patient AUROC 0.60). Labelling a few beats of the new patient helps, but which beats are labelled matters as much as how many. With 25 labels per DS2 record, labels spread over the recording give macro-F1 0.772, against 0.533 for the first 25 beats. The paired 95% CI of the difference excludes 0 at every budget tested. On INCART, the paradox replicates without any INCART training (accuracy 0.895, macro-F1 0.520). Labelling the first k beats adds at most 0.013 macro-F1, while spread-out labels add +0.075 [0.033, 0.115] over first-k at k = 25 and +0.115 [0.056, 0.179] at k = 100. A per-patient mean-RR normalisation raises DS2 S-F1 to 0.58, but it was designed after seeing DS2, and its gain comes from one record (232) that holds 75% of DS2's S beats. We report it only as a sensitivity analysis. In practice, low inter-patient F1 is mainly a patient-shift problem, and a small, spread-out label budget from each new patient is a simple and effective remedy.
+
+**Keywords:** ECG heartbeat classification; MIT-BIH arrhythmia database; INCART; subject-independent evaluation; leave-one-subject-out; accuracy paradox; patient shift; patient adaptation; active learning; XGBoost
+
+---
+
+## 1. Introduction
+
+Electrocardiography (ECG) is one of the most widely used non-invasive methods for monitoring cardiac electrical activity and identifying abnormalities in heart rhythm. Automated heartbeat classification can support clinical decisions by reducing the manual review of long recordings. The MIT-BIH Arrhythmia Database has played a central role in developing and evaluating such methods [1].
+
+Traditional approaches rely on handcrafted features of waveform morphology, signal statistics and heartbeat intervals, combined with classifiers such as support vector machines, decision trees and ensembles. De Chazal et al. showed the value of morphology and RR-interval features for heartbeat classification [2]. Deep learning methods, particularly convolutional neural networks, learn representations directly from the waveform. In both cases, performance depends on the training data and on how the evaluation separates patients.
+
+One challenge is class imbalance. Normal beats far outnumber clinically important abnormal beats, so a classifier can reach high accuracy while missing most rare beats. This is the accuracy paradox [3]. It matters in medical AI because the rare classes are usually the conditions a model is meant to detect. Macro-F1, balanced accuracy and per-class precision and recall are therefore needed alongside accuracy [4]. The same problem appears outside medicine, for example in detecting extreme price movements in high-frequency markets [5] and extreme climate events [6].
+
+A second challenge is variation between patients. When beats are split at random, beats from the same patient appear in training and test sets and the estimate is optimistic. Subject-independent evaluation, such as leave-one-subject-out (LOSO), avoids this leakage. Under subject-independent evaluation, however, published supraventricular (S) and fusion (F) results remain low and vary widely. Alforja and Aban recently observed that "supraventricular and fusion beats remain difficult to detect in unseen patients" [9].
+
+The first version of this work compared Random Forest and XGBoost under LOSO and documented the paradox. This revision asks **why** inter-patient F1 stays low, and **what fixes it**. We separate four candidate explanations: the classifier, the decision threshold, the feature representation and the patient. We then test whether a few labelled beats from the new patient close the gap, and whether it matters which beats are labelled.
+
+The main contributions are:
+
+- **A reproducible baseline under two protocols.** 43-fold LOSO and the standard DS1→DS2 split, with patient-bootstrap confidence intervals. Our DS2 S-F1 (0.204) agrees with an independent XGBoost result (0.199) [9].
+- **A diagnosis of the paradox.** Model choice and global thresholds explain almost none of the gap. S beats fail mainly because of patient shift (good ranking within a patient, poor calibration across patients). F beats are hard to separate for a cross-patient model even within one patient.
+- **A clean negative result for label-free normalisation.** Feature sets chosen on DS1 only do not beat the baseline on held-out DS2. A per-patient mean-RR feature that does raise DS2 S-F1 is shown to depend on one record.
+- **Label choice under a fixed budget.** With the same number of labels per patient, beats spread over the recording beat the first beats of the recording on MIT-BIH (DS2 and LOSO) and on an external database (INCART). The gain comes from spreading the labels, not from the clustering method.
+
+---
+
+## 2. Related Work
+
+### 2.1. Feature-Based Machine Learning for ECG Classification
+
+Feature-based machine learning has been widely investigated for ECG heartbeat classification because it combines relatively simple classifiers with features that describe the morphological and temporal characteristics of cardiac signals. Early work by de Chazal et al. demonstrated the importance of combining ECG morphology with heartbeat interval information, and of evaluating classifiers across different patients [2]. Emanet used the Discrete Wavelet Transform with a Random Forest classifier [7]. Sharma et al. combined extracted time-series features with ensemble methods and class balancing [8]. Alforja and Aban examined RR-interval and context features in inter-patient classification and found that S beats remained difficult for conventional classifiers [9]. Fatimah et al. explored Fourier decomposition [10], and Mirdan reported that patient-independent classification remained challenging despite established classifiers [11].
+
+Several feature-based methods report much higher S-F1 on DS2 than conventional baselines, including linear discriminants with morphology and RR features [2,35], feature selection [36,38], normalised RR intervals [37], and random forests with few selected features [41]. Section 4.5 compares these results with ours and notes protocol differences that the papers themselves report.
+
+### 2.2. Deep Learning and Representation Learning
+
+Deep learning approaches have increasingly been applied to ECG classification to reduce dependence on manually designed features. Convolutional Neural Networks (CNNs), in particular, can learn local morphological patterns directly from ECG waveforms. Xiao et al. proposed a residual one-dimensional CNN for heartbeat classification under an inter-patient evaluation setting. Their class-wise results showed that strong performance on normal beats did not necessarily translate into equally strong recognition of other heartbeat categories [12]. This illustrates an important limitation of reporting aggregate performance without considering individual classes.
+
+Several studies have extended CNN-based approaches by incorporating sequential information and more advanced network architectures. Wang et al. developed PVCNet for premature ventricular contraction classification and evaluated its performance using additional ECG data [13]. Sarker and Munna investigated a dual-model framework combining ECG feature learning with a lightweight Transformer architecture [14]. Similarly, Hadba et al. proposed a framework integrating a CNN–BiGRU architecture with a neuro-symbolic arbitration module to incorporate temporal context into classification decisions [15]. Ahmadabadi and Sadr explored a two-stage hierarchical architecture for inter-patient arrhythmia classification, demonstrating the potential of combining different deep learning components for distinguishing heartbeat categories [16].
+
+Attention mechanisms and alternative signal representations have also received attention. Zhou et al. introduced frequency convolutional block attention to improve feature representation for inter-patient ECG classification [17]. Zubair et al. investigated deep representation learning with sample generation and an augmented attention module to address imbalanced ECG classification [18]. Oliveira et al. explored visibility graphs and graph convolutional networks, representing ECG signals in a graph-based form rather than relying exclusively on conventional waveform representations [19]. Abdullah et al. further examined explainable deep learning approaches and reported differences in classification performance across heartbeat categories [20].
+
+These developments demonstrate the potential of deep learning to learn complex morphological and temporal representations. However, increasing model complexity does not automatically resolve the challenges associated with limited minority-class observations or differences between patients. In particular, the ability to learn useful representations must be distinguished from the ability to generalize those representations to previously unseen individuals. Therefore, deep learning performance should be interpreted alongside the evaluation protocol and class-wise results rather than aggregate accuracy alone.
+
+### 2.3. Class Imbalance and Minority-Class Recognition
+
+Class imbalance is a central challenge in ECG heartbeat classification. In the MIT-BIH Arrhythmia Database, normal beats account for the majority of observations, whereas supraventricular and fusion beats occur much less frequently. Consequently, a classifier can achieve high overall accuracy while failing to identify a substantial proportion of minority-class observations. This makes the selection of evaluation metrics and imbalance-handling strategies particularly important.
+
+Existing studies have investigated both data-level and algorithm-level approaches to address this problem. Data-level methods modify the training distribution through oversampling or the generation of additional minority-class examples. For example, Sharma et al. and Mirdan investigated the use of SMOTE-based approaches in ECG classification [8,11]. Singha et al. also examined SMOTE-based sampling in combination with an optimized deep ensemble [21]. Generative approaches have been explored as an alternative to conventional oversampling. Rafi and Ko investigated synthetic ECG data in a source-free inter-subject domain adaptation setting [22], while Tibermacine et al. incorporated GAN-based oversampling into an attention-transformer framework [23].
+
+Algorithm-level approaches instead modify the learning objective to give greater importance to difficult or underrepresented observations. Focal loss has been used in several ECG classification studies to reduce the influence of easily classified examples and emphasize more challenging samples [12,24,25]. Ran et al. combined an improved focal loss with RR-related information to distinguish between morphologically similar heartbeat categories [24]. Elgazzar investigated the combination of random oversampling and class-weighted cross-entropy for handling imbalanced ECG data [26]. Despite these approaches, minority-class recognition remains difficult in some settings. Wu et al., for example, reported limited sensitivity for fusion beats even when focal loss was employed [25].
+
+These findings indicate that class imbalance is not only a matter of unequal sample counts. The distribution of minority classes across patients can also affect how well a model learns and generalizes their characteristics. Oversampling may increase the number of minority examples available during training, but it does not necessarily introduce the physiological diversity associated with previously unseen patients. Accordingly, class-wise precision, recall, and F1-score, together with macro-F1 and balanced accuracy, are important for assessing classification performance. These measures provide a more informative view of minority-class recognition than overall accuracy alone.
+
+Oversampling adds minority examples, but it does not add examples from the patient being tested. Our results (Section 4.6) suggest that this, rather than the number of minority examples, limits S and F detection.
+
+### 2.4. Subject-Independent Evaluation and Generalization
+
+The evaluation protocol has a substantial influence on reported ECG classification performance. In subject-dependent, or intra-patient, evaluation, heartbeats from the same individual may appear in both training and testing sets. Although this approach can measure performance on additional observations from known patients, it does not directly establish how well a classifier generalizes to an unseen individual. Subject-independent, or inter-patient, evaluation addresses this issue by separating patients between the training and testing sets.
+
+Several studies have reported differences between these evaluation settings. Ran et al. observed a reduction in accuracy when moving from intra-patient to inter-patient evaluation [24]. Liu et al. also reported a performance difference between the two settings [27]. Such differences are consistent with the influence of inter-individual variation in ECG morphology, heart rate, and rhythm characteristics. Mousavi and Afghah examined both intra-patient and inter-patient heartbeat classification and likewise discussed the difficulty of maintaining performance across different patients [28].
+
+To improve generalization across individuals, some studies have investigated methods that explicitly account for differences between patients. Zhang et al. proposed an adversarial CNN framework for inter-patient heartbeat classification [29]. Rafi and Ko investigated source-free inter-subject domain adaptation, while Sadr examined a hierarchical framework across multiple ECG databases [22,30]. These studies illustrate that generalization across patients and datasets remains an important research direction.
+
+Although subject-independent evaluation is more appropriate for assessing performance on unseen patients, the results of different studies are not always directly comparable. Differences in patient selection, heartbeat grouping, preprocessing, feature extraction, class definitions, and validation strategies can substantially influence the reported metrics. In particular, a single patient-level holdout and a repeated Leave-One-Subject-Out (LOSO) evaluation do not provide identical experimental conditions. LOSO evaluates the model separately on each held-out subject, allowing performance variation across individuals to be examined. This makes it useful for studying both overall generalization and the influence of patient-level heterogeneity.
+
+**Patient adaptation.** A second line of work accepts that some labels from the new patient are needed. De Chazal and Reilly combined a global classifier trained on DS1 with a local classifier trained on the first N labelled beats (N = 10 to 500) of each DS2 record [33]. Kiranyaz et al. trained a patient-specific 1-D CNN on common training beats plus the first 5 minutes of each record [34]. Both label the **beginning** of the recording. If a patient's rare beats appear later, these labels contain none of them. Choosing which beats to label, without seeing labels, is the subject of active learning. We test simple label-free selection rules for this purpose (Section 3.11).
+
+### 2.5. Research Gap and Positioning of the Present Study
+
+The reviewed literature shows progress through feature engineering, deep learning and imbalance handling. Three questions remain open.
+
+First, why inter-patient S and F scores stay low. Studies report the gap, but rarely separate the classifier, the threshold, the features and the patient as causes. We test each one with the same features and protocol.
+
+Second, how comparable published DS2 numbers are. Several papers report more than one configuration on DS2 without a rule for choosing among them on training data alone [37,39]. Several normalise RR intervals with whole-recording statistics of the test patient [2,29,37,40]. These choices are legitimate, but they can change S results. We test the same kind of choice on our own pipeline with a pre-registered DS1-only selection rule.
+
+Third, whether patient adaptation should label the first beats of a recording, as in [33,34], or beats chosen from across it. We compare both under a fixed label budget on two databases.
+
+---
+
+## 3. Materials and Methods
+
+### 3.1. Dataset Description
+
+*(Unchanged from v1, including Table 1 and Figure 1.)* 44 records from 43 subjects; paced records 102, 104, 107 and 217 excluded; records 201 and 202 grouped as one subject. After preprocessing, 100,693 beats: N 90,102 (89.48%), S 2,781 (2.76%), V 7,008 (6.96%), F 802 (0.80%).
+
+**External database.** The St Petersburg INCART 12-lead Arrhythmia Database [42] holds 75 half-hour records from 32 patients, sampled at 257 Hz, with the same AAMI beat labels. Several records come from one patient, so every INCART split is by patient, never by record. After preprocessing it gives N 153,674, S 1,959, V 20,007 and F 219 beats.
+
+### 3.2. ECG Preprocessing
+
+*(Unchanged from v1.)* For INCART we used lead II, the lead closest to MIT-BIH's MLII, resampled from 257 to 360 Hz before the identical band-pass, normalisation and windowing steps. The same code reproduces the MIT-BIH features of record 100 exactly. A 360 → 257 → 360 Hz round trip on record 100 keeps features close to the original (median Spearman correlation 0.992). The db4 detail features are not shift-invariant, and INCART beat positions were not manually corrected. Each INCART record was therefore shifted by its median R-peak offset, one label-free number per record.
+
+### 3.3. Feature Extraction
+
+*(Unchanged from v1: 33 waveform features and 5 RR features, 38 in total. This is feature set **v1**, the baseline of every main result.)*
+
+**Patient-relative features** (adaptation experiments only, Sections 3.10–3.11). For each patient, each of the 33 morphology features is expressed as `(x − median) / IQR` and the 3 absolute RR features as `x / median`, with the median and IQR taken over that patient's **first 200 beats**, without labels. These 36 features are added to the original 38 (74 in total).
+
+**Label-free feature variants tested** (Section 4.7). Six variants were compared with v1:
+
+| Set | Change from v1 |
+|---|---|
+| v1_noabs | absolute RR features removed |
+| v2_median | absolute RR removed; RR divided by the patient's trailing 5-minute **median** RR (causal) |
+| v2 | absolute RR removed; RR divided by the patient's trailing 5-minute **mean** RR (causal) |
+| v1_P | P-wave features added |
+| v1_z | features standardised per patient |
+| v1_P_z | both |
+
+### 3.4. Class Distribution and Subject-Level Characteristics
+
+*(Unchanged from v1, Figure 4.)* Add: under the DS1/DS2 split the same concentration appears. Record 232 holds 1,382 of DS2's 1,837 S beats (75%) and record 213 holds 362 of its 388 F beats [9]. In INCART, patient P15 holds 1,126 of 1,959 S beats (57%), and only two patients have at least 10 F beats in their test segment.
+
+### 3.5. Classification Models
+
+Four models were trained on the same features: Random Forest (M1), multinomial logistic regression (M2), XGBoost (M3) and XGBoost on the 33 morphology features only (M4). RF and XGBoost hyperparameters are unchanged from v1. Logistic regression replaces the linear SVM of early runs, whose margins did not give usable probabilities. Logistic regression is deterministic, so its three seeds are identical. M3 (XGBoost, 38 features) is the primary model for all later experiments.
+
+### 3.6. Experimental Protocol
+
+**LOSO (43 folds).** Each subject is held out once. Records 201 and 202 stay together.
+
+*Changed from v1.* Calibration and the V threshold now come from **5-fold subject-grouped inner out-of-fold predictions over all 42 training subjects**, not from one 20% validation split. The inner folds depend only on the outer fold, never on the model seed. Each model is then refitted on the 42 training subjects with seeds 42, 123 and 2026, and the three seeds' probabilities are averaged (the primary prediction). The v1 tables came from a run with a single inner split and a seed-dependent threshold. All tables below were regenerated from the corrected run (config `6d7cdf0a9f`). No beat-level leakage was found: splits are subject-grouped and checked in code, and the imputer, scaler, temperature and threshold are fitted on training subjects only.
+
+**DS1→DS2.** The de Chazal split [2]: train on 22 DS1 records, test on 22 DS2 records. Record 201 is in DS1 and 202 in DS2, so this split is record-disjoint rather than strictly subject-disjoint [9]. Our DS2 class counts (N 44,246, S 1,837, V 3,220, F 388) are within 13 beats of the published counts.
+
+### 3.7. Probability Calibration and V-Class Threshold Selection
+
+*(Unchanged from v1 except that T and τ are fitted on the pooled inner out-of-fold predictions; see 3.6.)* No temperature fit reached its bounds.
+
+### 3.8. Evaluation Metrics
+
+v1 metrics (accuracy, balanced accuracy, macro-F1, weighted-F1, per-class F1) are kept. Added:
+
+- **Sensitivity (Se) and positive predictivity (+P)** per class, for comparison with the literature.
+- **Average precision (AP)** per class, a threshold-free measure of ranking.
+- **Per-patient AUROC**, for patients with at least 5 beats of the class.
+- **Patient-cluster bootstrap 95% CIs.** Patients are resampled with replacement (201 and 202 together). When two arms are compared, the same resamples are used for both, so the difference Δ is paired. A difference is called significant when its 95% CI excludes 0.
+- In the adaptation and labelling experiments, macro-F1 averages the classes present in the test beats.
+
+Following Alforja and Aban's recommendation [9], we report per-record results and results with and without the dominant records.
+
+### 3.9. Threshold-Gap Analysis (new)
+
+To test whether the paradox is a threshold choice, we rescored the LOSO predictions (no retraining) with three rules per class: the deployed threshold, the best single threshold (oracle, chosen on test labels) and the best threshold per patient (oracle). The oracles are upper bounds, not results. A deployable variant fits a per-patient threshold on the first half of each recording and scores the second half.
+
+### 3.10. Within-Patient Diagnostics and Patient Adaptation (new)
+
+**Within-patient vs LOSO on 208 and 213.** These two subjects hold 91.5% of F beats. For each, a chronological test block (208: 1,157 beats, 93 F; 213: 1,353 beats, 140 F) was scored by models trained on earlier beats of the same patient (within-patient) and by the LOSO models, with a 10-beat gap. A shuffled-label control checks that within-patient AP is not an artefact. CIs use an episode-cluster bootstrap (1,000 resamples).
+
+**First-k adaptation.** Each held-out patient is split in time: the first 200 beats (calibration window), a 10-beat gap, then the test segment. The model may use the labels of the **first k beats** only (k = 0, 10, 25, 50, 100, 200), added to training with weight ×20 (fixed in advance). Every k is scored on the same test segment. Temperature and τ are reused from k = 0.
+
+### 3.11. Label Selection Under a Fixed Budget (new)
+
+Each patient's beats are split in time: the first half is the **pool**, then a 10-beat gap, then the second half is the **test** set. Each strategy picks k beats from the pool **without using labels**. Only the chosen beats are labelled and added to training (×20, patient-relative features as in 3.10). All strategies are scored on the same test beats.
+
+| Strategy | How the k beats are chosen |
+|---|---|
+| first | the first k beats (as in [33,34] and Section 3.10) |
+| random | k random pool beats |
+| uncertainty | smallest margin between the top two class probabilities |
+| rare | highest 1 − P(N) |
+| diversity | k-means with k clusters on the pool features, the beat nearest each centre |
+| hybrid | half rare, half diversity |
+
+k = 0, 25, 50, 100. The design was fixed before the run. Protocols: DS2 (train on DS1, 22 test records) and LOSO (43 subjects). For the diversity vs random test, random is the mean of 5 draws per patient (DS2/LOSO) or 4 draws (INCART).
+
+### 3.12. External Validation on INCART (new)
+
+**Zero-shot.** One model trained on all 43 MIT-BIH subjects (v1 features), tested on every INCART beat.
+**Label selection.** The design of 3.11 repeated on INCART's 32 patients under two protocols: MIT2INCART (train on all of MIT-BIH plus the k chosen beats of the INCART patient) and LOSO_INCART (train on the 31 other INCART patients plus k beats). M3, seed 42.
+
+### 3.13. Feature-Set Selection Rule (new)
+
+To test label-free feature changes without using the test set, the rule was fixed before running: run LOSO over the 22 DS1 subjects, pick the set with the highest macro-F1 (ties within 0.005 go to the simpler set), then score that one set once on DS2. LOSO over all 43 subjects is reported as a check.
+
+---
+
+## 4. Results
+
+### 4.1. Pooled Performance (LOSO)
+
+**Table 2.** Pooled LOSO performance over 100,693 held-out beats (three-seed ensemble; corrected protocol, config `6d7cdf0a9f`). *Replaces v1 Table 2.*
+
+| Model | Accuracy | Balanced accuracy | Macro-F1 |
+|---|---|---|---|
+| M1 Random Forest | **0.926** | 0.487 | 0.498 |
+| M2 Logistic regression | 0.776 | **0.578** | 0.461 |
+| M3 XGBoost | 0.868 | 0.528 | **0.507** |
+| M4 XGBoost, morphology only | 0.772 | 0.510 | 0.447 |
+
+Seed-to-seed variation is small: macro-F1 0.496–0.498 for RF and 0.504–0.508 for XGBoost across seeds 42, 123 and 2026.
+
+The paradox is clear. Random Forest has the highest accuracy (0.926) but the lowest balanced accuracy of the four models (0.487), so a ranking by accuracy alone would pick the model that is worst at the rare classes. Weighted-F1 is not in the corrected run's output and is omitted. **[TODO: add it back from the prediction files if wanted.]**
+
+### 4.2. Class-Wise Performance
+
+**Table 3.** Per-class F1, LOSO, three-seed ensemble. 95% subject-bootstrap CI in brackets. *Replaces v1 Table 3.*
+
+| Class | RF | LogReg | XGBoost | XGBoost-morph |
+|---|---|---|---|---|
+| N | 0.961 | 0.876 | 0.928 | 0.868 |
+| S | 0.155 [0.06, 0.30] | 0.271 [0.14, 0.36] | 0.234 [0.14, 0.35] | 0.256 [0.04, 0.49] |
+| V | 0.874 [0.79, 0.93] | 0.653 [0.44, 0.83] | 0.852 [0.75, 0.92] | 0.658 [0.46, 0.81] |
+| F | 0.000 | 0.044 | 0.012 | 0.007 |
+
+V is detected well by the tree models. S and F are not. Removing the RR features (M4 vs M3) lowers V-F1 by about 0.2. RF detects no F beat. Even the per-subject oracle choice between RF and XGBoost (notebook 07) adds only 0.007 V-F1, and a realistic selector adds nothing. Model choice is not where the gap lies.
+
+### 4.3. Subject-Level Evaluation
+
+**[TODO: regenerate Table 4 and Figure 6 from the corrected run's per-fold prediction files (`artifacts/.../6d7cdf0a9f`). They are not in the repository, so v1's values cannot be reused.]** The adaptation run (notebook 13) gives subject-level macro-F1 (mean over patients, classes present) for XGBoost on its test segments: 0.698 at k = 0.
+
+### 4.4. Confusion Matrix Analysis
+
+**[TODO: regenerate Figure 7 from the corrected run.]** Under LOSO, missed F beats are mostly predicted as N (Section 4.6). On DS2, 385 of 388 F beats are predicted as N, and the main false alarms are N→F (1,392) and N→S (1,245).
+
+### 4.5. DS1→DS2 Benchmark and Comparison with Published Work (new)
+
+**Table 5.** DS1→DS2, XGBoost (M3), three-seed ensemble, all 49,691 DS2 beats. Se and +P in %.
+
+| Macro-F1 [95% CI] | Accuracy | S Se / +P / F1 | V Se / +P / F1 | F F1 |
+|---|---|---|---|---|
+| 0.519 [0.47, 0.58] | 0.901 | 19.7 / 21.1 / 0.204 | 87.4 / 98.6 / 0.926 | 0.000 |
+
+Other models: RF 0.515, logistic regression 0.486, XGBoost-morph 0.454. Seeds change macro-F1 by at most 0.002 and removing record 202 gives 0.516. The LOSO models of Section 4.1, scored on the same DS2 beats, give 0.531. The split does not explain the low F1.
+
+**Dependence on record 232.** With v1 features the model detects only 3.4% of record 232's S beats. Without record 232, DS2 S-F1 is 0.294 (with it, 0.201; notebook 20, three seeds).
+
+**Table 6.** S and V on DS2: published inter-patient results (no test-patient labels) and ours. F1 in italics was computed from the paper's Se and +P. Rows verified against the paper's own table or abstract only.
+
+| Paper | Method | S Se | S +P | S F1 | V Se | V +P | V F1 |
+|---|---|---|---|---|---|---|---|
+| de Chazal 2004 [2] | Linear discriminants | 75.9 | 38.5 | *51.1* | 77.7 | 81.9 | *79.7* |
+| Llamedo & Martínez 2011 [35] | LDC, 8 features | 77 | 39 | *51.8* | 81ᵃ | 87ᵃ | *83.9* |
+| Mar 2011 [36] | MLP, SFFS | 83.2 | 33.5 | *47.8* | 86.8 | 75.9 | *81.0* |
+| Lin & Yang 2014 [37] | LDC, normalised RR | 81.4 | 31.6 | *45.5* | 86.2 | 73.7 | *79.5* |
+| Zhang 2014 [38] | OvO SVM | 79.1 | 36.0 | *49.5* | 85.5 | 92.8 | *89.0* |
+| Garcia 2017 [39] | SVM, VCG + PSO | 62.0 | 53.0 | *57.1* | 87.3 | 59.4 | *70.7* |
+| Niu 2020 [40] | Multi-perspective CNN | 76.5 | 76.6 | 76.6 | 85.7 | 94.1 | 89.7 |
+| Saenz-Cogollo 2020 [41] | Random forest | 78.6 | 68.3 | 73.1 | 87.4 | 94.6 | 90.9 |
+| Zhang 2021 [29] | Adversarial CNN + RR | 78.8 | 90.8 | 84.4 | 92.5 | 94.3 | 93.4 |
+| Alforja & Aban 2026 [9] (preprint) | XGBoost | 15.4 | 28.3 | 19.9 | – | – | 95.4 |
+| **This work** | XGBoost, 38 features | **19.7** | **21.1** | **20.4** | **87.4** | **98.6** | **92.6** |
+
+ᵃ V and F merged into one class.
+
+Three further DS2 results (Mondéjar-Guerra 2019, Sellami & Hwang 2019, Guo 2019) are left out because their per-class values could not yet be checked against the published version. **[TODO: add them after reading the PDFs.]**
+
+Our V results are in line with the field. Our S-F1 (0.204) is far below most published values: the median S-F1 is 54.5 across the 13 results collected in notebook 19 (including the three unverified ones), and 51.8 across the nine verified peer-reviewed rows of Table 6. It agrees with the only other XGBoost result on this split (0.199) [9]. We found no dedicated replication study of these DS2 results, so we make no claim about how often they reproduce.
+
+**Protocol notes from the papers' own text.** These choices are legitimate but can change S results, so we list them for comparability:
+
+- Several normalise RR intervals with **whole-recording statistics of the test patient** (unlabelled): de Chazal 2004 [2], Lin & Yang 2014 [37], Niu 2020 [40], Zhang 2021 [29].
+- Some report **several configurations on DS2** without a training-only rule for choosing among them: Lin & Yang 2014 [37] (six configurations), Garcia 2017 [39] (three preprocessing options; without filtering, S +P is 13.0).
+- Others keep DS2 out of all choices: de Chazal 2004 [2], Llamedo 2011 [35], Mar 2011 [36], Saenz-Cogollo 2020 [41] (causal, 32 previous beats).
+
+Section 4.7 shows what one such choice does on our own pipeline.
+
+### 4.6. Why the F1 Is Low: Patient Shift (new)
+
+**Not the threshold.** Table 7 rescores the LOSO XGBoost predictions.
+
+**Table 7.** One-vs-rest F1 under three threshold rules (LOSO, XGBoost, 43 patients). Oracle columns use test labels and are upper bounds.
+
+| Class | Deployed τ | Best single τ (oracle) | Best τ per patient (oracle) | AUROC pooled / per-patient median |
+|---|---|---|---|---|
+| S | 0.203 [0.10, 0.33] | 0.258 | 0.597 [0.41, 0.69] | 0.661 / **0.935** (18 patients) |
+| V | 0.852 [0.75, 0.92] | 0.867 | 0.933 [0.88, 0.97] | 0.990 / 0.998 (24 patients) |
+| F | 0.026 [0.00, 0.07] | 0.029 | 0.418 [0.08, 0.45] | 0.683 / **0.597** (7 patients) |
+
+The best single threshold lifts multiclass macro-F1 only from 0.507 to 0.513. The paradox is not a threshold choice.
+
+**S: a calibration shift between patients.** Within a patient, the model ranks S beats well (median per-patient AUROC 0.935). Across patients, the scores are shifted (pooled AUROC 0.661), so no single threshold works for everyone. A per-patient threshold fitted on the first half of each recording raises second-half S-F1 from 0.194 to 0.327, without retraining.
+
+**F: lost separability.** A cross-patient model barely ranks F above other beats even within a patient (median per-patient AUROC 0.60). Per-patient thresholds fitted on the first half do not help (F-F1 0.020 → 0.025). Training on the patient's own beats does (Table 8). The within-patient models find F well. A shuffled-label control stays near the F prevalence (0.08–0.12 on 208, 0.09–0.22 on 213), and every within-patient lower CI bound (≥ 0.735) is above every LOSO point estimate (≤ 0.39).
+
+**Table 8.** Same F test beats, models trained within patient vs LOSO (four models; range shown).
+
+| | Within-patient | LOSO |
+|---|---|---|
+| F-AP, 208 | 0.87–0.93 | 0.25–0.39 |
+| F-AP, 213 | 0.80–0.85 | 0.22–0.35 |
+| F-F1 | 0.64–0.91 | 0.00–0.40 |
+| Recall at 5 false F per 1,000 non-F beats | 0.44–0.69 | 0.03–0.25 |
+
+Under LOSO, missed F beats are mostly called N (208: 25–82 of 93; 213: 81–139 of 140). To a model that has not seen the patient, that patient's fusion beats look normal. Figure 8 shows the precision–recall curves and P(F) over time.
+
+**Record 213 under DS1 training** is a partial exception. There the F ranking is partly kept, and the best record-specific threshold would give F-F1 0.52–0.54 without any F labels, against 0.00 deployed. So for F, both separability and the decision rule can fail, depending on the training set.
+
+**Figure 8.** `results/2026-12-07_within_patient_208_213_v8/10_within_patient_208_213_diagnostics.png`
+**Figure 9.** `results/2026-12-08_threshold_gap_14/14_threshold_gap.png`
+
+### 4.7. Label-Free Feature Changes Do Not Fix It (new)
+
+If patient shift is the cause, normalising features per patient without labels might help. Table 9 tests this with the DS1-only rule of Section 3.13.
+
+**Table 9.** Macro-F1 (XGBoost). The DS1 column chooses; the DS2 column is the held-out test.
+
+| Set | DS1 LOSO (choice) | DS2 (held out) | LOSO-43 |
+|---|---|---|---|
+| v1 (baseline) | 0.477 | **0.518** | 0.506 |
+| v1_noabs | 0.471 | 0.487 | – |
+| v2_median | 0.486 ← chosen, study 1 | 0.505 | 0.513 |
+| v2 (mean RR) | 0.484 | 0.608 | 0.570 |
+| v1_P | 0.481 | 0.523 | – |
+| v1_z | 0.500 ← chosen, study 2 | 0.478 | 0.507 |
+| v1_P_z | 0.493 | 0.480 | – |
+
+Neither chosen set beats v1 on DS2: v2_median Δ −0.013 [−0.037, 0.000], v1_z Δ −0.040 [−0.135, 0.030]. In study 2, DS2 was seen for v1_P_z in a smoke test (0.471) before the choice; the rule was not changed.
+
+**Sensitivity analysis: the mean-RR set (v2).** v2 raises DS2 macro-F1 to 0.608 and S-F1 from 0.20 to 0.58 (S Se 91%, +P 43%). We report it separately for three reasons. First, it was designed **after** seeing DS2 results, and the DS1 rule does not choose it. Second, its gain sits in record 232: v2 detects 98.3% of 232's S beats, against 3.4% for v1. Without 232, its DS2 S-F1 is 0.21, against 0.29 for v1. Third, the patient-bootstrap CI of its gain includes 0 (DS2 +0.089 [−0.050, 0.189]; LOSO +0.064 [−0.023, 0.141]). In record 232 S is the majority rhythm, so a per-patient median RR is itself an S interval, while the mean is pulled toward the long pauses of that record. DS1 has no record like 232. v2 also costs N sensitivity (0.94 → 0.87 on DS2). This shows how one normalisation choice, made after seeing the test set, can move DS2 S-F1 by almost 0.4. **Figure 13:** `results/2026-12-09_stronger_baseline_20/20_record232_rr.png`.
+
+The same patient-relative features that help under LOSO (+0.047 [0.006, 0.097], notebook 13) do not help on DS2 (0.506 vs 0.519, Δ −0.013 [−0.043, +0.017]). Label-free normalisation does not reliably fix patient shift.
+
+### 4.8. A Few Labels From the New Patient (new)
+
+**First-k labels (LOSO, 43 patients).** Labelling the first k beats of each patient raises macro-F1 from 0.505 to 0.638 at k = 25 and 0.778 at k = 200 (paired Δ +0.272 [0.10, 0.37]). S-F1 rises from 0.23 to 0.70, V-F1 from 0.85 to 0.92 and F-F1 from 0.01 to 0.51. On 208 and 213, F-AP rises from 0.30 to 0.78, close to the within-patient models of Table 8. Figure 10: `results/2026-12-08_patient_adaptation_13/13_learning_curve.png`.
+
+On DS2 the first-k gain is smaller and uncertain: macro-F1 0.520 → 0.654 at k = 200, S-F1 0.21 → 0.71, but the paired CI includes 0 ([−0.028, +0.226]) and F stays near 0. The reason is in record 213: its first 200 beats hold only one F beat. With 35 labelled F beats (a window chosen with labels, so an upper bound), its F-AP rises from 0.36 to 0.79. **First-k labels can only teach the classes that occur early.**
+
+Against de Chazal and Reilly [33] at the same budget (200 labels per DS2 record), our S is 86.8 / 60.7 (Se / +P) against their 87.1 / 50.6. Our V +P is lower (84.6 vs 94.2), because the patient-relative features raise V false alarms.
+
+### 4.9. Which Beats to Label (new)
+
+**Table 10.** Macro-F1 on the test halves. Same patients, same test beats, same label budget.
+
+| Protocol | k = 0 | first 25 / 50 / 100 | random 25 / 50 / 100 | diversity 25 / 50 / 100 |
+|---|---|---|---|---|
+| DS2 (22 records) | 0.494 | 0.533 / 0.574 / 0.616 | 0.711 / 0.749 / 0.744 | **0.772 / 0.798 / 0.812** |
+| LOSO (43 subjects) | 0.538 | 0.608 / 0.676 / 0.718 | 0.709 / 0.739 / 0.774 | **0.718 / 0.758 / 0.777** |
+
+- **Spread-out labels beat the first beats at every budget on both protocols.** Diversity − first: DS2 +0.24 [0.02, 0.29] at k = 25, +0.22 [0.03, 0.26] at k = 50, +0.20 [0.02, 0.24] at k = 100. LOSO +0.11 [0.01, 0.18] at k = 25 and +0.06 [0.01, 0.10] at k = 100. Every CI excludes 0.
+- **25 spread-out labels match or beat 100 first labels** (LOSO 0.718 vs 0.718; DS2 0.772 vs 0.616).
+- **Why: label yield.** At k = 50, the first beats include an S beat in only 2 of 7 DS2 S patients and 2 of 12 LOSO S patients, and no F beat for DS2's F patient. Diversity reaches 6/7, 10/12 and 1/1.
+- **S and F.** On DS2, S-F1 rises from 0.30 (first) to 0.72 (diversity) at k = 25 (Δ +0.42 [0.05, 0.57]). F-F1 on 208/213 rises from 0.00 (first, every k) to 0.53–0.60.
+- **Spreading matters, the clustering does not.** Diversity vs the mean of 5 random draws: LOSO Δ −0.003, +0.007 and −0.002 at k = 25, 50 and 100, every CI spanning 0, with diversity better in about half the patients. DS2: +0.028 to +0.039, CI lower bound at or just below 0.
+- **Choosing the most abnormal-looking beats backfires.** "Rare" labels mostly V beats and lowers S-F1. Under LOSO it is worse than first at k = 25 (Δ −0.07 [−0.12, −0.01]).
+
+Figure 11: `results/2026-12-08_active_learning_17/17_strategies.png`.
+
+**Caveat.** DS2's S results rest largely on record 232, and per-record S-F1 without 232 was not computed for this experiment. **[TODO: add with/without 232 for Table 10, from notebook 17's cached predictions.]**
+
+### 4.10. External Validation on INCART (new)
+
+**The paradox replicates.** The MIT-BIH model, applied to INCART without any INCART training, reaches 0.895 accuracy but macro-F1 0.520 [0.46, 0.59]. It over-calls S (Se 0.91, +P 0.13, F1 0.23: 8,560 N beats predicted as S). V-F1 is 0.87 and F-F1 0.03.
+
+**Table 11.** INCART, macro-F1 on the test halves (32 patients).
+
+| Protocol | k = 0 | first 25 / 50 / 100 | random 25 / 50 / 100 | diversity 25 / 50 / 100 |
+|---|---|---|---|---|
+| MIT2INCART | 0.493 | 0.498 / 0.501 / 0.506 | 0.541 / 0.563 / 0.582 | **0.572 / 0.610 / 0.621** |
+| LOSO_INCART | 0.654 | 0.659 / 0.665 / 0.666 | 0.668 / 0.676 / 0.686 | **0.684 / 0.689 / 0.713** |
+
+- **First-k labels barely help on INCART** (+0.005 to +0.013 over k = 0, every CI includes 0). INCART patients' early beats are mostly N.
+- **Diversity − first excludes 0 at every k on both protocols.** MIT2INCART: +0.075 [0.033, 0.115] at k = 25, +0.115 [0.056, 0.179] at k = 100, better in 27 of 32 patients. LOSO_INCART: +0.025 [0.011, 0.063] at k = 25, +0.047 [0.013, 0.108] at k = 100.
+- **Diversity − random** is above 0 on MIT2INCART at every k (+0.031 / +0.046 / +0.039), mainly through F, and borderline on LOSO_INCART. On MIT-BIH the two were equivalent.
+- **Label yield at k = 100 (MIT2INCART):** diversity labels F in 2 of 2 F patients and V in 23 of 23 V patients; first labels F in 0 of 2 and V in 17 of 23.
+
+**Per patient, not only pooled.** Because P15 holds 57% of INCART's S beats, pooled S-F1 mostly reflects P15. The macro-F1 gain does not: P15 is already near ceiling at k = 0 (0.986), and its diversity − first difference at k = 100 is 0.002. The mean per-patient diversity − first difference at k = 100 is +0.046 with P15 and +0.047 without (MIT2INCART), and +0.022 in both cases (LOSO_INCART). The largest gains are in P31 (+0.345), P32 (+0.268) and P10 (+0.128). Some patients lose (P02 −0.078, P09 −0.081). **[TODO: Table of per-patient results as supplementary, from `18B_per_patient.csv`.]**
+
+Figure 12: `results/2026-12-09_incart_18/18_strategies.png`.
+
+---
+
+## 5. Discussion
+
+### 5.1. The Paradox Is Not About the Classifier
+
+v1 framed the result as RF vs XGBoost. With the corrected protocol the paradox is unchanged: the most accurate model (RF, 0.926) has the lowest balanced accuracy (0.487) and detects no F beat. But the choice of model explains little of the gap. The four models differ by at most 0.06 in macro-F1, a per-subject oracle choice adds 0.007 V-F1, and the best single threshold adds 0.006 macro-F1. The same pattern appears on DS2 (0.519) and on a second database (INCART zero-shot, 0.520).
+
+### 5.2. The Paradox Is About Patient Shift
+
+The S and F failures have different causes. For **S**, the model ranks beats well within each patient but its scores are not comparable between patients, a calibration shift. For **F**, a model trained on other patients cannot separate F within a new patient, while a model trained on the same patient can (F-AP 0.80–0.93). In both cases the missing information is the patient's own beats. This is also why oversampling or class weights, which add examples from the **training** patients, have limited effect.
+
+### 5.3. What Works, and What Does Not
+
+Label-free normalisation does not fix the shift reliably. Under a clean DS1-only selection rule, no feature change beat v1 on DS2. Labels from the new patient do work, and the choice of beats matters as much as their number. Labelling the first beats, as in earlier patient-adaptive work [33,34], fails when a patient's rare beats come later: on INCART it adds almost nothing. Spreading the same budget over the recording reaches the rare classes and gives significant gains on MIT-BIH DS2, MIT-BIH LOSO and INCART. Random spread is as good as k-means diversity on MIT-BIH, so the simplest rule is enough there. Diversity has a small edge on INCART, mainly for F. Picking the most abnormal-looking beats backfires, because it over-samples V.
+
+A practical protocol follows: ask an expert to label about 25 beats chosen at random (or by k-means) from the first part of a new patient's recording, add them to training with a high weight, and classify the rest.
+
+### 5.4. Reading Published DS2 Results
+
+Our S-F1 on DS2 is low (0.204) and agrees with an independent XGBoost result (0.199) [9]. Many published values are higher (median about 0.52–0.55). Our v2 analysis shows one way a large difference can arise: a reasonable per-patient RR normalisation, chosen after seeing DS2, raises S-F1 by almost 0.4, almost entirely through record 232, which holds 75% of DS2's S beats. We do not claim that any published result was obtained this way. We recommend that DS2 results be reported with and without record 232, with patient-level CIs, and with the rule used to choose the configuration.
+
+### 5.5. Limitations
+
+1. **F rests on very few patients.** Two MIT-BIH subjects (208, 213) hold 91.5% of F beats; on DS2 one record (213) holds 93%; in INCART two patients have enough F beats to test. F results are case studies, not a general result.
+2. **S rests on few patients too.** Record 232 holds 75% of DS2's S beats and INCART P15 57% of INCART's. We report per-record and per-patient results to show where gains come from.
+3. **INCART is the only second database.** Other populations and devices may behave differently.
+4. **Offline features.** `rr_next` and zero-phase filtering use future samples, and the 5-minute RR window and patient-relative features use the start of the recording. The pipeline is retrospective, not strictly real-time.
+5. **Expert R-peaks.** All features use annotated beat positions; errors from an automatic detector are not evaluated.
+6. **Simplifications in adaptation.** One seed; one selection round; the adapted models reuse the k = 0 temperature and V threshold; the label pool is the first half of the recording.
+7. **Calibration on inner models.** Temperature and threshold are fitted on models trained on 80% of the training subjects and applied to the model trained on all of them.
+8. **Whole-record signal scaling.** Each record is normalised by its own median and IQR, which uses the test segment in the chronological experiments.
+9. **Literature comparison.** Three DS2 results are not yet verified against the published version, and protocol notes are limited to what each paper states.
+
+---
+
+## 6. Conclusions
+
+On MIT-BIH, feature-based models evaluated on unseen patients reach high accuracy but low macro-F1, under LOSO (0.507) and DS1→DS2 (0.519), and the same happens on INCART (0.520). The main findings are:
+
+- The paradox is not a model or threshold choice. A per-subject oracle model choice adds 0.007 V-F1, and the best single threshold adds 0.006 macro-F1.
+- It is patient shift. S beats rank well within a patient but are miscalibrated across patients. F beats cannot be separated by a model that has not seen the patient.
+- Label-free feature normalisation, chosen without the test set, does not fix it. A mean-RR feature that raises DS2 S-F1 to 0.58 depends on one record and was chosen after seeing DS2.
+- A small label budget from the new patient does fix much of it, if the labels are spread over the recording. With 25 labels per record, DS2 macro-F1 is 0.772 for spread-out labels and 0.533 for the first beats. The advantage holds on INCART, where first-beat labels give almost no gain.
+
+Future work: causal features for real-time use, automatic R-peak detection, more databases with F beats, and labelling rules that run while the recording is being made.
+
+---
+
+## Figures
+
+| # | Content | File |
+|---|---|---|
+| 1–4 | Class distribution, example beats, wavelet decomposition, subject-level heatmap | unchanged from v1 |
+| 5 | LOSO overall performance by model | **[TODO: regenerate from run `6d7cdf0a9f`]** |
+| 6 | Subject-level macro-F1 | **[TODO: regenerate]** |
+| 7 | Row-normalised confusion matrices | **[TODO: regenerate]** |
+| 8 | Within-patient vs LOSO on 208/213 | `results/2026-12-07_within_patient_208_213_v8/10_within_patient_208_213_diagnostics.png` |
+| 9 | Threshold gap | `results/2026-12-08_threshold_gap_14/14_threshold_gap.png` |
+| 10 | First-k learning curve (LOSO) | `results/2026-12-08_patient_adaptation_13/13_learning_curve.png` |
+| 11 | Label strategies, MIT-BIH | `results/2026-12-08_active_learning_17/17_strategies.png` |
+| 12 | Label strategies, INCART | `results/2026-12-09_incart_18/18_strategies.png` |
+| 13 | Record 232 RR (v2 sensitivity) | `results/2026-12-09_stronger_baseline_20/20_record232_rr.png` |
+
+## Data and Code Availability
+
+Code, notebooks (06–21) and result files: https://github.com/hmdsahed/mit-bih-ecg-class-imbalance. Run log: `docs/EXPERIMENT_LOG.md`.
+
+---
+
+## References
+
+References 1–32 are unchanged from v1. New references:
+
+33. P. de Chazal and R. B. Reilly, "A patient-adapting heartbeat classifier using ECG morphology and heartbeat interval features," *IEEE Trans. Biomed. Eng.*, vol. 53, no. 12, pp. 2535–2543, 2006, doi: 10.1109/TBME.2006.883802.
+34. S. Kiranyaz, T. Ince, and M. Gabbouj, "Real-time patient-specific ECG classification by 1-D convolutional neural networks," *IEEE Trans. Biomed. Eng.*, vol. 63, no. 3, pp. 664–675, 2016, doi: 10.1109/TBME.2015.2468589.
+35. M. Llamedo and J. P. Martínez, "Heartbeat classification using feature selection driven by database generalization criteria," *IEEE Trans. Biomed. Eng.*, vol. 58, no. 3, pp. 616–625, 2011, doi: 10.1109/TBME.2010.2068048.
+36. T. Mar, S. Zaunseder, J. P. Martínez, M. Llamedo, and R. Poll, "Optimization of ECG classification by means of feature selection," *IEEE Trans. Biomed. Eng.*, vol. 58, no. 8, pp. 2168–2177, 2011, doi: 10.1109/TBME.2011.2113395.
+37. C.-C. Lin and C.-M. Yang, "Heartbeat classification using normalized RR intervals and morphological features," *Math. Probl. Eng.*, vol. 2014, Art. no. 712474, 2014, doi: 10.1155/2014/712474.
+38. Z. Zhang, J. Dong, X. Luo, K.-S. Choi, and X. Wu, "Heartbeat classification using disease-specific feature selection," *Comput. Biol. Med.*, vol. 46, pp. 79–89, 2014, doi: 10.1016/j.compbiomed.2013.11.019.
+39. G. Garcia, G. Moreira, D. Menotti, and E. Luz, "Inter-patient ECG heartbeat classification with temporal VCG optimized by PSO," *Sci. Rep.*, vol. 7, Art. no. 10543, 2017, doi: 10.1038/s41598-017-09837-3.
+40. J. Niu, Y. Tang, Z. Sun, and W. Zhang, "Inter-patient ECG classification with symbolic representations and multi-perspective convolutional neural networks," *IEEE J. Biomed. Health Inform.*, vol. 24, no. 5, pp. 1321–1332, 2020, doi: 10.1109/JBHI.2019.2942938.
+41. J. F. Saenz-Cogollo and M. Agelli, "Investigating feature selection and random forests for inter-patient heartbeat classification," *Algorithms*, vol. 13, no. 4, p. 75, 2020, doi: 10.3390/a13040075.
+42. St Petersburg INCART 12-lead Arrhythmia Database, PhysioNet. **[TODO: add the exact PhysioNet citation and DOI from the database page.]**
+
+Note: Zhang et al. 2021 (adversarial CNN) is already ref [29].
+
+---
+
+## Author TODO before submission
+
+1. Regenerate Table 4 and Figures 5–7 from the corrected LOSO run (per-fold prediction files are not in the repo). Add weighted-F1 back to Table 2 if wanted.
+2. Add S results with and without record 232 for Table 10 (notebook 17 cache).
+3. Verify Mondéjar-Guerra 2019, Sellami & Hwang 2019 and Guo 2019 (journal version) from the PDFs, then decide whether to add them to Table 6. Re-check every Table 6 number against the PDF page (`docs/LIT_COMPARISON_DS2.md` §7).
+4. Add the INCART citation [42].
+5. Check whether Alforja & Aban [9] has a journal version.
+6. Decide whether to keep the new title. The v1 title also works.
+7. Sections 2.2–2.4 keep the v1 text; only the paragraphs on patient adaptation and on oversampling are new.
