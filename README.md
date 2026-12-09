@@ -23,7 +23,7 @@ GPU: `src.utils.get_device()` picks `cuda` (Colab) → `mps` (Mac) → `cpu`.
 
 ```
 data/         raw + processed data (not in git, see data/README.md)
-notebooks/    numbered, run in order (05 → 17); archive/ holds early exploration (01–04)
+notebooks/    numbered, run in order (05 → 18); archive/ holds early exploration (01–04)
 src/          shared code, imported by notebooks
   config.py     paths, record lists, DS1/DS2, AAMI mapping
   data.py       download, filter, segment, RR features
@@ -32,7 +32,7 @@ src/          shared code, imported by notebooks
   metrics.py    macro F1, per-class P/R/F1, AP, subject bootstrap CI
   utils.py      device, seeds, results folder
 results/      one folder per run: <date>_<experiment>/
-docs/         EXPERIMENT_LOG.md, citation notes
+docs/         EXPERIMENT_LOG.md, citation notes, LIT_COMPARISON_DS2.md (checked published DS2 numbers)
 ```
 
 ## Rules we follow
