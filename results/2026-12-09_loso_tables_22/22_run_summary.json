@@ -1,0 +1,9 @@
+{
+ "notebook": "22_loso_tables_figures",
+ "results_06": "/Users/hmdsahed/ecg-diagnostic-driven-framework, Sahed HM, Ozaydin F/artifacts/baseline_loso_v6_fixed/run_6d7cdf0a9f",
+ "config_ids": [
+  "6d7cdf0a9f"
+ ],
+ "labels_from": "/Users/hmdsahed/ecg-diagnostic-driven-framework, Sahed HM, Ozaydin F/artifacts/baseline_loso_v6_fixed/run_6d7cdf0a9f/predictions_primary.pkl",
+ "check_max_diff_vs_06": 0.0
+}

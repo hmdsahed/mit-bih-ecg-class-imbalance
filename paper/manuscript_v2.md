@@ -196,16 +196,16 @@ To test label-free feature changes without using the test set, the rule was fixe
 
 **Table 2.** Pooled LOSO performance over 100,693 held-out beats (three-seed ensemble; corrected protocol, config `6d7cdf0a9f`). *Replaces v1 Table 2.*
 
-| Model | Accuracy | Balanced accuracy | Macro-F1 |
-|---|---|---|---|
-| M1 Random Forest | **0.926** | 0.487 | 0.498 |
-| M2 Logistic regression | 0.776 | **0.578** | 0.461 |
-| M3 XGBoost | 0.868 | 0.528 | **0.507** |
-| M4 XGBoost, morphology only | 0.772 | 0.510 | 0.447 |
+| Model | Accuracy | Balanced accuracy | Macro-F1 | Weighted-F1 |
+|---|---|---|---|---|
+| M1 Random Forest | **0.926** | 0.487 | 0.498 | **0.925** |
+| M2 Logistic regression | 0.776 | **0.578** | 0.461 | 0.837 |
+| M3 XGBoost | 0.868 | 0.528 | **0.507** | 0.897 |
+| M4 XGBoost, morphology only | 0.772 | 0.510 | 0.447 | 0.829 |
 
 Seed-to-seed variation is small: macro-F1 0.496–0.498 for RF and 0.504–0.508 for XGBoost across seeds 42, 123 and 2026.
 
-The paradox is clear. Random Forest has the highest accuracy (0.926) but the lowest balanced accuracy of the four models (0.487), so a ranking by accuracy alone would pick the model that is worst at the rare classes. **[TODO: add weighted-F1 from notebook 22 (`22_table2_pooled.csv`).]** **[TODO: add it back from the prediction files if wanted.]**
+The paradox is clear. Random Forest has the highest accuracy (0.926) but the lowest balanced accuracy of the four models (0.487), so a ranking by accuracy alone would pick the model that is worst at the rare classes. Figure 5 shows the four metrics per model (`results/2026-12-09_loso_tables_22/22_fig5_pooled.png`). Notebook 22 recomputes these values from the saved predictions and matches the notebook 06 output exactly. **[TODO: add it back from the prediction files if wanted.]**
 
 ### 4.2. Class-Wise Performance
 
@@ -222,11 +222,22 @@ V is detected well by the tree models. S and F are not. Removing the RR features
 
 ### 4.3. Subject-Level Evaluation
 
-**[TODO: fill Table 4 and Figure 6 from notebook 22 (`22_table4_subject_level.csv`, `22_fig6_subject_macro_f1.png`). v1's values cannot be reused.]** The adaptation run (notebook 13) gives subject-level macro-F1 (mean over patients, classes present) for XGBoost on its test segments: 0.698 at k = 0.
+Each of the 43 held-out subjects was scored separately. Balanced accuracy averages recall over the classes present in that subject. Macro-F1 averages F1 over all four classes, with 0 for an undefined F1 (as in v1).
+
+**Table 4.** Subject-level performance, mean (SD) over 43 LOSO folds, three-seed ensemble. *Replaces v1 Table 4.*
+
+| Model | Balanced accuracy | Macro-F1 |
+|---|---|---|
+| M1 Random Forest | 0.694 (0.238) | **0.436** (0.116) |
+| M2 Logistic regression | 0.648 (0.239) | 0.371 (0.139) |
+| M3 XGBoost | **0.741** (0.222) | 0.435 (0.137) |
+| M4 XGBoost, morphology only | 0.585 (0.249) | 0.336 (0.127) |
+
+Single seeds differ from the ensemble by at most 0.007 (XGBoost balanced accuracy 0.742–0.748, macro-F1 0.434–0.441). XGBoost has the highest subject-level balanced accuracy. RF and XGBoost have the same mean subject-level macro-F1 (0.436 vs 0.435), unlike v1, where XGBoost was ahead. The SDs show large differences between subjects: XGBoost's subject macro-F1 ranges from 0.13 (subject 232) to 0.75 (Figure 6, `results/2026-12-09_loso_tables_22/22_fig6_subject_macro_f1.png`).
 
 ### 4.4. Confusion Matrix Analysis
 
-**[TODO: Figure 7 from notebook 22 (`22_fig7_confusion.png`).]** Under LOSO, missed F beats are mostly predicted as N (Section 4.6). On DS2, 385 of 388 F beats are predicted as N, and the main false alarms are N→F (1,392) and N→S (1,245).
+Figure 7 (`results/2026-12-09_loso_tables_22/22_fig7_confusion.png`) gives the row-normalised confusion matrices. The main error for both rare classes is "called N". RF calls 2,200 of 2,781 S beats N and finds 383; XGBoost calls 1,645 N and finds 937. Fusion beats are called N by RF (763 of 802, none correct) and by XGBoost (704 of 802, 35 correct). V is mostly found (RF 5,932, XGBoost 5,869 of 7,008). XGBoost's higher S recall costs N precision: it calls 3,887 N beats S and 4,919 N beats F, against 1,646 and 1,083 for RF. Logistic regression finds the most F beats (292) but calls 11,346 N beats F. On DS2, 385 of 388 F beats are predicted as N, and the main false alarms are N→F (1,392) and N→S (1,245).
 
 ### 4.5. DS1→DS2 Benchmark and Comparison with Published Work (new)
 
@@ -428,9 +439,9 @@ Future work: causal features for real-time use, automatic R-peak detection, more
 | # | Content | File |
 |---|---|---|
 | 1–4 | Class distribution, example beats, wavelet decomposition, subject-level heatmap | unchanged from v1 |
-| 5 | LOSO overall performance by model | **[TODO: notebook 22]** |
-| 6 | Subject-level macro-F1 | **[TODO: notebook 22]** |
-| 7 | Row-normalised confusion matrices | **[TODO: notebook 22]** |
+| 5 | LOSO overall performance by model | `results/2026-12-09_loso_tables_22/22_fig5_pooled.png` |
+| 6 | Subject-level macro-F1 | `results/2026-12-09_loso_tables_22/22_fig6_subject_macro_f1.png` |
+| 7 | Row-normalised confusion matrices | `results/2026-12-09_loso_tables_22/22_fig7_confusion.png` |
 | 8 | Within-patient vs LOSO on 208/213 | `results/2026-12-07_within_patient_208_213_v8/10_within_patient_208_213_diagnostics.png` |
 | 9 | Threshold gap | `results/2026-12-08_threshold_gap_14/14_threshold_gap.png` |
 | 10 | First-k learning curve (LOSO) | `results/2026-12-08_patient_adaptation_13/13_learning_curve.png` |
@@ -465,10 +476,9 @@ Note: Zhang et al. 2021 (adversarial CNN) is already ref [29].
 
 ## Author TODO before submission
 
-1. Run notebook 22 (no training) and fill Table 4, weighted-F1 in Table 2, and Figures 5–7 from its output.
-2. Add S results with and without record 232 for Table 10 (notebook 17 cache).
-3. Verify Mondéjar-Guerra 2019, Sellami & Hwang 2019 and Guo 2019 (journal version) from the PDFs, then decide whether to add them to Table 6. Re-check every Table 6 number against the PDF page (`docs/LIT_COMPARISON_DS2.md` §7).
-4. Add the INCART citation [42].
-5. Check whether Alforja & Aban [9] has a journal version.
-6. Decide whether to keep the new title. The v1 title also works.
-7. Sections 2.2–2.4 keep the v1 text; only the paragraphs on patient adaptation and on oversampling are new.
+1. Add S results with and without record 232 for Table 10 (notebook 17 cache).
+2. Verify Mondéjar-Guerra 2019, Sellami & Hwang 2019 and Guo 2019 (journal version) from the PDFs, then decide whether to add them to Table 6. Re-check every Table 6 number against the PDF page (`docs/LIT_COMPARISON_DS2.md` §7).
+3. Add the INCART citation [42].
+4. Check whether Alforja & Aban [9] has a journal version.
+5. Decide whether to keep the new title. The v1 title also works.
+6. Sections 2.2–2.4 keep the v1 text; only the paragraphs on patient adaptation and on oversampling are new.
