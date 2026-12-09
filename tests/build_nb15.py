@@ -14,7 +14,7 @@ md(r"""
 **Why.** Our main protocol is LOSO over 43 subjects (notebook 06). Most published work reports the **de Chazal et al. (2004) inter-patient split** instead: train on 22 records (DS1), test once on the other 22 (DS2), paced records excluded, AAMI classes. This notebook runs the **same pipeline** on that split, so our numbers can sit next to published ones.
 
 **Design (fixed before any result).**
-* Same features (`FEATURE_VERSION`: `v2` = stronger baseline of notebook 20, default; `v1` = the 38 features of notebook 06), models, hyperparameters, class weights, temperature scaling and tuned V threshold as notebook 06. Temperature and τ come from 5-fold inner CV **over DS1 subjects only**. DS2 labels are never used for any choice.
+* Same features (`FEATURE_VERSION`: `v1` = the 38 features of notebook 06, default; `v2` = RR / patient mean RR, notebook 20), models, hyperparameters, class weights, temperature scaling and tuned V threshold as notebook 06. Temperature and τ come from 5-fold inner CV **over DS1 subjects only**. DS2 labels are never used for any choice.
 * Primary result: `M3_XGB`, 3-seed average (notebook 06's "strategy"). Full mode adds the other three 06 models.
 * Two feature sets: **raw** (the 06 setting, the comparable benchmark) and **raw + patient-relative** features (notebook 13, label-free: each record's first 200 beats set its own median/IQR).
 * Sensitivity check: DS2 without record 202 (202 is the same person as 201, which is in DS1).

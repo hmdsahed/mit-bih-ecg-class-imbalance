@@ -3,13 +3,14 @@
 Used by build_nb15.py and build_nb17.py: one place, so every notebook builds v2 the same way.
 """
 
-SETTING = 'FEATURE_VERSION = "v2"    # "v2" = stronger no-label baseline (notebook 20); "v1" = the 38 features of notebook 06 (old baseline, for comparison)\n'
+SETTING = 'FEATURE_VERSION = "v1"    # "v1" = the 38 features of notebook 06 (default: no RR variant beat it on held-out DS2 when chosen on DS1, notebook 20); "v2" = RR / patient mean RR\n'
 
 MD = r"""
 ## 2b. Feature version
 
-* `v2` (default): the stronger no-label baseline of notebook 20. The 3 absolute RR features (seconds) are dropped and 4 RR features divided by the patient's own **mean** RR (trailing 5 min, causal) are added: 39 features. Code: `src/rr_norm.py`.
-* `v1`: the 38 features of notebook 06. Use it to reproduce the old-baseline numbers.
+* `v1` (default): the 38 features of notebook 06. Notebook 20 chose a feature set on DS1 only; on held-out DS2 none beat `v1`.
+* `v2`: the RR variant of notebook 20. The 3 absolute RR features (seconds) are dropped and 4 RR features divided by the patient's own **mean** RR (trailing 5 min, causal) are added: 39 features. Code: `src/rr_norm.py`.
+  `v2` lifts DS2 S-F1 to 0.58, almost all from record 232, so treat it as an analysis, not as the baseline.
 """
 
 CODE = r"""

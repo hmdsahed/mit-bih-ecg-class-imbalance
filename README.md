@@ -23,7 +23,7 @@ GPU: `src.utils.get_device()` picks `cuda` (Colab) → `mps` (Mac) → `cpu`.
 
 ```
 data/         raw + processed data (not in git, see data/README.md)
-notebooks/    numbered, run in order (05 → 20); 20 = stronger baseline (feature set v2, now the default)
+notebooks/    numbered, run in order (05 → 20); 20 = RR normalization test (feature set v2; v1 stays the default)
               archive/ holds early exploration (01–04) and dead ends (07 headroom, 12 weighting ablation)
 src/          shared code, imported by notebooks
   config.py     paths, record lists, DS1/DS2, AAMI mapping

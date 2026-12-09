@@ -8,7 +8,7 @@ md = lambda s: cells.append(nbf.v4.new_markdown_cell(s.strip("\n")))
 code = lambda s: cells.append(nbf.v4.new_code_cell(s.strip("\n")))
 
 md(r"""
-# 20 — A stronger no-label baseline: patient-normalized RR features
+# 20 — Can patient-normalized RR features strengthen the no-label baseline?
 
 **Why.** On DS1→DS2 our no-label baseline has S-F1 0.20, the published median is about 0.55 (notebook 19). A reviewer would say the low F1 comes from a weak baseline. Most published work divides RR intervals by the patient's own average RR (label-free). This notebook tests that.
 
@@ -24,14 +24,21 @@ md(r"""
 | `v1` | 33 morphology + 5 RR | old baseline |
 | `v1_noabs` | `v1` without the 3 absolute RR | is dropping enough? |
 | `v2_median` | `v1_noabs` + 4 RR ÷ patient **median** RR (trailing 5 min) | the usual "per-patient normalization" |
-| **`v2`** | `v1_noabs` + 4 RR ÷ patient **mean** RR (trailing 5 min) | **new baseline (primary)** |
+| `v2` | `v1_noabs` + 4 RR ÷ patient **mean** RR (trailing 5 min) | de Chazal-style normalization |
 | `v2_global` | as `v2`, mean over the whole recording | uses future beats (label-free); sensitivity only |
 
 The 4 new RR features: `rr_prev_avg` = RR before ÷ average RR, `rr_next_avg` = RR after ÷ average RR, `rr_local_avg` = mean RR of the last 10 s ÷ average RR, `rr_prev_local` = RR before ÷ mean RR of the last 10 s. Code: `src/rr_norm.py`. `v2` is causal: it only uses the past (plus the next RR, like `v1`).
 
-**Protocol.** Exactly notebook 06 / 15: same XGBoost (`M3_XGB`), class weights, temperature scaling and V threshold from 5-fold inner CV over training subjects. DS1→DS2 (3 seeds) and LOSO over 43 subjects (seed 42). Because the feature sets were designed on DS2, **LOSO is the confirmation**.
+**Protocol.** Exactly notebook 06 / 15: same XGBoost (`M3_XGB`), class weights, temperature scaling and V threshold from 5-fold inner CV over training subjects.
+1. **Choose on DS1 only** (section 6a): LOSO over the 22 DS1 subjects, deployable sets (`v1`, `v1_noabs`, `v2_median`, `v2`). Rule fixed in advance: highest macro-F1, ties within 0.005 go to the simpler set. No DS2 record is used.
+2. **Test the chosen set once on DS2** (train DS1, 3 seeds). The other sets' DS2 rows are shown for transparency, not for choosing.
+3. **LOSO over all 43 subjects** (seed 42) for `v1`, `v2_median`, `v2`.
 
-**How to run.** `MODE = "quick"` (DS1→DS2, `v1` vs `v2`, 1 seed, about 2 min). Then `MODE = "full"` (5 sets on DS1→DS2 with 3 seeds; `v1`, `v2_median`, `v2` on LOSO, 43 folds; about 1–1.5 h on an M3; cached, so you can stop and resume).
+**Causal vs whole recording.** `v2` uses only past beats (trailing 5-min mean, plus the next RR like `v1`), so it works on a live recording. `v2_global` uses the mean of the whole recording (future beats, label-free): reported side by side, never chosen.
+
+Note: an earlier exploratory run (this thread) looked at DS2 while designing the sets. Section 6a is the clean choice; report it as the main result.
+
+**How to run.** `MODE = "quick"` (DS1→DS2, `v1` vs `v2`, 1 seed, about 2 min). Then `MODE = "full"` (DS1-only selection, 22 folds × 4 sets; DS1→DS2, 5 sets × 3 seeds; LOSO, 43 folds × 3 sets; about 1.5–2 h on an M3; cached, so you can stop and resume).
 """)
 
 md("## 1. Settings")
@@ -73,9 +80,14 @@ PRIMARY_MODEL = "M3_XGB"
 MODELS = [PRIMARY_MODEL]
 FEATURE_SETS = ["v1", "v2"] if MODE == "quick" else ["v1", "v1_noabs", "v2_median", "v2", "v2_global"]
 PRIMARY_SET, BASE_SET = "v2", "v1"
-PROTOCOLS = ["DS2"] if MODE == "quick" else ["DS2", "LOSO"]
-LOSO_SETS = ["v1", "v2_median", "v2"]                   # LOSO = the confirmation; v1_noabs and v2_global are DS2-only ablations
-SETS_OF = {"DS2": FEATURE_SETS, "LOSO": [s for s in LOSO_SETS if s in FEATURE_SETS]}
+PROTOCOLS = ["DS2"] if MODE == "quick" else ["DS1_LOSO", "DS2", "LOSO"]
+# Selection on DS1 only (no DS2, no DS2 patients): LOSO over the 22 DS1 subjects, deployable sets only.
+# Rule fixed before running: highest pooled macro-F1; within 0.005 of the best, the earlier set in this list wins (simpler).
+SELECTION_CANDIDATES = ["v1", "v1_noabs", "v2_median", "v2"]   # v2_global is excluded: it uses future beats
+SELECTION_TIE = 0.005
+LOSO_SETS = ["v1", "v2_median", "v2"]                   # 43-subject LOSO: confirmation on all patients
+SETS_OF = {"DS1_LOSO": [s for s in SELECTION_CANDIDATES if s in FEATURE_SETS], "DS2": FEATURE_SETS,
+           "LOSO": [s for s in LOSO_SETS if s in FEATURE_SETS]}
 SEEDS_DS2 = [42] if MODE == "quick" else [42, 123, 2026]   # notebook 06/15 seeds, primary = seed average
 SEEDS_LOSO = [42]                                        # one seed: LOSO has 43 folds
 INNER_OOF_SEED = 42
@@ -247,13 +259,14 @@ for j, (_, va) in enumerate(_sg.split(np.zeros(len(TRAIN_DS1)), Y[TRAIN_DS1], GR
 def folds(prot):
     if prot == "DS2":
         return [("ds2", TRAIN_DS1, TEST_DS2, INNER_DS1, SEEDS_DS2)]
+    pool = TRAIN_DS1 if prot == "DS1_LOSO" else np.arange(len(Y))      # DS1_LOSO never touches a DS2 record
     out = []
-    for s in SUBJECTS:
-        te = np.flatnonzero(GROUPS == s); tr = np.flatnonzero(GROUPS != s)
+    for s in sorted(np.unique(GROUPS[pool])):
+        te = pool[GROUPS[pool] == s]; tr = pool[GROUPS[pool] != s]
         out.append((s, tr, te, inner_assignment(tr, INNER_SPLIT_SEED + FOLD_OF[s]), SEEDS_LOSO))
     return out
 
-PROBS, PARAMS = {}, []
+PROBS, PARAMS, FOLD_ROWS = {}, [], {}
 t_start = time.time()
 for prot in PROTOCOLS:
     F = folds(prot)
@@ -269,11 +282,11 @@ for prot in PROTOCOLS:
                 n_new += 1
             d = np.load(path)
             assert str(d["config_id"]) == CONFIG_ID and np.array_equal(d["test_rows"], te)
-            P[te] = d["probs"].mean(axis=0)
+            P[te] = d["probs"].mean(axis=0); FOLD_ROWS[(prot, name)] = te
             for k, s in enumerate(d["seeds"]):
                 P_SEED.setdefault(int(s), np.full((len(Y), len(CLASS_NAMES)), np.nan))[te] = d["probs"][k]
             PARAMS.append({"protocol": prot, "set": fset, "fold": name, "T": float(d["T"]), "tau": float(d["tau"]), "T_at_bound": bool(d["at_bound"])})
-            if prot == "LOSO" and n_new and (i + 1) % 5 == 0:
+            if prot != "DS2" and n_new and (i + 1) % 5 == 0:
                 print(f"  {prot} {fset}: {i + 1}/{len(F)} folds | {(time.time() - t_start) / 60:.1f} min", flush=True)
         PROBS[(prot, fset)] = (P, P_SEED)
         print(f"{prot:>4} {fset:>10}: done ({n_new} new fold fits) | {(time.time() - t_start) / 60:.1f} min", flush=True)
@@ -334,12 +347,12 @@ def decide(prot, fset, rows):
     P = PROBS[(prot, fset)][0]
     pred = np.full(len(Y), -1, dtype=np.int8)
     for _, g in PARAMS[(PARAMS["protocol"] == prot) & (PARAMS["set"] == fset)].iterrows():
-        te = np.flatnonzero(GROUPS == g["fold"]) if prot == "LOSO" else TEST_DS2
+        te = FOLD_ROWS[(prot, g["fold"])]
         pred[te] = apply_v_threshold(P[te], g["tau"])
     return pred[rows], P[rows]
 
 def eval_rows(prot):
-    return TEST_DS2 if prot == "DS2" else np.arange(len(Y))
+    return {"DS2": TEST_DS2, "DS1_LOSO": TRAIN_DS1}.get(prot, np.arange(len(Y)))
 
 rows_out = []
 for prot in PROTOCOLS:
@@ -364,6 +377,34 @@ display(RES[RES["scope"] == f"without {S_FOCUS_RECORD}"][["protocol", "set", "ma
 if len(SEEDS_DS2) > 1:
     sp = RES[RES["scope"].str.startswith("seed")].groupby("set")[["macro_F1", "S_F1"]].agg(lambda v: v.max() - v.min())
     print("DS2 seed-to-seed range (max - min):"); display(sp.round(4))
+""")
+
+md(r"""
+### 6a. Choose the feature set on DS1 only
+
+LOSO over the 22 DS1 subjects (DS2 records are never used). Rule fixed before the run: highest pooled macro-F1 among the deployable sets; within 0.005 of the best, the simpler set (earlier in the list) wins. The chosen set's DS2 result above is the **held-out test**. The other sets on DS2 are reported for transparency only.
+""")
+code(r"""
+SELECTED_SET = PRIMARY_SET
+if "DS1_LOSO" in PROTOCOLS:
+    sel_rows = []
+    for fset in SETS_OF["DS1_LOSO"]:
+        P = PROBS[("DS1_LOSO", fset)][0]; pred = np.full(len(Y), -1, dtype=np.int8)
+        for _, g in PARAMS[(PARAMS["protocol"] == "DS1_LOSO") & (PARAMS["set"] == fset)].iterrows():
+            te = FOLD_ROWS[("DS1_LOSO", g["fold"])]; pred[te] = apply_v_threshold(P[te], g["tau"])
+        m = metrics(Y_IDX[TRAIN_DS1], pred[TRAIN_DS1], P[TRAIN_DS1])
+        sel_rows.append({"set": fset, **{k: m[k] for k in ["macro_F1", "S_F1", "V_F1", "F_F1", "S_AP"]}})
+    SELECTION = pd.DataFrame(sel_rows)
+    best = SELECTION["macro_F1"].max()
+    SELECTED_SET = SELECTION[SELECTION["macro_F1"] >= best - SELECTION_TIE]["set"].iloc[0]
+    display(SELECTION.round(3))
+    print(f"Chosen on DS1 only: {SELECTED_SET} (rule: max macro-F1, ties within {SELECTION_TIE} -> simpler set)")
+    if SELECTED_SET != PRIMARY_SET:
+        print(f"NOTE: DS1 picks {SELECTED_SET}, not {PRIMARY_SET}. Report {SELECTED_SET} as the held-out DS2 result.")
+    PRIMARY_SET = SELECTED_SET
+else:
+    SELECTION = None
+    print("Quick mode: no DS1-only selection, showing", PRIMARY_SET)
 """)
 
 md(r"""
@@ -457,19 +498,24 @@ summary = {"notebook": "20_stronger_baseline", "mode": MODE, "config_id": CONFIG
            "feature_sets": {k: list(t.columns) for k, t in TABLES.items()}, "primary_set": PRIMARY_SET,
            "results": {f"{p}/{s}": {m: get(p, s, m) for m in ["macro_F1", "S_F1", "S_Se", "S_+P", "V_F1", "F_F1", "S_AP"]}
                        for p in PROTOCOLS for s in SETS_OF[p]},
+           "selected_on_ds1": SELECTED_SET, "selection_table": None if SELECTION is None else SELECTION.to_dict("records"),
            "check_vs_nb06": None if CHECK06 is None else {"max_T_rel_diff": float(CHECK06["T_rel_diff"].max()), "max_tau_diff": float(CHECK06["tau_diff"].max())},
            "versions": {"xgboost": __import__("xgboost").__version__, "sklearn": sklearn.__version__, "numpy": np.__version__, "pandas": pd.__version__}}
 json.dump(summary, open(OUT_DIR / "20_run_summary.json", "w"), indent=2, default=str)
 
 lines = [f"# Notebook 20: stronger no-label baseline ({MODE})", "",
-         f"Config `{CONFIG_ID}`. Model {PRIMARY_MODEL}, notebook 06 pipeline. Primary set `{PRIMARY_SET}` (RR ÷ patient mean RR, causal, no absolute RR).", "",
+         f"Config `{CONFIG_ID}`. Model {PRIMARY_MODEL}, notebook 06 pipeline. Set chosen on DS1 only: `{PRIMARY_SET}`.", "",
          "| protocol | set | macro-F1 | S Se | S +P | S-F1 | V-F1 | F-F1 | S-F1 without 232 |", "|---|---|---|---|---|---|---|---|---|"]
 for p in PROTOCOLS:
     for s in SETS_OF[p]:
         lines.append(f"| {p} | {s} | {get(p, s, 'macro_F1'):.3f} | {get(p, s, 'S_Se'):.3f} | {get(p, s, 'S_+P'):.3f} | {get(p, s, 'S_F1'):.3f} | "
                      f"{get(p, s, 'V_F1'):.3f} | {get(p, s, 'F_F1'):.3f} | {get(p, s, 'S_F1', f'without {S_FOCUS_RECORD}'):.3f} |")
+if SELECTION is not None:
+    lines += ["", f"**Chosen on DS1 only (LOSO over 22 DS1 subjects): `{SELECTED_SET}`.** DS1 macro-F1: " +
+              ", ".join(f"{r['set']} {r['macro_F1']:.3f}" for _, r in SELECTION.iterrows()) + ". Its DS2 row above is the held-out test."]
+    SELECTION.to_csv(OUT_DIR / "20_selection_ds1_loso.csv", index=False)
 lines += ["", f"Paired Δ vs v1 (bootstrap over patients, 95% CI):"]
-for p in PROTOCOLS:
+for p in [q for q in PROTOCOLS if PRIMARY_SET in SETS_OF[q]]:
     lines.append(f"* {p} `{PRIMARY_SET}`: macro-F1 {dci(p, PRIMARY_SET, 'macro_F1')}, S-F1 {dci(p, PRIMARY_SET, 'S_F1')}")
 if CHECK06 is not None:
     lines.append(f"\nv1 reproduces notebook 06: max |T diff| {CHECK06['T_rel_diff'].max():.4f}, max |τ diff| {CHECK06['tau_diff'].max():.3f}.")
@@ -481,11 +527,10 @@ print("\nSaved to", OUT_DIR.resolve())
 md(r"""
 ## 8. How to read this
 
-* If `v2` beats `v1` under **LOSO** too (Δ CI excludes 0), the stronger baseline is confirmed on patients it was not designed on. Notebooks 15, 17 and 18 then use `FEATURE_VERSION = "v2"` by default; `v1` stays available for the paper's comparison.
-* `v2_median` ≈ `v1` shows the usual "median normalization" fails, and *why* (section 3 table and figure): a patient whose main rhythm is S.
-* `v1_noabs` shows dropping absolute RR alone is not enough; the mean-normalized RR is what helps.
-* Check N Se and the F false alarms: the S gain can cost N beats called F (F-F1 is ≈ 0 for every set, F is notebook 16's problem).
-* Compare `S-F1 without 232`: if most of the gain is in 232, say so in the paper. One record carries 75% of DS2's S beats, so DS2 S-F1 mostly measures record 232.
+* **Section 6a is the main result.** The set chosen on DS1 only is tested once on DS2. If it does not beat `v1` there, no label-free RR normalization improves the baseline under a clean protocol, and `v1` stays the baseline (`FEATURE_VERSION = "v1"` in notebooks 15, 17, 18).
+* `v2` vs `v2_median` on DS2 shows *why* the published S-F1 is higher: dividing by the **mean** RR rescues record 232 (section 3 table and figure), where S is the majority rhythm. DS1 has no such record, so a DS1-only choice cannot see this. Report it as an explained, disclosed analysis.
+* `v2` (past beats only) and `v2_global` (whole recording) side by side show how much using future beats adds.
+* Compare `S-F1 without 232` and the F false alarms: outside 232 the RR variants do not help S and add N→F errors.
 """)
 
 nb = nbf.v4.new_notebook()
