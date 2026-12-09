@@ -34,7 +34,7 @@ src/          shared code, imported by notebooks
   metrics.py    macro F1, per-class P/R/F1, AP, subject bootstrap CI
   utils.py      device, seeds, results folder
 results/      one folder per run: <date>_<experiment>/
-docs/         EXPERIMENT_LOG.md, citation notes
+docs/         EXPERIMENT_LOG.md, citation notes, LIT_COMPARISON_DS2.md (checked published DS2 numbers)
 ```
 
 ## Rules we follow
