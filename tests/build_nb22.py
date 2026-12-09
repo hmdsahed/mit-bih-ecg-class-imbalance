@@ -163,7 +163,11 @@ for m in MODELS:
             CM[m] = cm
 table2 = pd.DataFrame(rows)
 
-ref = pd.read_csv(POOLED_06)
+# notebook 06 writes pooled_metrics.csv into its run folder; the repo keeps a copy under results/
+ref_path = next((p for p in [RESULTS_06 / "pooled_metrics.csv", POOLED_06] if p.exists()), None)
+assert ref_path is not None, f"pooled_metrics.csv not found in {RESULTS_06} or {POOLED_06}"
+print("Checking against:", ref_path.resolve())
+ref = pd.read_csv(ref_path)
 chk = table2.merge(ref[["model", "variant", "accuracy", "balanced_accuracy", "macro_f1"]], on=["model", "variant"], suffixes=("", "_06"))
 for c in ["accuracy", "balanced_accuracy", "macro_f1"]:
     chk[f"diff_{c}"] = (chk[c] - chk[f"{c}_06"]).abs()
