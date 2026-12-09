@@ -1,10 +1,12 @@
 """Builds notebooks/18_incart_validation.ipynb (edit the cells here, then re-run this script)."""
 from pathlib import Path
 import nbformat as nbf
+import sys as _sys; _sys.path.insert(0, str(Path(__file__).resolve().parent))
+import feature_version as FV
 
 cells = []
 md = lambda s: cells.append(nbf.v4.new_markdown_cell(s.strip("\n")))
-code = lambda s: cells.append(nbf.v4.new_code_cell(s.strip("\n")))
+code = lambda s: cells.append(nbf.v4.new_code_cell(FV.fill(s).strip("\n")))
 HERE = Path(__file__).resolve().parent
 
 md(r"""
@@ -39,6 +41,7 @@ from pathlib import Path
 MODE = "quick"            # "quick" (A + MIT2INCART, k = 0/25) or "full" (A + MIT2INCART + LOSO_INCART, k = 0/25/50/100)
 PROTOCOLS = None          # None = by mode. Or e.g. ["MIT2INCART"] / ["LOSO_INCART"] / both
 FEATURE_FILE = None       # MIT-BIH v6 features (notebook 05). None = search. Or e.g. Path("artifacts/v6")
+@@FV_SETTING@@
 INCART_DIR = None         # folder with I01.hea ... I75.atr. None = search, then download (~800 MB) to data/raw/incartdb
 MITDB_DIR = None          # raw MIT-BIH (only record 100 is used, for the pipeline check). None = search, then download record 100
 N_JOBS = -1
@@ -347,7 +350,22 @@ md(r"""
 MIT-BIH patients are its 43 subjects, INCART patients are `P01`–`P32` (records of one patient joined in record order). Patient-relative features come from each patient's first 200 beats (label-free, as in notebooks 13–17).
 """)
 code(r"""
-X_ALL = np.vstack([X_features[FEATURE_COLUMNS].to_numpy(np.float32), INC_F.to_numpy(np.float32)])
+# Feature version (notebook 20): v2 drops the 3 absolute RR features and adds 4 RR features / patient mean RR (per record, causal)
+assert FEATURE_VERSION in {"v1", "v2"}
+sys.path.insert(0, str(REPO_ROOT))
+from src import rr_norm
+FEATURE_COLUMNS_V1 = list(FEATURE_COLUMNS)
+if FEATURE_VERSION == "v2":
+    MIT_T = rr_norm.to_v2(X_features[FEATURE_COLUMNS_V1], metadata, fs=360)
+    INC_T = rr_norm.to_v2(INC_F[FEATURE_COLUMNS_V1], INC_M, fs=360)     # INCART samples are on the 360 Hz grid, RR in seconds
+    FEATURE_COLUMNS = list(MIT_T.columns)
+    assert FEATURE_COLUMNS == rr_norm.v2_columns(FEATURE_COLUMNS_V1) == list(INC_T.columns)
+else:
+    MIT_T, INC_T = X_features[FEATURE_COLUMNS_V1], INC_F[FEATURE_COLUMNS_V1]
+RR_COLUMNS = [c for c in FEATURE_COLUMNS if c.startswith("rr_")]
+MORPH_COLUMNS = [c for c in FEATURE_COLUMNS if not c.startswith("rr_")]
+print(f"Feature version {FEATURE_VERSION}: {len(FEATURE_COLUMNS)} features | RR: {RR_COLUMNS}")
+X_ALL = np.vstack([MIT_T.to_numpy(np.float32), INC_T.to_numpy(np.float32)])
 Y = np.r_[Y, INC_M["label"].astype(str).to_numpy()]
 Y_IDX = np.array([CLASS_INDEX[v] for v in Y], dtype=np.int8)
 GROUPS = np.r_[GROUPS, INC_M["subject_id"].astype(str).to_numpy()]
@@ -368,7 +386,7 @@ UNITS = {g: time_rows(GROUPS == g) for g in MIT_SUBJECTS + INC_PATIENTS}
 
 def rel_features(units):
     si = [FEATURE_COLUMNS.index(c) for c in MORPH_COLUMNS]
-    ri = [FEATURE_COLUMNS.index(c) for c in ["rr_previous", "rr_next", "rr_median_previous_10"]]
+    ri = [FEATURE_COLUMNS.index(c) for c in @@FV_REL_RATIO@@]
     X_rel = np.full((len(Y), len(si) + len(ri)), np.nan, dtype=np.float32)
     for rows in units.values():
         win = X_ALL[rows[:CALIB_WINDOW]].astype(np.float64)
@@ -450,18 +468,20 @@ def select(strategy, k, p, n, Xpool, draw=0):
 md(r"""
 ## 6. Experiment A: zero-shot, MIT-BIH → INCART
 
-One model on all 43 MIT-BIH subjects, tested on every INCART beat. Two feature sets: the 38 features (`plain`, notebook 06) and 38 + 36 patient-relative features (`norm`, label-free). For reference, MIT-BIH LOSO with the same model gave macro-F1 0.505 (notebook 06/13).
+One model on all 43 MIT-BIH subjects, tested on every INCART beat. Two feature sets: the base features (`plain`: `v2` = 39 features of notebook 20 by default, `v1` = the 38 of notebook 06) and base + patient-relative features (`norm`, label-free). For reference, MIT-BIH LOSO with the same model gave macro-F1 0.505 (notebook 06/13).
 """)
 code(r"""
 config = {"protocols": PROTOCOLS, "k_grid": K_GRID, "strategies": STRATEGIES, "random_repeats": RANDOM_REPEATS, "seed": SEED,
           "pool_fraction": POOL_FRACTION, "calib_window": CALIB_WINDOW, "gap": GAP_BEATS, "upweight": UPWEIGHT,
           "hyperparameters": HYPERPARAMETERS, "inner_split_seed": INNER_SPLIT_SEED, "synthetic": IS_SYNTHETIC,
           "n_beats": int(len(Y)), "incart_lead": "II", "align_r": ALIGN_R, "sym_incart": SYM_INCART}
+if FEATURE_VERSION != "v1":                         # v1 keeps its old run id, so old caches are reused
+    config["features"] = FEATURE_COLUMNS
 CONFIG_ID = hashlib.sha256(json.dumps({k: v for k, v in config.items() if k not in ("protocols", "k_grid", "random_repeats")},
                                       sort_keys=True, default=str).encode()).hexdigest()[:10]
 CACHE = REPO_ROOT / "artifacts" / "incart_18" / f"run_{CONFIG_ID}"
 CACHE.mkdir(parents=True, exist_ok=True)
-OUT_DIR = REPO_ROOT / "results" / (f"{date.today().isoformat()}_incart_18" + ("" if MODE == "full" else "_quick"))
+OUT_DIR = REPO_ROOT / "results" / (f"{date.today().isoformat()}_incart_18_{FEATURE_VERSION}" + ("" if MODE == "full" else "_quick"))
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 print("Cache:", CACHE.resolve(), "\nResults:", OUT_DIR.resolve())
 INC_ROWS = np.flatnonzero(DB == "INCART")
