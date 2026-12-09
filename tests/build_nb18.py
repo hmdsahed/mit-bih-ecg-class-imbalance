@@ -199,7 +199,14 @@ def compute_waveform_features(X):
         f[f"wavelet_{name}_std"] = c.std(1); f[f"wavelet_{name}_mean"] = c.mean(1)
         f[f"wavelet_{name}_entropy"] = -np.where(p > 0, p * np.log(np.where(p > 0, p, 1.0)), 0.0).sum(1)
         f[f"wavelet_{name}_max_abs"] = np.abs(c).max(1)
-    return pd.DataFrame(f)
+    return pd.DataFrame(f).rename(columns=WAVELET_RENAME)
+
+# Some notebook 05 runs name the wavelet bands by level (L0 = cA4, L1 = cD4, ..., L4 = cD1). Follow the loaded table's names.
+# The record-100 check in 3a confirms the mapping numerically.
+_bands = {"cA4": "L0", "cD4": "L1", "cD3": "L2", "cD2": "L3", "cD1": "L4"}
+WAVELET_RENAME = ({f"wavelet_{b}_{st}": f"wavelet_{l}_{st}" for b, l in _bands.items() for st in ["std", "mean", "entropy", "max_abs"]}
+                  if "wavelet_L0_std" in FEATURE_COLUMNS else {})
+assert set(compute_waveform_features(np.random.default_rng(0).normal(size=(2, 180))).columns) == set(MORPH_COLUMNS), "feature names differ from the loaded table"
 
 def process_record(raw, fs_in, samples, symbols, sym_map, shift=0):
     # raw: one lead at fs_in; samples/symbols: annotations at fs_in. Returns (features, meta-like dict, windows)
@@ -271,8 +278,8 @@ display(SHIFT_RHO.loc[SHIFT_RHO.min(axis=1).sort_values().index[:6]].round(2))
 code(r"""
 FEAT_CACHE = REPO_ROOT / "data" / "processed" / f"incart_v6_lead_II{'_aligned' if ALIGN_R else ''}.pkl"
 r_offset = lambda W: np.argmax(np.abs(W[:, WIN_B - QRS_B:WIN_B + QRS_A]), axis=1) - QRS_B
-if FEAT_CACHE.exists():
-    inc = pd.read_pickle(FEAT_CACHE)
+inc = pd.read_pickle(FEAT_CACHE) if FEAT_CACHE.exists() else None
+if inc is not None and inc["features"].columns.tolist() == FEATURE_COLUMNS:
     INC_F, INC_M, REC_TABLE = inc["features"], inc["meta"], inc["records"]
     print("INCART features loaded from cache:", FEAT_CACHE)
 else:
