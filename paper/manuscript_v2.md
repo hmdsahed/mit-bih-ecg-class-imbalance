@@ -205,7 +205,7 @@ To test label-free feature changes without using the test set, the rule was fixe
 
 Seed-to-seed variation is small: macro-F1 0.496–0.498 for RF and 0.504–0.508 for XGBoost across seeds 42, 123 and 2026.
 
-The paradox is clear. Random Forest has the highest accuracy (0.926) but the lowest balanced accuracy of the four models (0.487), so a ranking by accuracy alone would pick the model that is worst at the rare classes. Weighted-F1 is not in the corrected run's output and is omitted. **[TODO: add it back from the prediction files if wanted.]**
+The paradox is clear. Random Forest has the highest accuracy (0.926) but the lowest balanced accuracy of the four models (0.487), so a ranking by accuracy alone would pick the model that is worst at the rare classes. **[TODO: add weighted-F1 from notebook 22 (`22_table2_pooled.csv`).]** **[TODO: add it back from the prediction files if wanted.]**
 
 ### 4.2. Class-Wise Performance
 
@@ -222,11 +222,11 @@ V is detected well by the tree models. S and F are not. Removing the RR features
 
 ### 4.3. Subject-Level Evaluation
 
-**[TODO: regenerate Table 4 and Figure 6 from the corrected run's per-fold prediction files (`artifacts/.../6d7cdf0a9f`). They are not in the repository, so v1's values cannot be reused.]** The adaptation run (notebook 13) gives subject-level macro-F1 (mean over patients, classes present) for XGBoost on its test segments: 0.698 at k = 0.
+**[TODO: fill Table 4 and Figure 6 from notebook 22 (`22_table4_subject_level.csv`, `22_fig6_subject_macro_f1.png`). v1's values cannot be reused.]** The adaptation run (notebook 13) gives subject-level macro-F1 (mean over patients, classes present) for XGBoost on its test segments: 0.698 at k = 0.
 
 ### 4.4. Confusion Matrix Analysis
 
-**[TODO: regenerate Figure 7 from the corrected run.]** Under LOSO, missed F beats are mostly predicted as N (Section 4.6). On DS2, 385 of 388 F beats are predicted as N, and the main false alarms are N→F (1,392) and N→S (1,245).
+**[TODO: Figure 7 from notebook 22 (`22_fig7_confusion.png`).]** Under LOSO, missed F beats are mostly predicted as N (Section 4.6). On DS2, 385 of 388 F beats are predicted as N, and the main false alarms are N→F (1,392) and N→S (1,245).
 
 ### 4.5. DS1→DS2 Benchmark and Comparison with Published Work (new)
 
@@ -428,9 +428,9 @@ Future work: causal features for real-time use, automatic R-peak detection, more
 | # | Content | File |
 |---|---|---|
 | 1–4 | Class distribution, example beats, wavelet decomposition, subject-level heatmap | unchanged from v1 |
-| 5 | LOSO overall performance by model | **[TODO: regenerate from run `6d7cdf0a9f`]** |
-| 6 | Subject-level macro-F1 | **[TODO: regenerate]** |
-| 7 | Row-normalised confusion matrices | **[TODO: regenerate]** |
+| 5 | LOSO overall performance by model | **[TODO: notebook 22]** |
+| 6 | Subject-level macro-F1 | **[TODO: notebook 22]** |
+| 7 | Row-normalised confusion matrices | **[TODO: notebook 22]** |
 | 8 | Within-patient vs LOSO on 208/213 | `results/2026-12-07_within_patient_208_213_v8/10_within_patient_208_213_diagnostics.png` |
 | 9 | Threshold gap | `results/2026-12-08_threshold_gap_14/14_threshold_gap.png` |
 | 10 | First-k learning curve (LOSO) | `results/2026-12-08_patient_adaptation_13/13_learning_curve.png` |
@@ -465,7 +465,7 @@ Note: Zhang et al. 2021 (adversarial CNN) is already ref [29].
 
 ## Author TODO before submission
 
-1. Regenerate Table 4 and Figures 5–7 from the corrected LOSO run (per-fold prediction files are not in the repo). Add weighted-F1 back to Table 2 if wanted.
+1. Run notebook 22 (no training) and fill Table 4, weighted-F1 in Table 2, and Figures 5–7 from its output.
 2. Add S results with and without record 232 for Table 10 (notebook 17 cache).
 3. Verify Mondéjar-Guerra 2019, Sellami & Hwang 2019 and Guo 2019 (journal version) from the PDFs, then decide whether to add them to Table 6. Re-check every Table 6 number against the PDF page (`docs/LIT_COMPARISON_DS2.md` §7).
 4. Add the INCART citation [42].
