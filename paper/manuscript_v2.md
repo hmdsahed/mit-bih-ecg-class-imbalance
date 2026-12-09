@@ -99,7 +99,7 @@ Third, whether patient adaptation should label the first beats of a recording, a
 
 *(Unchanged from v1, including Table 1 and Figure 1.)* 44 records from 43 subjects; paced records 102, 104, 107 and 217 excluded; records 201 and 202 grouped as one subject. After preprocessing, 100,693 beats: N 90,102 (89.48%), S 2,781 (2.76%), V 7,008 (6.96%), F 802 (0.80%).
 
-**External database.** The St Petersburg INCART 12-lead Arrhythmia Database [42] holds 75 half-hour records from 32 patients, sampled at 257 Hz, with the same AAMI beat labels. Several records come from one patient, so every INCART split is by patient, never by record. After preprocessing it gives N 153,674, S 1,959, V 20,007 and F 219 beats.
+**External database.** The St Petersburg INCART 12-lead Arrhythmia Database [42], distributed through PhysioNet [32], holds 75 half-hour records from 32 patients, sampled at 257 Hz, with the same AAMI beat labels. Several records come from one patient, so every INCART split is by patient, never by record. After preprocessing it gives N 153,674, S 1,959, V 20,007 and F 219 beats.
 
 ### 3.2. ECG Preprocessing
 
@@ -468,7 +468,7 @@ References 1–32 are unchanged from v1. New references:
 39. G. Garcia, G. Moreira, D. Menotti, and E. Luz, "Inter-patient ECG heartbeat classification with temporal VCG optimized by PSO," *Sci. Rep.*, vol. 7, Art. no. 10543, 2017, doi: 10.1038/s41598-017-09837-3.
 40. J. Niu, Y. Tang, Z. Sun, and W. Zhang, "Inter-patient ECG classification with symbolic representations and multi-perspective convolutional neural networks," *IEEE J. Biomed. Health Inform.*, vol. 24, no. 5, pp. 1321–1332, 2020, doi: 10.1109/JBHI.2019.2942938.
 41. J. F. Saenz-Cogollo and M. Agelli, "Investigating feature selection and random forests for inter-patient heartbeat classification," *Algorithms*, vol. 13, no. 4, p. 75, 2020, doi: 10.3390/a13040075.
-42. St Petersburg INCART 12-lead Arrhythmia Database, PhysioNet. **[TODO: add the exact PhysioNet citation and DOI from the database page.]**
+42. E. Yakushenko, "St Petersburg INCART 12-lead Arrhythmia Database" (version 1.0.0), PhysioNet, 2008, doi: 10.13026/C2V88N. (PhysioNet's standard citation, already ref [32], is also required by the database page.)
 
 Note: Zhang et al. 2021 (adversarial CNN) is already ref [29].
 
@@ -478,7 +478,6 @@ Note: Zhang et al. 2021 (adversarial CNN) is already ref [29].
 
 1. Add S results with and without record 232 for Table 10 (notebook 17 cache).
 2. Verify Mondéjar-Guerra 2019, Sellami & Hwang 2019 and Guo 2019 (journal version) from the PDFs, then decide whether to add them to Table 6. Re-check every Table 6 number against the PDF page (`docs/LIT_COMPARISON_DS2.md` §7).
-3. Add the INCART citation [42].
-4. Check whether Alforja & Aban [9] has a journal version.
-5. Decide whether to keep the new title. The v1 title also works.
-6. Sections 2.2–2.4 keep the v1 text; only the paragraphs on patient adaptation and on oversampling are new.
+3. Check whether Alforja & Aban [9] has a journal version.
+4. Decide whether to keep the new title. The v1 title also works.
+5. Sections 2.2–2.4 keep the v1 text; only the paragraphs on patient adaptation and on oversampling are new.

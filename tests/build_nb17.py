@@ -477,6 +477,53 @@ for prot in PROTOCOLS:
           + ("" if RANDOM_REPEATS else "  (one random draw; set RANDOM_REPEATS = 4 for a firmer comparison)"))
 """)
 
+md(r"""
+## 7c. With and without record 232
+
+Record 232 holds 75% of DS2's S beats (1,382 of 1,837), so pooled S results on DS2 mostly reflect one record. This section repeats the main comparison on all patients and on all patients except 232 (record 232 under DS2, subject 232 under LOSO). Cached fits only, no training. Random = mean over its draws, as in 7b. CIs resample the patients of each subset (same resamples for every arm, so Δ is paired).
+""")
+code(r"""
+SUBSETS = {"all": lambda p: True, "without_232": lambda p: str(p) != "232"}
+wo = []
+for prot in PROTOCOLS:
+    pats = PROT[prot]["patients"]; G = len(pats)
+    cnt = {(a, k): patient_counts(prot, "k0" if a == "none" else f"{a}_k{k}") for a, k in [("none", 0)] + [(a, k) for k in K_GRID if k > 0 for a in ("first", "diversity")]}
+    cnt_r = {k: [patient_counts(prot, key) for key in rand_keys(k)] for k in K_GRID if k > 0}
+    for sub, keep in SUBSETS.items():
+        idx = np.array([i for i, p in enumerate(pats) if keep(p)])
+        rng = np.random.default_rng(BOOTSTRAP_SEED)
+        W = np.zeros((BOOTSTRAP_REPS, G)); W_point = np.zeros((1, G)); W_point[0, idx] = 1
+        for b in range(BOOTSTRAP_REPS):
+            W[b] += np.bincount(idx[rng.integers(0, len(idx), len(idx))], minlength=G)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            def arm(a, k, w):
+                if a == "random":
+                    ms = [boot_metrics(c, w) for c in cnt_r[k]]
+                    return {m: np.nanmean(np.stack([x[m] for x in ms]), axis=0) for m in ms[0]}
+                return boot_metrics(cnt[(a, k)], w)
+            n_S = int(sum((Y[OUT[(prot, pats[i])]["test"]] == "S").sum() for i in idx))
+            for k in [0] + [k for k in K_GRID if k > 0]:
+                arms = ["none"] if k == 0 else ["first", "random", "diversity"]
+                pt = {a: arm(a, k, W_point) for a in arms}
+                bt = {a: arm(a, k, W) for a in arms} if k > 0 else {}
+                for a in arms:
+                    for m in ["macro_F1", "S_F1"]:
+                        r = {"protocol": prot, "subset": sub, "patients": len(idx), "test_S_beats": n_S, "k": k, "strategy": a,
+                             "metric": m, "value": float(pt[a][m][0])}
+                        if a in ("random", "diversity"):
+                            d = bt[a][m] - bt["first"][m]
+                            r.update({"delta_vs_first": float(pt[a][m][0] - pt["first"][m][0]),
+                                      "ci_low": np.nanpercentile(d, 2.5), "ci_high": np.nanpercentile(d, 97.5)})
+                        wo.append(r)
+WO232 = pd.DataFrame(wo)
+WO232.to_csv(OUT_DIR / "17c_with_without_232.csv", index=False)
+show = WO232.pivot_table(index=["protocol", "subset", "metric", "k"], columns="strategy", values="value").round(3)
+display(show[[c for c in ["none", "first", "random", "diversity"] if c in show]])
+print("Paired delta vs first:")
+display(WO232.dropna(subset=["delta_vs_first"])[["protocol", "subset", "metric", "k", "strategy", "delta_vs_first", "ci_low", "ci_high"]].round(3))
+""")
+
 md("## 8. Figure: macro-F1, S-F1 and F-F1 against k, per strategy")
 code(r"""
 COL = {"first": "#666666", "random": "#b2bec3", "uncertainty": "#257de0", "rare": "#d63031", "diversity": "#00b894", "hybrid": "#6c5ce7"}
