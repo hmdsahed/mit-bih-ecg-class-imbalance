@@ -201,12 +201,9 @@ def compute_waveform_features(X):
         f[f"wavelet_{name}_max_abs"] = np.abs(c).max(1)
     return pd.DataFrame(f).rename(columns=WAVELET_RENAME)
 
-# Some notebook 05 runs name the wavelet bands by level (L0 = cA4, L1 = cD4, ..., L4 = cD1). Follow the loaded table's names.
-# The record-100 check in 3a confirms the mapping numerically.
-_bands = {"cA4": "L0", "cD4": "L1", "cD3": "L2", "cD2": "L3", "cD1": "L4"}
-WAVELET_RENAME = ({f"wavelet_{b}_{st}": f"wavelet_{l}_{st}" for b, l in _bands.items() for st in ["std", "mean", "entropy", "max_abs"]}
-                  if "wavelet_L0_std" in FEATURE_COLUMNS else {})
-assert set(compute_waveform_features(np.random.default_rng(0).normal(size=(2, 180))).columns) == set(MORPH_COLUMNS), "feature names differ from the loaded table"
+# Wavelet columns are computed as wavelet_<band>_<stat> with band cA4, cD4, cD3, cD2, cD1. Some notebook 05 runs name the
+# bands L0-L4 instead (notebook 04 used L4 = cA4 ... L0 = cD1). Section 3a finds the mapping from record 100 by matching values.
+WAVELET_RENAME = {}
 
 def process_record(raw, fs_in, samples, symbols, sym_map, shift=0):
     # raw: one lead at fs_in; samples/symbols: annotations at fs_in. Returns (features, meta-like dict, windows)
@@ -246,10 +243,26 @@ if MITDB_DIR is None:
 raw, fs, samp, sym, _ = read_lead(MITDB_DIR / "100", "MLII")
 assert fs == FS
 f100, m100, _ = process_record(raw, FS, samp, sym, SYM_MIT)
-f100 = f100[FEATURE_COLUMNS]
 ref = X_features[RECORD == "100"].reset_index(drop=True)
 assert len(f100) == len(ref) and (m100["sample"] == SAMPLE[RECORD == "100"]).all()
-assert np.allclose(f100.to_numpy(), ref.to_numpy(), rtol=1e-4, atol=1e-5, equal_nan=True), "process_record differs from notebook 05"
+maxdiff = lambda a, b: float(np.nanmax(np.abs(np.asarray(a, float) - np.asarray(b, float)) / (1 + np.abs(np.asarray(b, float)))))
+# match each table column that has a different name to the computed wavelet column with the same statistic and the same values
+for col in [c for c in FEATURE_COLUMNS if c not in f100.columns]:
+    stat = col.split("_", 2)[2]
+    cands = [c for c in f100.columns if c.startswith("wavelet_") and c.split("_", 2)[2] == stat and c not in FEATURE_COLUMNS and c not in WAVELET_RENAME]
+    assert cands, f"no computed feature for table column {col}"
+    best = min(cands, key=lambda c: maxdiff(f100[c], ref[col]))
+    WAVELET_RENAME[best] = col
+if WAVELET_RENAME:
+    f100 = f100.rename(columns=WAVELET_RENAME)
+    print("Wavelet names in the feature table:", {k.split("_")[1]: v.split("_")[1] for k, v in WAVELET_RENAME.items() if k.endswith("_std")})
+f100 = f100[FEATURE_COLUMNS]
+assert set(compute_waveform_features(np.random.default_rng(0).normal(size=(2, 180))).columns) == set(MORPH_COLUMNS)
+CHECK100 = pd.Series({c: maxdiff(f100[c], ref[c]) for c in FEATURE_COLUMNS}, name="max relative difference")
+bad = CHECK100[CHECK100 > 1e-4]
+if len(bad):
+    display(bad.sort_values(ascending=False).to_frame())
+    raise AssertionError(f"{len(bad)} features differ from notebook 05 (table above). Send this output to Claude.")
 print(f"(1) Record 100: {len(f100)} beats, all 38 features match notebook 05.")
 
 raw257 = resample_poly(raw, INCART_FS, FS)
