@@ -1,10 +1,12 @@
 """Builds notebooks/17_active_learning.ipynb (edit the cells here, then re-run this script)."""
 from pathlib import Path
 import nbformat as nbf
+import sys as _sys; _sys.path.insert(0, str(Path(__file__).resolve().parent))
+import feature_version as FV
 
 cells = []
 md = lambda s: cells.append(nbf.v4.new_markdown_cell(s.strip("\n")))
-code = lambda s: cells.append(nbf.v4.new_code_cell(s.strip("\n")))
+code = lambda s: cells.append(nbf.v4.new_code_cell(FV.fill(s).strip("\n")))
 HERE = Path(__file__).resolve().parent
 
 md(r"""
@@ -41,6 +43,7 @@ from pathlib import Path
 MODE = "quick"            # "quick" (DS2, k = 0/50) or "full" (DS2 + LOSO, k = 0/25/50/100)
 PROTOCOLS = None          # None = by mode. Or e.g. ["DS2"] / ["LOSO"] / ["DS2", "LOSO"]
 FEATURE_FILE = None       # None = search. Or e.g. Path("v6/mitdb_features_v6.pkl") or Path("artifacts/v6")
+@@FV_SETTING@@
 N_JOBS = -1
 RANDOM_REPEATS = 0        # section 7b: extra random draws per patient (0 = use the one draw already cached; 4 = about 1 h of new fits)
 # =========================================================
@@ -118,6 +121,7 @@ print("xgboost", __import__("xgboost").__version__, "| sklearn", sklearn.__versi
 
 LOADER = (HERE / "build_nb13.py").read_text()
 exec(LOADER[LOADER.index('md("""\n## 2. Load the v6 feature table'):LOADER.index('md("""\n## 3. Time order')])
+FV.add_cells(md, code)
 
 md(r"""
 ## 3. Patients, pools, test halves and patient-relative features
@@ -135,9 +139,9 @@ def time_rows(mask):
     return r
 
 def rel_features(units):
-    # units: dict name -> time-ordered rows. Returns X with 36 patient-relative columns appended
+    # units: dict name -> time-ordered rows. Returns X with patient-relative columns appended (v1: 36, v2: 33)
     scale_cols = MORPH_COLUMNS
-    ratio_cols = ["rr_previous", "rr_next", "rr_median_previous_10"]
+    ratio_cols = @@FV_REL_RATIO@@
     si = [FEATURE_COLUMNS.index(c) for c in scale_cols]; ri = [FEATURE_COLUMNS.index(c) for c in ratio_cols]
     X_rel = np.full((len(Y), len(si) + len(ri)), np.nan, dtype=np.float32)
     for rows in units.values():
@@ -246,6 +250,8 @@ code(r"""
 config = {"protocols": PROTOCOLS, "k_grid": K_GRID, "strategies": STRATEGIES, "seed": SEED, "pool_fraction": POOL_FRACTION,
           "calib_window": CALIB_WINDOW, "gap": GAP_BEATS, "upweight": UPWEIGHT, "hyperparameters": HYPERPARAMETERS,
           "inner_split_seed": INNER_SPLIT_SEED, "synthetic": IS_SYNTHETIC, "n_beats": int(len(Y))}
+if FEATURE_VERSION != "v1":                         # v1 keeps its old run id, so old caches are reused
+    config["features"] = FEATURE_COLUMNS
 CONFIG_ID = hashlib.sha256(json.dumps(config, sort_keys=True, default=str).encode()).hexdigest()[:10]
 CACHE = REPO_ROOT / "artifacts" / "active_learning_17" / f"run_{CONFIG_ID}"
 CACHE.mkdir(parents=True, exist_ok=True)
@@ -302,7 +308,7 @@ md(r"""
 Counts of chosen beats per true class, summed over patients, and the number of patients whose chosen set contains at least one beat of a class that is present in their test half. This shows **why** a strategy helps (or not), before any F1.
 """)
 code(r"""
-OUT_DIR = REPO_ROOT / "results" / (f"{date.today().isoformat()}_active_learning_17" + ("" if MODE == "full" else "_quick"))
+OUT_DIR = REPO_ROOT / "results" / (f"{date.today().isoformat()}_active_learning_17_{FEATURE_VERSION}" + ("" if MODE == "full" else "_quick"))
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 yrows = []
 for prot in PROTOCOLS:

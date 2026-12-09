@@ -1,10 +1,12 @@
 """Builds notebooks/15_ds1_ds2_benchmark.ipynb (edit the cells here, then re-run this script)."""
 from pathlib import Path
 import nbformat as nbf
+import sys as _sys; _sys.path.insert(0, str(Path(__file__).resolve().parent))
+import feature_version as FV
 
 cells = []
 md = lambda s: cells.append(nbf.v4.new_markdown_cell(s.strip("\n")))
-code = lambda s: cells.append(nbf.v4.new_code_cell(s.strip("\n")))
+code = lambda s: cells.append(nbf.v4.new_code_cell(FV.fill(s).strip("\n")))
 
 md(r"""
 # 15 — DS1→DS2 benchmark: our pipeline on the standard inter-patient split
@@ -12,7 +14,7 @@ md(r"""
 **Why.** Our main protocol is LOSO over 43 subjects (notebook 06). Most published work reports the **de Chazal et al. (2004) inter-patient split** instead: train on 22 records (DS1), test once on the other 22 (DS2), paced records excluded, AAMI classes. This notebook runs the **same pipeline** on that split, so our numbers can sit next to published ones.
 
 **Design (fixed before any result).**
-* Same 38 features, models, hyperparameters, class weights, temperature scaling and tuned V threshold as notebook 06. Temperature and τ come from 5-fold inner CV **over DS1 subjects only**. DS2 labels are never used for any choice.
+* Same features (`FEATURE_VERSION`: `v1` = the 38 features of notebook 06, default; `v2` = RR / patient mean RR, notebook 20), models, hyperparameters, class weights, temperature scaling and tuned V threshold as notebook 06. Temperature and τ come from 5-fold inner CV **over DS1 subjects only**. DS2 labels are never used for any choice.
 * Primary result: `M3_XGB`, 3-seed average (notebook 06's "strategy"). Full mode adds the other three 06 models.
 * Two feature sets: **raw** (the 06 setting, the comparable benchmark) and **raw + patient-relative** features (notebook 13, label-free: each record's first 200 beats set its own median/IQR).
 * Sensitivity check: DS2 without record 202 (202 is the same person as 201, which is in DS1).
@@ -31,6 +33,7 @@ from pathlib import Path
 # ===================== USER SETTINGS =====================
 MODE = "quick"            # "quick" (M3_XGB, 1 seed, k = 0/100) or "full" (4 models x 3 seeds, all k)
 FEATURE_FILE = None       # None = search. Or e.g. Path("v6/mitdb_features_v6.pkl") or Path("artifacts/v6")
+@@FV_SETTING@@
 RESULTS_06_DIR = None     # None = search. Optional: notebook 06 run folder (for the LOSO-on-DS2 comparison)
 N_JOBS = -1               # CPU cores
 # =========================================================
@@ -119,6 +122,7 @@ LOADER = (Path(__file__).resolve().parent / "build_nb13.py").read_text()
 start = LOADER.index('md("""\n## 2. Load the v6 feature table')
 end = LOADER.index('md("""\n## 3. Time order')
 exec(LOADER[start:end])   # appends the notebook 13 loader cells (markdown + code) unchanged
+FV.add_cells(md, code)
 
 md(r"""
 ## 3. DS1 / DS2 split and sanity checks
@@ -161,7 +165,7 @@ for r in DS1 + DS2:
     REC_ROWS[r] = rows
 
 REL_SCALE_COLS = MORPH_COLUMNS                                         # (x - median) / IQR
-REL_RATIO_COLS = ["rr_previous", "rr_next", "rr_median_previous_10"]   # x / median
+REL_RATIO_COLS = @@FV_REL_RATIO@@   # x / median (v2: none, its RR features are already relative)
 REL_COLUMNS = [f"rel_{c}" for c in REL_SCALE_COLS + REL_RATIO_COLS]
 X_REL = np.full((len(Y), len(REL_COLUMNS)), np.nan, dtype=np.float32)
 si = [FEATURE_COLUMNS.index(c) for c in REL_SCALE_COLS]
@@ -361,7 +365,7 @@ md(r"""
 `Se` = sensitivity (recall), `+P` = positive predictivity (precision), as in the ECG literature. `macro_F1` = mean F1 over N, S, V, F. AP = average precision of each class's probability (threshold-free).
 """)
 code(r"""
-OUT_DIR = REPO_ROOT / "results" / (f"{date.today().isoformat()}_ds1_ds2_15" + ("" if MODE == "full" else "_quick"))
+OUT_DIR = REPO_ROOT / "results" / (f"{date.today().isoformat()}_ds1_ds2_15_{FEATURE_VERSION}" + ("" if MODE == "full" else "_quick"))
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 def f1(tp, fp, fn):
@@ -641,7 +645,7 @@ ours = []
 for (model, fset) in [(PRIMARY_MODEL, "raw"), (PRIMARY_MODEL, "norm")]:
     r = main[(main["model"] == model) & (main["features"] == fset)].iloc[0]
     ours.append({"ref": "This work" + (" (+ patient-relative features, label-free)" if fset == "norm" else ""),
-                 "method": f"{model}, 38 features, tuned V threshold", **{k: 100 * r[k] for k in ["S_Se", "S_+P", "S_F1", "V_Se", "V_+P", "V_F1", "F_F1", "macro_F1", "accuracy"]},
+                 "method": f"{model}, {len(FEATURE_COLUMNS)} features ({FEATURE_VERSION}), tuned V threshold", **{k: 100 * r[k] for k in ["S_Se", "S_+P", "S_F1", "V_Se", "V_+P", "V_F1", "F_F1", "macro_F1", "accuracy"]},
                  "F1_computed": False, "numbers_from": "this notebook, all DS2 beats"})
 COMPARE = pd.concat([PUB, pd.DataFrame(ours)], ignore_index=True)
 COMPARE.to_csv(OUT_DIR / "15_published_comparison.csv", index=False)
