@@ -12,7 +12,7 @@ Haris Md. Sahed ¹, Maorufa Zaman ¹ and Fatih Ozaydin ²,*
 
 ## Abstract
 
-ECG heartbeat classifiers tested on unseen patients often report high accuracy while missing most rare beats. We study this accuracy paradox on the MIT-BIH Arrhythmia Database (100,693 beats, 43 subjects, AAMI classes N, S, V and F) with feature-based models (38 waveform, wavelet and RR-interval features). We use 43-fold leave-one-subject-out (LOSO) evaluation and the standard DS1→DS2 split, and we validate on a second database, INCART (32 patients). Under LOSO, Random Forest reaches 0.926 accuracy but only 0.487 balanced accuracy and 0.498 macro-F1. XGBoost reaches 0.507 macro-F1. On DS2, XGBoost gives macro-F1 0.519 and supraventricular (S) F1 0.20, close to a recent independent XGBoost result (0.199). We then ask why the F1 is low. Model choice, a better global threshold and label-free feature normalisation do not close the gap. Choosing the better model per subject with an oracle adds only 0.007 V-F1. The best single threshold lifts macro-F1 from 0.507 to 0.513. Label-free feature changes chosen on DS1 alone did not beat the baseline on DS2 (0.505 and 0.478 vs 0.518). The diagnostics point to patient shift. S beats rank well within a patient (median per-patient AUROC 0.935) but not across patients (pooled AUROC 0.661). Fusion (F) beats in records 208 and 213 are found when the model is trained on the same patient (F-AP 0.80–0.93, vs 0.22–0.39 under LOSO), but a cross-patient model barely ranks F beats even within one patient (median per-patient AUROC 0.60). Labelling a few beats of the new patient helps, but which beats are labelled matters as much as how many. With 25 labels per DS2 record, labels spread over the recording give macro-F1 0.772, against 0.533 for the first 25 beats. The paired 95% CI of the difference excludes 0 at every budget tested. On INCART, the paradox replicates without any INCART training (accuracy 0.895, macro-F1 0.520). Labelling the first k beats adds at most 0.013 macro-F1, while spread-out labels add +0.075 [0.033, 0.115] over first-k at k = 25 and +0.115 [0.056, 0.179] at k = 100. A per-patient mean-RR normalisation raises DS2 S-F1 to 0.58, but it was designed after seeing DS2, and its gain comes from one record (232) that holds 75% of DS2's S beats. We report it only as a sensitivity analysis. In practice, low inter-patient F1 is mainly a patient-shift problem, and a small, spread-out label budget from each new patient is a simple and effective remedy.
+ECG heartbeat classifiers tested on unseen patients often report high accuracy while missing most rare beats. We study this accuracy paradox on the MIT-BIH Arrhythmia Database (100,693 beats, 43 subjects, AAMI classes N, S, V and F) with feature-based models (38 waveform, wavelet and RR-interval features). We use 43-fold leave-one-subject-out (LOSO) evaluation and the standard DS1→DS2 split, and we validate on a second database, INCART (32 patients). Under LOSO, Random Forest reaches 0.926 accuracy but only 0.487 balanced accuracy and 0.498 macro-F1. XGBoost reaches 0.507 macro-F1. On DS2, XGBoost gives macro-F1 0.519 and supraventricular (S) F1 0.20, close to a recent independent XGBoost result (0.199). We then ask why the F1 is low. Model choice, a better global threshold and label-free feature normalisation do not close the gap. Choosing the better model per subject with an oracle adds only 0.007 V-F1. The best single threshold lifts macro-F1 from 0.507 to 0.513. Label-free feature changes chosen on DS1 alone did not beat the baseline on DS2 (0.505 and 0.478 vs 0.518). The diagnostics point to patient shift. S beats rank well within a patient (median per-patient AUROC 0.935) but not across patients (pooled AUROC 0.661). Fusion (F) beats in records 208 and 213 are found when the model is trained on the same patient (F-AP 0.80–0.93, vs 0.22–0.39 under LOSO), but a cross-patient model barely ranks F beats even within one patient (median per-patient AUROC 0.60). Labelling a few beats of the new patient helps, but which beats are labelled matters as much as how many. With 25 labels per DS2 record, labels spread over the recording give macro-F1 0.772, against 0.533 for the first 25 beats (0.677 vs 0.520 without record 232). The paired 95% CI of the difference excludes 0 at every budget tested, with and without that record. On INCART, the paradox replicates without any INCART training (accuracy 0.895, macro-F1 0.520). Labelling the first k beats adds at most 0.013 macro-F1, while spread-out labels add +0.075 [0.033, 0.115] over first-k at k = 25 and +0.115 [0.056, 0.179] at k = 100. A per-patient mean-RR normalisation raises DS2 S-F1 to 0.58, but it was designed after seeing DS2, and its gain comes from one record (232) that holds 75% of DS2's S beats. We report it only as a sensitivity analysis. In practice, low inter-patient F1 is mainly a patient-shift problem, and a small, spread-out label budget from each new patient is a simple and effective remedy.
 
 **Keywords:** ECG heartbeat classification; MIT-BIH arrhythmia database; INCART; subject-independent evaluation; leave-one-subject-out; accuracy paradox; patient shift; patient adaptation; active learning; XGBoost
 
@@ -363,7 +363,26 @@ Against de Chazal and Reilly [33] at the same budget (200 labels per DS2 record)
 
 Figure 11: `results/2026-12-08_active_learning_17/17_strategies.png`.
 
-**Caveat.** DS2's S results rest largely on record 232, and per-record S-F1 without 232 was not computed for this experiment. **[TODO: add with/without 232 for Table 10, from notebook 17's cached predictions.]**
+**With and without record 232.** Record 232 holds most of the S beats in these test halves (DS2: 694 of 932; LOSO: 694 of 1,303). Table 10b repeats the comparison without it, using the same cached fits. Random is the mean of 5 draws here (Table 10 shows one draw).
+
+**Table 10b.** Macro-F1 and S-F1 on the test halves, with and without record 232. Δ = diversity − first, paired 95% patient-bootstrap CI.
+
+| Protocol, subset | k | first macro-F1 / S-F1 | random macro-F1 / S-F1 | diversity macro-F1 / S-F1 | Δ macro-F1 | Δ S-F1 |
+|---|---|---|---|---|---|---|
+| DS2, all 22 | 25 | 0.533 / 0.296 | 0.744 / 0.615 | 0.772 / 0.715 | +0.239 [0.022, 0.290] | +0.419 [0.048, 0.566] |
+| | 100 | 0.616 / 0.610 | 0.787 / 0.724 | 0.812 / 0.739 | +0.196 [0.022, 0.235] | +0.129 [0.047, 0.203] |
+| DS2, without 232 (21) | 25 | 0.520 / 0.232 | 0.653 / 0.251 | 0.677 / 0.336 | +0.158 [0.015, 0.192] | +0.104 [0.026, 0.169] |
+| | 100 | 0.527 / 0.252 | 0.688 / 0.328 | 0.719 / 0.366 | +0.192 [0.016, 0.242] | +0.114 [0.030, 0.229] |
+| LOSO, all 43 | 25 | 0.608 / 0.355 | 0.721 / 0.550 | 0.718 / 0.556 | +0.110 [0.010, 0.175] | +0.200 [−0.021, 0.399] |
+| | 100 | 0.718 / 0.593 | 0.779 / 0.662 | 0.777 / 0.661 | +0.059 [0.009, 0.100] | +0.069 [−0.046, 0.170] |
+| LOSO, without 232 (42) | 25 | 0.598 / 0.312 | 0.665 / 0.329 | 0.659 / 0.318 | +0.060 [0.002, 0.104] | +0.006 [−0.034, 0.056] |
+| | 100 | 0.666 / 0.383 | 0.719 / 0.421 | 0.719 / 0.429 | +0.053 [0.001, 0.099] | +0.046 [−0.069, 0.172] |
+
+At k = 0 without 232: DS2 0.517 / 0.231, LOSO 0.552 / 0.257 (macro-F1 / S-F1). k = 50 is in `results/2026-12-10_active_learning_17_v1/17c_with_without_232.csv`.
+
+- **The macro-F1 gain of spread-out labels survives without 232** on both protocols, and every CI still excludes 0 (DS2 +0.16 to +0.19, LOSO +0.05 to +0.06).
+- **Without 232, first-k labels barely help on DS2** (macro-F1 0.517 → 0.520–0.527), as on INCART (Section 4.10).
+- **The S gain shrinks a lot without 232.** On DS2, S-F1 reaches only 0.34–0.37 (vs 0.72–0.74 with 232), though the gain over first-k still excludes 0. Under LOSO, the S gain is not significant with or without 232. Much of the headline S improvement therefore comes from one record, and S in the other patients remains hard.
 
 ### 4.10. External Validation on INCART (new)
 
@@ -399,7 +418,7 @@ The S and F failures have different causes. For **S**, the model ranks beats wel
 
 ### 5.3. What Works, and What Does Not
 
-Label-free normalisation does not fix the shift reliably. Under a clean DS1-only selection rule, no feature change beat v1 on DS2. Labels from the new patient do work, and the choice of beats matters as much as their number. Labelling the first beats, as in earlier patient-adaptive work [33,34], fails when a patient's rare beats come later: on INCART it adds almost nothing. Spreading the same budget over the recording reaches the rare classes and gives significant gains on MIT-BIH DS2, MIT-BIH LOSO and INCART. Random spread is as good as k-means diversity on MIT-BIH, so the simplest rule is enough there. Diversity has a small edge on INCART, mainly for F. Picking the most abnormal-looking beats backfires, because it over-samples V.
+Label-free normalisation does not fix the shift reliably. Under a clean DS1-only selection rule, no feature change beat v1 on DS2. Labels from the new patient do work, and the choice of beats matters as much as their number. Labelling the first beats, as in earlier patient-adaptive work [33,34], fails when a patient's rare beats come later: on INCART it adds almost nothing. Spreading the same budget over the recording reaches the rare classes and gives significant macro-F1 gains on MIT-BIH DS2, MIT-BIH LOSO and INCART, also without record 232. The S gain is smaller outside record 232 (DS2 S-F1 0.34–0.37 without it), so S in most patients remains the hardest open problem. Random spread is as good as k-means diversity on MIT-BIH, so the simplest rule is enough there. Diversity has a small edge on INCART, mainly for F. Picking the most abnormal-looking beats backfires, because it over-samples V.
 
 A practical protocol follows: ask an expert to label about 25 beats chosen at random (or by k-means) from the first part of a new patient's recording, add them to training with a high weight, and classify the rest.
 
@@ -476,8 +495,7 @@ Note: Zhang et al. 2021 (adversarial CNN) is already ref [29].
 
 ## Author TODO before submission
 
-1. Add S results with and without record 232 for Table 10 (notebook 17 cache).
-2. Verify Mondéjar-Guerra 2019, Sellami & Hwang 2019 and Guo 2019 (journal version) from the PDFs, then decide whether to add them to Table 6. Re-check every Table 6 number against the PDF page (`docs/LIT_COMPARISON_DS2.md` §7).
-3. Check whether Alforja & Aban [9] has a journal version.
-4. Decide whether to keep the new title. The v1 title also works.
-5. Sections 2.2–2.4 keep the v1 text; only the paragraphs on patient adaptation and on oversampling are new.
+1. Verify Mondéjar-Guerra 2019, Sellami & Hwang 2019 and Guo 2019 (journal version) from the PDFs, then decide whether to add them to Table 6. Re-check every Table 6 number against the PDF page (`docs/LIT_COMPARISON_DS2.md` §7).
+2. Check whether Alforja & Aban [9] has a journal version.
+3. Decide whether to keep the new title. The v1 title also works.
+4. Sections 2.2–2.4 keep the v1 text; only the paragraphs on patient adaptation and on oversampling are new.
