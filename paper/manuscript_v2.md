@@ -1,4 +1,4 @@
-# The Accuracy Paradox in Medical AI: Patient Shift and Label Choice in Subject-Independent ECG Arrhythmia Classification
+# The Accuracy Paradox in Inter-Patient ECG Classification: Patient Shift, Not Model Choice, Limits Rare-Beat Detection
 
 **Revised draft v2 (2026-12-09).** Revises the preprint doi:10.20944/preprints202611.2459.v1 with the results of notebooks 06–21. Every number comes from `results/` or `docs/` in this repository. Lines marked **[TODO]** need an author action before submission (see the end of the file).
 
@@ -502,5 +502,4 @@ Note: Zhang et al. 2021 (adversarial CNN) is already ref [29].
 
 1. Re-check every Table 6 number against the PDF page (`docs/LIT_COMPARISON_DS2.md` §7).
 2. Check whether Alforja & Aban [9] has a journal version.
-3. Decide whether to keep the new title. The v1 title also works.
-4. Sections 2.2–2.4 keep the v1 text; only the paragraphs on patient adaptation and on oversampling are new.
+3. Sections 2.2–2.4 keep the v1 text; only the paragraphs on patient adaptation and on oversampling are new.
