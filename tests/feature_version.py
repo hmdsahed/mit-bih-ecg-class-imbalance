@@ -15,9 +15,13 @@ MD = r"""
 
 CODE = r"""
 assert FEATURE_VERSION in {"v1", "v2"}
-from src import rr_norm
 FEATURE_COLUMNS_V1 = list(FEATURE_COLUMNS)
 if FEATURE_VERSION == "v2":
+    try:
+        from src import rr_norm          # only v2 needs the repo's src/ folder
+    except ImportError as e:
+        raise ImportError("FEATURE_VERSION = 'v2' needs the repo's src/ folder. Run this notebook from inside the repo clone, "
+                          "or copy src/ next to it.") from e
     X_features = rr_norm.to_v2(X_features, metadata, fs=360)
     FEATURE_COLUMNS = list(X_features.columns)
     assert FEATURE_COLUMNS == rr_norm.v2_columns(FEATURE_COLUMNS_V1)

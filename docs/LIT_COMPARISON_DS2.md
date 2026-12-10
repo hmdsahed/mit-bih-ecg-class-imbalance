@@ -21,13 +21,13 @@ Dec 9, 2026 · for the literature review and the benchmark table. Machine-readab
 | Lin & Yang 2014 [4] | LDC, normalized RR + wavelet + LP | 81.4 | 31.6 | *45.5* | 86.2 | 73.7 | *79.5* | Acc 90.8 | Tab. 4 |
 | Zhang 2014 [5] | OvO SVM, disease-specific features | 79.1 | 36.0 | *49.5* | 85.5 | 92.8 | *89.0* | F Se 93.8 / +P 13.7 | Abstract |
 | Garcia 2017 [6] | SVM, temporal VCG + PSO | 62.0 | 53.0 | *57.1* | 87.3 | 59.4 | *70.7* | Acc 92.4 | Tab. 4 (common filter) |
-| Mondéjar-Guerra 2019 [7] | Ensemble of SVMs | – | – | 60.7 | – | – | 94.3 | Acc 94.5 | **Secondary**: as copied in notebook 15 from [11] Tab. 4 and [10] Tab. 5; row mapping not re-checked |
-| Sellami & Hwang 2019 [8] | CNN, batch-weighted loss | ? | ? | ? | ? | ? | ? | class-averaged +P 48.25, Se 90.90 | Abstract only |
-| Guo 2019 [12] | DenseNet + GRU, 10-s segments | 62.7 | 61.2 | 61.9 | 91.3 | 88.3 | 89.8 | | arXiv v1 Tab. 4ᵇ |
+| Mondéjar-Guerra 2019 [7] | Ensemble of SVMs (product rule; RR, wavelets, HOS, own morphology) | 78.1 | 49.7 | *60.7* | 94.7 | 93.9 | *94.3* | Acc 94.5; jκ 0.773; F Se 12.4 / +P 23.6 | Tab. 6 (author manuscript PDF, read 2026-12-10); matches the secondary values |
+| Sellami & Hwang 2019 [8] | CNN, 2-beat input (target + previous), batch-weighted loss | 82.04 | 30.44 | *44.4* | 92.05 | 72.13 | *80.9* | Acc 88.34 (gross, 5 classes); F Se 68.3 / +P 26.6 | Tab. 10, matches Tab. 9 confusion matrix (journal PDF, read 2026-12-10). V +P plain; AAMI rule gives 73.0. Li 2022 Tab. 10 copies these values correctly |
+| Guo 2019 [12] | DenseNet + GRU, 10-s segments | 62.7 | 61.2 | 61.9 | 91.3 | 88.3 | 89.8 | **Segment-level, not beat-level** | Preprint PDF Tab. 4 (T1), same values as arXiv v1 (checked 2026-12-10). Units are overlapping 10-s segments, one per beat index, labelled by the most frequent non-N annotation (DST1: 50,900 segments, 4,225 SVEB). Not comparable with beat-level S-F1; keep out of the beat-level table. ᵇ |
 | Niu 2020 [9] | Symbolic input + multi-perspective CNN | 76.5 | 76.6 | 76.6 | 85.7 | 94.1 | 89.7 | Acc 96.4 | Tab. XI |
 | Saenz-Cogollo 2020 [10] | Random forest, 6 features | 78.6 | 68.3 | 73.1 | 87.4 | 94.6 | 90.9 | Acc 96.1 | Tab. 4 |
 | Zhang 2021 [11] | Adversarial CNN + RR | 78.8 | 90.8 | 84.4 | 92.5 | 94.3 | 93.4 | Acc 94.7 | Tab. 3–4 |
-| Alforja & Aban 2026 [13] (preprint) | XGBoost, timing + context | 15.4 | 28.3 | 19.9 | – | – | 95.4 | macro-F1 0.580 | Text (see `citations-alforja-aban-2026.md`) |
+| Alforja & Aban 2026 [13] (preprint) | XGBoost, timing + context | 15.4 | 28.3 | 19.9 | 96.1 | 94.8 | 95.4 | macro-F1 0.580 | Table 9 and §3, medRxiv PDF (read 2026-12-10). Excluding record 232 raises their S-F1 to 0.383 |
 | **Ours, nb 15** (M3_XGB, 3-seed ensemble) | XGBoost, 38 features | **19.7** | **21.1** | **20.4** | **87.4** | **98.6** | **92.6** | jκ 0.549; macro-F1 0.519 | `results/2026-12-08_ds1_ds2_15/` |
 
 ᵃ Llamedo merges V and F into one class (V′) and drops Q. Their 4-class result (S 76.5 / 41.3, V 82.9 / 88.0) appears only in [3] Tab. IV and [9] Tab. XI, so it is secondary.
@@ -69,15 +69,17 @@ These use expert labels from each test record, so they are **not** inter-patient
 | Mar 2011 [3] | Whole procedure on DS1, "reserving the data in DS2 for posterior evaluation". Feature scaling uses DS1 statistics only. Reports 8 configurations on DS2. | §II; Tab. VIII |
 | Lin & Yang 2014 [4] | RR features "normalized by the mean value of all RR intervals within the same ECG recording" (test-patient RR). Six feature configurations are reported on the test set, and the paper gives no rule for choosing between them on training data alone. | Methods; Tab. 3–4 |
 | Garcia 2017 [6] | The complex-network and SVM-weight PSO steps were tuned on a split of DS1 (DS11/DS12). Three preprocessing options are then evaluated on DS2. The abstract quotes the best one (common filter: S +P 53.0). Without filtering the method gives S 50.8 / 13.0. | Proposed Method Flow; Tab. 4 |
-| Guo 2019 [12] | "Training and testing datasets are standardised … separately", which suggests the test set is standardized with its own statistics. The text does not say where the validation data for early stopping comes from. | arXiv v1, methods |
+| Guo 2019 [12] | "Training and testing datasets are standardised with a mean of 0 and a standard deviation of 1 separately" (test set uses its own statistics). Segment labels: "the most occurred annotation", N excluded if other classes exist. Stride chosen by SVEB F1 on a 10% class-balanced DS1 subset. Early stopping on "validation loss"; the source of the validation data is not stated. | Preprint PDF §B–C |
 | Niu 2020 [9] | RR features "normalized with the mean RR-interval in corresponding ECG recording" (test-patient RR). Hyperparameters were grid-searched on DS1. Fig. 6 also shows the effect of the N weighting factor on DS2; it is used for the "weighted 6%" variant, not the headline row. | Methods (RR embedding); Experiments; Fig. 6 |
 | Saenz-Cogollo 2020 [10] | Normalization uses "only … precedent heartbeats" (previous 32, causal). Features and tree count chosen on DS1 with leave-one-patient-out. Code is public. | Methods |
 | Zhang 2021 [11] | Pre-RR ratio = pre-RR / "average of all pre-RR intervals of the corresponding recording" (test-patient RR). The adversary predicts subject ID. The text does not say whether DS2 beats enter adversarial training. Validation = random 20% of training beats. | §2–3 |
 | de Chazal 2006 [14] | W tuned on DS1 by leave-one-record-out. DS2 used once per N. Uses the **first N beats** (10–500), not 5 minutes. | §IV–V |
 | Kiranyaz 2016 [15] | Not the DS1/DS2 split. The 245 common training beats are drawn from records 100–124, and 8 of those are DS2 records, so the all-44 result is not patient-disjoint for them. Results are the average of 10 training runs. | §IV-A |
-| Mondéjar 2019, Sellami 2019, Zhang 2014 | **Methods not checked**: full text blocked (Elsevier). Do not claim anything about their protocol until you read the PDF. | |
+| Mondéjar 2019 [7] | Lead II only, de Chazal DS1/DS2. RR features normalised by "its mean value within the same ECG record" (test-patient RR); Global-RR = mean pre-RR over the last 20 min. z-score with training statistics. SVM C by 10-fold CV on DS1 (the PDF does not say whether folds are by patient). Table 5 reports 26 feature combinations × 4 rules (single SVM, product, sum, majority) on DS2; the headline (jκ 0.773) is the best of them, with no DS1-only selection rule stated. Table 7 counts 2,050 S beats in DS2 (1,837 in ours). | §2.1, §2.3.5, §2.4, §3, Tab. 5–7 |
+| Sellami 2019 [8] | Single lead (MLII), raw 170-sample windows around given R-peak locations, no RR features or RR normalisation. Input length (1, 2 or 3 beats, Tab. 7) and depth (5–11 conv layers, Tab. 8) are compared on DS2, and the reported model (2 beats, 9 layers) is the best of these on DS2; no DS1-only selection is described. 5 classes including Q. | §3, Tab. 7–10 |
+| Zhang 2014 | **Methods not checked**: full text blocked (Elsevier). Do not claim anything about its protocol until you read the PDF. | |
 
-**Not supported by what we found:** "many tune on DS2". Mar, Llamedo, de Chazal 2004 and Saenz-Cogollo explicitly keep DS2 out. The safe wording is: *several papers report several configurations on DS2 without a training-only selection rule (Garcia 2017, Lin & Yang 2014), and several normalize RR intervals with whole-recording statistics of the test patient (de Chazal 2004, Lin & Yang 2014, Niu 2020, Zhang 2021).*
+**Not supported by what we found:** "many tune on DS2". Mar, Llamedo, de Chazal 2004 and Saenz-Cogollo explicitly keep DS2 out. The safe wording is: *several papers report several configurations on DS2 without a training-only selection rule (Garcia 2017, Lin & Yang 2014, Mondéjar-Guerra 2019, Sellami & Hwang 2019), and several normalize RR intervals with whole-recording statistics of the test patient (de Chazal 2004, Lin & Yang 2014, Mondéjar-Guerra 2019, Niu 2020, Zhang 2021).*
 
 ## 5. Independent reproductions
 
@@ -92,11 +94,11 @@ We found **no dedicated replication study** of these DS1→DS2 results. Do not w
 
 - De Chazal 2006 adapts with the **first N beats (10–500)**, not "the first 5 minutes". Kiranyaz 2016 uses 5 minutes, but it is **not on DS1/DS2** (see §3).
 - The remembered values were close: de Chazal 2006 (N = 500) S 87.7 / 47.0, V 94.3 / 96.2. Kiranyaz 2016 (all 44 records) S 60.3 / 63.5, V 93.9 / 90.6.
-- "Mondéjar, Sellami, Niu have much better S": verified for Niu (S-F1 0.766). For Mondéjar, the S-F1 0.607 is secondary. For Sellami, per-class S numbers are not verified.
+- "Mondéjar, Sellami, Niu have much better S": verified for Niu (S-F1 0.766) and Mondéjar (0.607, Tab. 6). **Not true for Sellami**: S-F1 0.444 (Se 82.0, +P 30.4).
 
 ## 7. Still to do before submission
 
-1. Get the PDFs of [5], [7], [8] and the journal version of [12] (library access). Fill in S/V Se/+P for [7] and [8], and check the methods of all four for the §4 points.
+1. Get the PDF of [5] ([7], [8] done 2026-12-10; [12] checked in its preprint version: segment-level, kept out) (library access). Fill in S/V Se/+P for [7] and [8], and check the methods of all four for the §4 points.
 2. Re-check every number in this file against the PDF page when you write the final table. Note: the de Chazal 2006, Kiranyaz 2016 and Mar 2011 tables were read from images.
 
 ## References
