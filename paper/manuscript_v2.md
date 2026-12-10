@@ -261,6 +261,7 @@ Other models: RF 0.515, logistic regression 0.486, XGBoost-morph 0.454. Seeds ch
 | Lin & Yang 2014 [37] | LDC, normalised RR | 81.4 | 31.6 | *45.5* | 86.2 | 73.7 | *79.5* |
 | Zhang 2014 [38] | OvO SVM | 79.1 | 36.0 | *49.5* | 85.5 | 92.8 | *89.0* |
 | Garcia 2017 [39] | SVM, VCG + PSO | 62.0 | 53.0 | *57.1* | 87.3 | 59.4 | *70.7* |
+| Mondéjar-Guerra 2019 [43] | Ensemble of SVMs | 78.1 | 49.7 | *60.7* | 94.7 | 93.9 | *94.3* |
 | Niu 2020 [40] | Multi-perspective CNN | 76.5 | 76.6 | 76.6 | 85.7 | 94.1 | 89.7 |
 | Saenz-Cogollo 2020 [41] | Random forest | 78.6 | 68.3 | 73.1 | 87.4 | 94.6 | 90.9 |
 | Zhang 2021 [29] | Adversarial CNN + RR | 78.8 | 90.8 | 84.4 | 92.5 | 94.3 | 93.4 |
@@ -269,14 +270,14 @@ Other models: RF 0.515, logistic regression 0.486, XGBoost-morph 0.454. Seeds ch
 
 ᵃ V and F merged into one class.
 
-Three further DS2 results (Mondéjar-Guerra 2019, Sellami & Hwang 2019, Guo 2019) are left out because their per-class values could not yet be checked against the published version. For Mondéjar-Guerra 2019 only the abstract has been read (an ensemble of SVMs, one per feature type); its result table has not. **[TODO: add them after reading the PDFs.]**
+Two further DS2 results (Sellami & Hwang 2019, Guo 2019) are left out because their per-class values could not yet be checked against the published version. **[TODO: add them after reading the PDFs.]** The Mondéjar-Guerra 2019 row was read from its own Table 6 (author manuscript).
 
-Our V results are in line with the field. Our S-F1 (0.204) is far below most published values: the median S-F1 is 54.5 across the 13 results collected in notebook 19 (including the three unverified ones), and 51.8 across the nine verified peer-reviewed rows of Table 6. It agrees with the only other XGBoost result on this split (0.199) [9]. We found no dedicated replication study of these DS2 results, so we make no claim about how often they reproduce.
+Our V results are in line with the field. Our S-F1 (0.204) is far below most published values: the median S-F1 across the ten verified peer-reviewed rows of Table 6 is 54.5 (range 45.5–84.4). It agrees with the only other XGBoost result on this split (0.199) [9]. We found no dedicated replication study of these DS2 results, so we make no claim about how often they reproduce.
 
 **Protocol notes from the papers' own text.** These choices are legitimate but can change S results, so we list them for comparability:
 
-- Several normalise RR intervals with **whole-recording statistics of the test patient** (unlabelled): de Chazal 2004 [2], Lin & Yang 2014 [37], Niu 2020 [40], Zhang 2021 [29].
-- Some report **several configurations on DS2** without a training-only rule for choosing among them: Lin & Yang 2014 [37] (six configurations), Garcia 2017 [39] (three preprocessing options; without filtering, S +P is 13.0).
+- Several normalise RR intervals with **whole-recording statistics of the test patient** (unlabelled): de Chazal 2004 [2], Lin & Yang 2014 [37], Mondéjar-Guerra 2019 [43], Niu 2020 [40], Zhang 2021 [29].
+- Some report **several configurations on DS2** without a training-only rule for choosing among them: Lin & Yang 2014 [37] (six configurations), Garcia 2017 [39] (three preprocessing options; without filtering, S +P is 13.0), Mondéjar-Guerra 2019 [43] (26 feature combinations × 4 decision rules reported on DS2; the headline row is the best of these by jκ, while only the SVM penalty C was tuned on DS1).
 - Others keep DS2 out of all choices: de Chazal 2004 [2], Llamedo 2011 [35], Mar 2011 [36], Saenz-Cogollo 2020 [41] (causal, 32 previous beats).
 
 Section 4.7 shows what one such choice does on our own pipeline.
@@ -424,7 +425,7 @@ A practical protocol follows: ask an expert to label about 25 beats chosen at ra
 
 ### 5.4. Reading Published DS2 Results
 
-Our S-F1 on DS2 is low (0.204) and agrees with an independent XGBoost result (0.199) [9]. Many published values are higher (median about 0.52–0.55). Our v2 analysis shows one way a large difference can arise: a reasonable per-patient RR normalisation, chosen after seeing DS2, raises S-F1 by almost 0.4, almost entirely through record 232, which holds 75% of DS2's S beats. We do not claim that any published result was obtained this way. We recommend that DS2 results be reported with and without record 232, with patient-level CIs, and with the rule used to choose the configuration.
+Our S-F1 on DS2 is low (0.204) and agrees with an independent XGBoost result (0.199) [9]. Many published values are higher (median about 0.55). Our v2 analysis shows one way a large difference can arise: a reasonable per-patient RR normalisation, chosen after seeing DS2, raises S-F1 by almost 0.4, almost entirely through record 232, which holds 75% of DS2's S beats. We do not claim that any published result was obtained this way. We recommend that DS2 results be reported with and without record 232, with patient-level CIs, and with the rule used to choose the configuration.
 
 ### 5.5. Limitations
 
@@ -436,7 +437,7 @@ Our S-F1 on DS2 is low (0.204) and agrees with an independent XGBoost result (0.
 6. **Simplifications in adaptation.** One seed; one selection round; the adapted models reuse the k = 0 temperature and V threshold; the label pool is the first half of the recording.
 7. **Calibration on inner models.** Temperature and threshold are fitted on models trained on 80% of the training subjects and applied to the model trained on all of them.
 8. **Whole-record signal scaling.** Each record is normalised by its own median and IQR, which uses the test segment in the chronological experiments.
-9. **Literature comparison.** Three DS2 results are not yet verified against the published version, and protocol notes are limited to what each paper states.
+9. **Literature comparison.** Two DS2 results are not yet verified against the published version, and protocol notes are limited to what each paper states.
 
 ---
 
@@ -489,13 +490,15 @@ References 1–32 are unchanged from v1. New references:
 41. J. F. Saenz-Cogollo and M. Agelli, "Investigating feature selection and random forests for inter-patient heartbeat classification," *Algorithms*, vol. 13, no. 4, p. 75, 2020, doi: 10.3390/a13040075.
 42. E. Yakushenko, "St Petersburg INCART 12-lead Arrhythmia Database" (version 1.0.0), PhysioNet, 2008, doi: 10.13026/C2V88N. (PhysioNet's standard citation, already ref [32], is also required by the database page.)
 
+43. V. Mondéjar-Guerra, J. Novo, J. Rouco, M. G. Penedo, and M. Ortega, "Heartbeat classification fusing temporal and morphological information of ECGs via ensemble of classifiers," *Biomed. Signal Process. Control*, vol. 47, pp. 41–48, 2019, doi: 10.1016/j.bspc.2018.08.007.
+
 Note: Zhang et al. 2021 (adversarial CNN) is already ref [29].
 
 ---
 
 ## Author TODO before submission
 
-1. Verify Mondéjar-Guerra 2019, Sellami & Hwang 2019 and Guo 2019 (journal version) from the PDFs, then decide whether to add them to Table 6. Re-check every Table 6 number against the PDF page (`docs/LIT_COMPARISON_DS2.md` §7).
+1. Verify Sellami & Hwang 2019 and Guo 2019 (journal version) from the PDFs, then decide whether to add them to Table 6. Re-check every Table 6 number against the PDF page (`docs/LIT_COMPARISON_DS2.md` §7).
 2. Check whether Alforja & Aban [9] has a journal version.
 3. Decide whether to keep the new title. The v1 title also works.
 4. Sections 2.2–2.4 keep the v1 text; only the paragraphs on patient adaptation and on oversampling are new.
