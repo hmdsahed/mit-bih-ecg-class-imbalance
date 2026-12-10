@@ -501,5 +501,4 @@ Note: Zhang et al. 2021 (adversarial CNN) is already ref [29].
 ## Author TODO before submission
 
 1. Re-check every Table 6 number against the PDF page (`docs/LIT_COMPARISON_DS2.md` §7).
-2. Check whether Alforja & Aban [9] has a journal version.
-3. Sections 2.2–2.4 keep the v1 text; only the paragraphs on patient adaptation and on oversampling are new.
+2. Sections 2.2–2.4 keep the v1 text; only the paragraphs on patient adaptation and on oversampling are new.
