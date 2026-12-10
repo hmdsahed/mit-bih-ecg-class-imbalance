@@ -22,7 +22,7 @@ Dec 9, 2026 · for the literature review and the benchmark table. Machine-readab
 | Zhang 2014 [5] | OvO SVM, disease-specific features | 79.1 | 36.0 | *49.5* | 85.5 | 92.8 | *89.0* | F Se 93.8 / +P 13.7 | Abstract |
 | Garcia 2017 [6] | SVM, temporal VCG + PSO | 62.0 | 53.0 | *57.1* | 87.3 | 59.4 | *70.7* | Acc 92.4 | Tab. 4 (common filter) |
 | Mondéjar-Guerra 2019 [7] | Ensemble of SVMs (product rule; RR, wavelets, HOS, own morphology) | 78.1 | 49.7 | *60.7* | 94.7 | 93.9 | *94.3* | Acc 94.5; jκ 0.773; F Se 12.4 / +P 23.6 | Tab. 6 (author manuscript PDF, read 2026-12-10); matches the secondary values |
-| Sellami & Hwang 2019 [8] | CNN, batch-weighted loss | ? | ? | ? | ? | ? | ? | class-averaged +P 48.25, Se 90.90 | Abstract only |
+| Sellami & Hwang 2019 [8] | CNN, batch-weighted loss | ? | ? | ? | ? | ? | ? | class-averaged +P 48.25, Se 90.90 | Abstract only. **Do not use** the copy in Li, Qian & Li 2022 (CMPB 214:106582, Tab. 10: S 82.04 / 30.44, V 92.05 / 72.13): in that table de Chazal 2004's S Se and +P are swapped (38.53 / 75.94 vs the original 75.9 / 38.5), so its column labels are unreliable (checked 2026-12-10) |
 | Guo 2019 [12] | DenseNet + GRU, 10-s segments | 62.7 | 61.2 | 61.9 | 91.3 | 88.3 | 89.8 | | arXiv v1 Tab. 4ᵇ |
 | Niu 2020 [9] | Symbolic input + multi-perspective CNN | 76.5 | 76.6 | 76.6 | 85.7 | 94.1 | 89.7 | Acc 96.4 | Tab. XI |
 | Saenz-Cogollo 2020 [10] | Random forest, 6 features | 78.6 | 68.3 | 73.1 | 87.4 | 94.6 | 90.9 | Acc 96.1 | Tab. 4 |
