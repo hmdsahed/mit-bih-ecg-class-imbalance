@@ -4,4 +4,3 @@
 
 - Text and numbers come from `paper/manuscript_v2.md`. Sections 3.1–3.8 combine the v1 methods text with the v2 changes.
 - Figures 1–4 are from the v1 preprint. Figures 5–13 are copied from `results/`.
-- One open item is marked in red: the per-patient INCART table (§4.10).

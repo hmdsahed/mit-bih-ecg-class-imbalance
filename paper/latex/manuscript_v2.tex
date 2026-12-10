@@ -1001,7 +1001,7 @@ Fig.~\ref{fig:11} shows the strategies on MIT-BIH.
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=0.92\textwidth]{figures/Fig11_label_strategies_mitbih.png}
-\caption{Label-selection strategies on MIT-BIH (DS2 and LOSO): macro-F1 on the test halves for each label budget $k$.}
+\caption{Label-selection strategies on MIT-BIH (DS2 and LOSO): macro-F1, S-F1 and F-F1 on the test halves for each label budget $k$.}
 \label{fig:11}
 \end{figure*}
 
@@ -1069,16 +1069,65 @@ LOSO\_INCART & 0.654 & 0.659 / 0.665 / 0.666 & 0.668 / 0.676 / 0.686 & \textbf{0
 \item \textbf{Label yield at k = 100 (MIT2INCART):} diversity labels F in 2 of 2 F patients and V in 23 of 23 V patients; first labels F in 0 of 2 and V in 17 of 23.
 \end{itemize}
 
-\textbf{Per patient, not only pooled.} Because P15 holds 57\% of INCART's S beats, pooled S-F1 mostly reflects P15. The macro-F1 gain does not: P15 is already near ceiling at k = 0 (0.986), and its diversity − first difference at k = 100 is 0.002. The mean per-patient diversity − first difference at k = 100 is +0.046 with P15 and +0.047 without (MIT2INCART), and +0.022 in both cases (LOSO\_INCART). The largest gains are in P31 (+0.345), P32 (+0.268) and P10 (+0.128). Some patients lose (P02 −0.078, P09 −0.081). \textbf{\todo{Table of per-patient results as supplementary, from \texttt{18B\_per\_patient.csv}.}}
+\textbf{Per patient, not only pooled.} Because P15 holds 57\% of INCART's S beats, pooled S-F1 mostly reflects P15. The macro-F1 gain does not: P15 is already near ceiling at k = 0 (0.986), and its diversity − first difference at k = 100 is 0.002. The mean per-patient diversity − first difference at k = 100 is +0.046 with P15 and +0.047 without (MIT2INCART), and +0.022 in both cases (LOSO\_INCART). The largest gains are in P31 (+0.345), P32 (+0.268) and P10 (+0.128). Some patients lose (P02 −0.078, P09 −0.081). Table~\ref{tab:12} lists every patient (\path{results/2026-12-09_incart_18/18B_per_patient.csv}).
 
 Fig.~\ref{fig:12} shows the strategies on INCART.
 
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=0.92\textwidth]{figures/Fig12_label_strategies_incart.png}
-\caption{Label-selection strategies on INCART (MIT2INCART and LOSO\_INCART): macro-F1 on the test halves for each label budget $k$.}
+\caption{Label-selection strategies on INCART (MIT2INCART and LOSO\_INCART): macro-F1, S-F1 and F-F1 on the test halves for each label budget $k$.}
 \label{fig:12}
 \end{figure*}
+
+\begin{table*}[!t]
+\centering
+\footnotesize
+\caption{INCART per patient: test-half beat counts and macro-F1 at k = 0 and with 100 labels (first vs diversity). Δ = diversity − first.}
+\label{tab:12}
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lccccccccccc}
+\hline
+\textbf{Patient} & \textbf{S} & \textbf{V} & \textbf{F} & \textbf{MIT2INCART k = 0} & \textbf{first} & \textbf{diversity} & \textbf{Δ} & \textbf{LOSO\_INCART k = 0} & \textbf{first} & \textbf{diversity} & \textbf{Δ} \\
+\hline
+P01 & 0 & 236 & 0 & 0.963 & 0.972 & 0.976 & +0.004 & 0.879 & 0.879 & 0.879 & 0.000 \\
+P02 & 3 & 351 & 19 & 0.630 & 0.608 & 0.531 & −0.078 & 0.473 & 0.474 & 0.532 & +0.058 \\
+P03 & 65 & 1 & 0 & 0.771 & 0.777 & 0.787 & +0.009 & 0.876 & 0.876 & 0.876 & 0.000 \\
+P04 & 0 & 205 & 0 & 0.993 & 0.994 & 0.995 & +0.002 & 0.996 & 0.996 & 0.998 & +0.001 \\
+P05 & 0 & 70 & 0 & 0.909 & 0.917 & 0.950 & +0.033 & 0.875 & 0.895 & 0.942 & +0.047 \\
+P06 & 0 & 220 & 0 & 0.990 & 0.990 & 0.997 & +0.007 & 0.995 & 0.994 & 0.995 & +0.001 \\
+P07 & 0 & 3 & 0 & 0.999 & 0.999 & 1.000 & +0.001 & 0.999 & 0.999 & 0.999 & 0.000 \\
+P08 & 0 & 27 & 0 & 0.878 & 0.890 & 0.916 & +0.026 & 0.987 & 0.979 & 0.981 & +0.001 \\
+P09 & 0 & 973 & 0 & 0.786 & 0.865 & 0.784 & −0.081 & 0.999 & 0.999 & 0.999 & 0.000 \\
+P10 & 171 & 187 & 1 & 0.439 & 0.417 & 0.545 & +0.128 & 0.636 & 0.643 & 0.697 & +0.054 \\
+P11 & 0 & 6 & 0 & 0.453 & 0.461 & 0.679 & +0.218 & 0.675 & 0.690 & 0.785 & +0.095 \\
+P12 & 8 & 4 & 0 & 0.822 & 0.836 & 0.798 & −0.038 & 1.000 & 1.000 & 1.000 & 0.000 \\
+P13 & 0 & 134 & 0 & 0.998 & 0.998 & 0.999 & +0.001 & 1.000 & 0.996 & 1.000 & +0.004 \\
+P14 & 0 & 1458 & 0 & 0.839 & 0.886 & 0.919 & +0.034 & 0.922 & 0.943 & 0.950 & +0.007 \\
+P15 & 531 & 0 & 0 & 0.986 & 0.984 & 0.986 & +0.002 & 0.980 & 0.983 & 0.983 & 0.000 \\
+P16 & 0 & 837 & 11 & 0.716 & 0.751 & 0.752 & +0.001 & 0.735 & 0.744 & 0.727 & −0.017 \\
+P17 & 0 & 411 & 0 & 0.963 & 0.964 & 0.972 & +0.008 & 0.996 & 0.998 & 0.998 & 0.000 \\
+P18 & 5 & 2 & 0 & 0.394 & 0.434 & 0.374 & −0.059 & 0.600 & 0.600 & 0.600 & 0.000 \\
+P19 & 0 & 1340 & 3 & 0.663 & 0.664 & 0.831 & +0.167 & 0.665 & 0.665 & 0.665 & 0.000 \\
+P20 & 1 & 630 & 3 & 0.490 & 0.492 & 0.493 & +0.002 & 0.666 & 0.749 & 0.665 & −0.084 \\
+P21 & 2 & 211 & 1 & 0.421 & 0.474 & 0.505 & +0.030 & 0.643 & 0.643 & 0.700 & +0.057 \\
+P22 & 0 & 4 & 0 & 0.747 & 0.763 & 0.912 & +0.149 & 0.859 & 0.859 & 0.867 & +0.008 \\
+P23 & 0 & 1110 & 0 & 0.999 & 0.999 & 1.000 & 0.000 & 1.000 & 1.000 & 1.000 & 0.000 \\
+P24 & 27 & 18 & 0 & 0.319 & 0.346 & 0.405 & +0.059 & 0.366 & 0.366 & 0.350 & −0.015 \\
+P25 & 0 & 12 & 0 & 0.960 & 0.913 & 1.000 & +0.087 & 0.961 & 0.980 & 1.000 & +0.020 \\
+P26 & 1 & 0 & 0 & 0.446 & 0.461 & 0.500 & +0.039 & 0.498 & 0.496 & 0.500 & +0.004 \\
+P27 & 0 & 116 & 8 & 0.643 & 0.639 & 0.718 & +0.079 & 0.702 & 0.645 & 0.653 & +0.008 \\
+P28 & 6 & 622 & 1 & 0.492 & 0.493 & 0.496 & +0.002 & 0.496 & 0.496 & 0.497 & 0.000 \\
+P29 & 1 & 173 & 1 & 0.544 & 0.546 & 0.580 & +0.034 & 0.498 & 0.499 & 0.499 & 0.000 \\
+P30 & 35 & 0 & 0 & 0.743 & 0.719 & 0.710 & −0.008 & 0.575 & 0.876 & 0.874 & −0.003 \\
+P31 & 32 & 84 & 0 & 0.329 & 0.256 & 0.601 & +0.345 & 0.860 & 0.852 & 0.979 & +0.127 \\
+P32 & 0 & 631 & 9 & 0.665 & 0.665 & 0.933 & +0.268 & 0.665 & 0.665 & 0.980 & +0.315 \\
+Mean &  &  &  & 0.718 & 0.724 & 0.770 & +0.046 & 0.784 & 0.796 & 0.818 & +0.022 \\
+\hline
+\end{tabular}
+\end{adjustbox}
+\end{table*}
 
 \section{Discussion}
 \label{sec:5}
