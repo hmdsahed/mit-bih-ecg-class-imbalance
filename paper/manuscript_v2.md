@@ -349,7 +349,7 @@ Against de Chazal and Reilly [33] at the same budget (200 labels per DS2 record)
 - **Spreading matters, the clustering does not.** Diversity vs the mean of 5 random draws: LOSO Δ −0.003, +0.007 and −0.002 at k = 25, 50 and 100, every CI spanning 0, with diversity better in about half the patients. DS2: +0.028 to +0.039, CI lower bound at or just below 0.
 - **Choosing the most abnormal-looking beats backfires.** "Rare" labels mostly V beats and lowers S-F1. Under LOSO it is worse than first at k = 25 (Δ −0.07 [−0.12, −0.01]).
 
-Figure 11: `results/2026-12-08_active_learning_17/17_strategies.png`.
+Figure 11: `results/2026-12-10_active_learning_17_v1/17_strategies.png`.
 
 **With and without record 232.** Record 232 holds most of the S beats in these test halves (DS2: 694 of 932; LOSO: 694 of 1,303). Table 10b repeats the comparison without it, using the same cached fits. Random is the mean of 5 draws here (Table 10 shows one draw).
 
@@ -452,7 +452,7 @@ Future work: causal features for real-time use, automatic R-peak detection, more
 | 8 | Within-patient vs LOSO on 208/213 | `results/2026-12-07_within_patient_208_213_v8/10_within_patient_208_213_diagnostics.png` |
 | 9 | Threshold gap | `results/2026-12-08_threshold_gap_14/14_threshold_gap.png` |
 | 10 | First-k learning curve (LOSO) | `results/2026-12-08_patient_adaptation_13/13_learning_curve.png` |
-| 11 | Label strategies, MIT-BIH | `results/2026-12-08_active_learning_17/17_strategies.png` |
+| 11 | Label strategies, MIT-BIH | `results/2026-12-10_active_learning_17_v1/17_strategies.png` |
 | 12 | Label strategies, INCART | `results/2026-12-09_incart_18/18_strategies.png` |
 | 13 | Record 232 RR (v2 sensitivity) | `results/2026-12-09_stronger_baseline_20/20_record232_rr.png` |
 
