@@ -269,7 +269,7 @@ Other models: RF 0.515, logistic regression 0.486, XGBoost-morph 0.454. Seeds ch
 
 ᵃ V and F merged into one class.
 
-Three further DS2 results (Mondéjar-Guerra 2019, Sellami & Hwang 2019, Guo 2019) are left out because their per-class values could not yet be checked against the published version. **[TODO: add them after reading the PDFs.]**
+Three further DS2 results (Mondéjar-Guerra 2019, Sellami & Hwang 2019, Guo 2019) are left out because their per-class values could not yet be checked against the published version. For Mondéjar-Guerra 2019 only the abstract has been read (an ensemble of SVMs, one per feature type); its result table has not. **[TODO: add them after reading the PDFs.]**
 
 Our V results are in line with the field. Our S-F1 (0.204) is far below most published values: the median S-F1 is 54.5 across the 13 results collected in notebook 19 (including the three unverified ones), and 51.8 across the nine verified peer-reviewed rows of Table 6. It agrees with the only other XGBoost result on this split (0.199) [9]. We found no dedicated replication study of these DS2 results, so we make no claim about how often they reproduce.
 

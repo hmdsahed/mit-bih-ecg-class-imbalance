@@ -21,7 +21,7 @@ Dec 9, 2026 · for the literature review and the benchmark table. Machine-readab
 | Lin & Yang 2014 [4] | LDC, normalized RR + wavelet + LP | 81.4 | 31.6 | *45.5* | 86.2 | 73.7 | *79.5* | Acc 90.8 | Tab. 4 |
 | Zhang 2014 [5] | OvO SVM, disease-specific features | 79.1 | 36.0 | *49.5* | 85.5 | 92.8 | *89.0* | F Se 93.8 / +P 13.7 | Abstract |
 | Garcia 2017 [6] | SVM, temporal VCG + PSO | 62.0 | 53.0 | *57.1* | 87.3 | 59.4 | *70.7* | Acc 92.4 | Tab. 4 (common filter) |
-| Mondéjar-Guerra 2019 [7] | Ensemble of SVMs | – | – | 60.7 | – | – | 94.3 | Acc 94.5 | **Secondary**: as copied in notebook 15 from [11] Tab. 4 and [10] Tab. 5; row mapping not re-checked |
+| Mondéjar-Guerra 2019 [7] | Ensemble of SVMs | – | – | 60.7 | – | – | 94.3 | Acc 94.5 | **Numbers secondary** (from [11] Tab. 4 and [10] Tab. 5; not in the article preview). Method checked against the abstract, 2026-12-10; row mapping not re-checked |
 | Sellami & Hwang 2019 [8] | CNN, batch-weighted loss | ? | ? | ? | ? | ? | ? | class-averaged +P 48.25, Se 90.90 | Abstract only |
 | Guo 2019 [12] | DenseNet + GRU, 10-s segments | 62.7 | 61.2 | 61.9 | 91.3 | 88.3 | 89.8 | | arXiv v1 Tab. 4ᵇ |
 | Niu 2020 [9] | Symbolic input + multi-perspective CNN | 76.5 | 76.6 | 76.6 | 85.7 | 94.1 | 89.7 | Acc 96.4 | Tab. XI |
@@ -75,7 +75,8 @@ These use expert labels from each test record, so they are **not** inter-patient
 | Zhang 2021 [11] | Pre-RR ratio = pre-RR / "average of all pre-RR intervals of the corresponding recording" (test-patient RR). The adversary predicts subject ID. The text does not say whether DS2 beats enter adversarial training. Validation = random 20% of training beats. | §2–3 |
 | de Chazal 2006 [14] | W tuned on DS1 by leave-one-record-out. DS2 used once per N. Uses the **first N beats** (10–500), not 5 minutes. | §IV–V |
 | Kiranyaz 2016 [15] | Not the DS1/DS2 split. The 245 common training beats are drawn from records 100–124, and 8 of those are DS2 records, so the all-44 result is not patient-disjoint for them. Results are the average of 10 training runs. | §IV-A |
-| Mondéjar 2019, Sellami 2019, Zhang 2014 | **Methods not checked**: full text blocked (Elsevier). Do not claim anything about their protocol until you read the PDF. | |
+| Mondéjar 2019 [7] | Abstract and introduction only (ScienceDirect preview, read 2026-12-10): one SVM per feature type (wavelets, LBP, HOS, amplitude values, plus RR intervals), combined by product, sum and majority rules; MIT-BIH, normal + four abnormal classes. **Not visible in the preview:** the train/test split, the lead, the normalisation and any result numbers. | Abstract; §1 |
+| Sellami 2019, Zhang 2014 | **Methods not checked**: full text blocked (Elsevier). Do not claim anything about their protocol until you read the PDF. | |
 
 **Not supported by what we found:** "many tune on DS2". Mar, Llamedo, de Chazal 2004 and Saenz-Cogollo explicitly keep DS2 out. The safe wording is: *several papers report several configurations on DS2 without a training-only selection rule (Garcia 2017, Lin & Yang 2014), and several normalize RR intervals with whole-recording statistics of the test patient (de Chazal 2004, Lin & Yang 2014, Niu 2020, Zhang 2021).*
 
