@@ -270,7 +270,7 @@ Other models: RF 0.515, logistic regression 0.486, XGBoost-morph 0.454. Seeds ch
 
 ᵃ V and F merged into one class.
 
-Two further DS2 results (Sellami & Hwang 2019, Guo 2019) are left out because their per-class values could not yet be checked against the published version. **[TODO: add them after reading the PDFs.]** The Mondéjar-Guerra 2019 row was read from its own Table 6 (author manuscript).
+Sellami & Hwang 2019 is left out because its per-class values could not yet be checked against the published version. **[TODO: add it after reading the PDF.]** Guo et al. 2019 is left out because it scores overlapping 10-second segments, each labelled by its most frequent non-N beat (50,900 test segments, 4,225 of them SVEB), not individual beats, so its S-F1 is not comparable with beat-level results (checked in the preprint version). The Mondéjar-Guerra 2019 row was read from its own Table 6 (author manuscript).
 
 Our V results are in line with the field. Our S-F1 (0.204) is far below most published values: the median S-F1 across the ten verified peer-reviewed rows of Table 6 is 54.5 (range 45.5–84.4). It agrees with the only other XGBoost result on this split (0.199) [9]. We found no dedicated replication study of these DS2 results, so we make no claim about how often they reproduce.
 
@@ -437,7 +437,7 @@ Our S-F1 on DS2 is low (0.204) and agrees with an independent XGBoost result (0.
 6. **Simplifications in adaptation.** One seed; one selection round; the adapted models reuse the k = 0 temperature and V threshold; the label pool is the first half of the recording.
 7. **Calibration on inner models.** Temperature and threshold are fitted on models trained on 80% of the training subjects and applied to the model trained on all of them.
 8. **Whole-record signal scaling.** Each record is normalised by its own median and IQR, which uses the test segment in the chronological experiments.
-9. **Literature comparison.** Two DS2 results are not yet verified against the published version, and protocol notes are limited to what each paper states.
+9. **Literature comparison.** One DS2 result is not yet verified against the published version, and protocol notes are limited to what each paper states.
 
 ---
 
@@ -498,7 +498,7 @@ Note: Zhang et al. 2021 (adversarial CNN) is already ref [29].
 
 ## Author TODO before submission
 
-1. Verify Sellami & Hwang 2019 and Guo 2019 (journal version) from the PDFs, then decide whether to add them to Table 6. Re-check every Table 6 number against the PDF page (`docs/LIT_COMPARISON_DS2.md` §7).
+1. Verify Sellami & Hwang 2019 from the PDF, then decide whether to add them to Table 6. Re-check every Table 6 number against the PDF page (`docs/LIT_COMPARISON_DS2.md` §7).
 2. Check whether Alforja & Aban [9] has a journal version.
 3. Decide whether to keep the new title. The v1 title also works.
 4. Sections 2.2–2.4 keep the v1 text; only the paragraphs on patient adaptation and on oversampling are new.

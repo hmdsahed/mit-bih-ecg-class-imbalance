@@ -23,7 +23,7 @@ Dec 9, 2026 · for the literature review and the benchmark table. Machine-readab
 | Garcia 2017 [6] | SVM, temporal VCG + PSO | 62.0 | 53.0 | *57.1* | 87.3 | 59.4 | *70.7* | Acc 92.4 | Tab. 4 (common filter) |
 | Mondéjar-Guerra 2019 [7] | Ensemble of SVMs (product rule; RR, wavelets, HOS, own morphology) | 78.1 | 49.7 | *60.7* | 94.7 | 93.9 | *94.3* | Acc 94.5; jκ 0.773; F Se 12.4 / +P 23.6 | Tab. 6 (author manuscript PDF, read 2026-12-10); matches the secondary values |
 | Sellami & Hwang 2019 [8] | CNN, batch-weighted loss | ? | ? | ? | ? | ? | ? | class-averaged +P 48.25, Se 90.90 | Abstract only. **Do not use** the copy in Li, Qian & Li 2022 (CMPB 214:106582, Tab. 10: S 82.04 / 30.44, V 92.05 / 72.13): in that table de Chazal 2004's S Se and +P are swapped (38.53 / 75.94 vs the original 75.9 / 38.5), so its column labels are unreliable (checked 2026-12-10) |
-| Guo 2019 [12] | DenseNet + GRU, 10-s segments | 62.7 | 61.2 | 61.9 | 91.3 | 88.3 | 89.8 | | arXiv v1 Tab. 4ᵇ |
+| Guo 2019 [12] | DenseNet + GRU, 10-s segments | 62.7 | 61.2 | 61.9 | 91.3 | 88.3 | 89.8 | **Segment-level, not beat-level** | Preprint PDF Tab. 4 (T1), same values as arXiv v1 (checked 2026-12-10). Units are overlapping 10-s segments, one per beat index, labelled by the most frequent non-N annotation (DST1: 50,900 segments, 4,225 SVEB). Not comparable with beat-level S-F1; keep out of the beat-level table. ᵇ |
 | Niu 2020 [9] | Symbolic input + multi-perspective CNN | 76.5 | 76.6 | 76.6 | 85.7 | 94.1 | 89.7 | Acc 96.4 | Tab. XI |
 | Saenz-Cogollo 2020 [10] | Random forest, 6 features | 78.6 | 68.3 | 73.1 | 87.4 | 94.6 | 90.9 | Acc 96.1 | Tab. 4 |
 | Zhang 2021 [11] | Adversarial CNN + RR | 78.8 | 90.8 | 84.4 | 92.5 | 94.3 | 93.4 | Acc 94.7 | Tab. 3–4 |
@@ -69,7 +69,7 @@ These use expert labels from each test record, so they are **not** inter-patient
 | Mar 2011 [3] | Whole procedure on DS1, "reserving the data in DS2 for posterior evaluation". Feature scaling uses DS1 statistics only. Reports 8 configurations on DS2. | §II; Tab. VIII |
 | Lin & Yang 2014 [4] | RR features "normalized by the mean value of all RR intervals within the same ECG recording" (test-patient RR). Six feature configurations are reported on the test set, and the paper gives no rule for choosing between them on training data alone. | Methods; Tab. 3–4 |
 | Garcia 2017 [6] | The complex-network and SVM-weight PSO steps were tuned on a split of DS1 (DS11/DS12). Three preprocessing options are then evaluated on DS2. The abstract quotes the best one (common filter: S +P 53.0). Without filtering the method gives S 50.8 / 13.0. | Proposed Method Flow; Tab. 4 |
-| Guo 2019 [12] | "Training and testing datasets are standardised … separately", which suggests the test set is standardized with its own statistics. The text does not say where the validation data for early stopping comes from. | arXiv v1, methods |
+| Guo 2019 [12] | "Training and testing datasets are standardised with a mean of 0 and a standard deviation of 1 separately" (test set uses its own statistics). Segment labels: "the most occurred annotation", N excluded if other classes exist. Stride chosen by SVEB F1 on a 10% class-balanced DS1 subset. Early stopping on "validation loss"; the source of the validation data is not stated. | Preprint PDF §B–C |
 | Niu 2020 [9] | RR features "normalized with the mean RR-interval in corresponding ECG recording" (test-patient RR). Hyperparameters were grid-searched on DS1. Fig. 6 also shows the effect of the N weighting factor on DS2; it is used for the "weighted 6%" variant, not the headline row. | Methods (RR embedding); Experiments; Fig. 6 |
 | Saenz-Cogollo 2020 [10] | Normalization uses "only … precedent heartbeats" (previous 32, causal). Features and tree count chosen on DS1 with leave-one-patient-out. Code is public. | Methods |
 | Zhang 2021 [11] | Pre-RR ratio = pre-RR / "average of all pre-RR intervals of the corresponding recording" (test-patient RR). The adversary predicts subject ID. The text does not say whether DS2 beats enter adversarial training. Validation = random 20% of training beats. | §2–3 |
@@ -97,7 +97,7 @@ We found **no dedicated replication study** of these DS1→DS2 results. Do not w
 
 ## 7. Still to do before submission
 
-1. Get the PDFs of [5], [8] and the journal version of [12] ([7] done 2026-12-10) (library access). Fill in S/V Se/+P for [7] and [8], and check the methods of all four for the §4 points.
+1. Get the PDFs of [5] and [8] ([7] done 2026-12-10; [12] checked in its preprint version: segment-level, kept out) (library access). Fill in S/V Se/+P for [7] and [8], and check the methods of all four for the §4 points.
 2. Re-check every number in this file against the PDF page when you write the final table. Note: the de Chazal 2006, Kiranyaz 2016 and Mar 2011 tables were read from images.
 
 ## References
