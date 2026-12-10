@@ -352,10 +352,10 @@ MIT-BIH patients are its 43 subjects, INCART patients are `P01`–`P32` (records
 code(r"""
 # Feature version (notebook 20): v2 drops the 3 absolute RR features and adds 4 RR features / patient mean RR (per record, causal)
 assert FEATURE_VERSION in {"v1", "v2"}
-sys.path.insert(0, str(REPO_ROOT))
-from src import rr_norm
 FEATURE_COLUMNS_V1 = list(FEATURE_COLUMNS)
 if FEATURE_VERSION == "v2":
+    sys.path.insert(0, str(REPO_ROOT))
+    from src import rr_norm          # only v2 needs the repo's src/ folder
     MIT_T = rr_norm.to_v2(X_features[FEATURE_COLUMNS_V1], metadata, fs=360)
     INC_T = rr_norm.to_v2(INC_F[FEATURE_COLUMNS_V1], INC_M, fs=360)     # INCART samples are on the 360 Hz grid, RR in seconds
     FEATURE_COLUMNS = list(MIT_T.columns)
