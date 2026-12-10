@@ -27,7 +27,7 @@ Dec 9, 2026 · for the literature review and the benchmark table. Machine-readab
 | Niu 2020 [9] | Symbolic input + multi-perspective CNN | 76.5 | 76.6 | 76.6 | 85.7 | 94.1 | 89.7 | Acc 96.4 | Tab. XI |
 | Saenz-Cogollo 2020 [10] | Random forest, 6 features | 78.6 | 68.3 | 73.1 | 87.4 | 94.6 | 90.9 | Acc 96.1 | Tab. 4 |
 | Zhang 2021 [11] | Adversarial CNN + RR | 78.8 | 90.8 | 84.4 | 92.5 | 94.3 | 93.4 | Acc 94.7 | Tab. 3–4 |
-| Alforja & Aban 2026 [13] (preprint) | XGBoost, timing + context | 15.4 | 28.3 | 19.9 | – | – | 95.4 | macro-F1 0.580 | Text (see `citations-alforja-aban-2026.md`) |
+| Alforja & Aban 2026 [13] (preprint) | XGBoost, timing + context | 15.4 | 28.3 | 19.9 | 96.1 | 94.8 | 95.4 | macro-F1 0.580 | Table 9 and §3, medRxiv PDF (read 2026-12-10). Excluding record 232 raises their S-F1 to 0.383 |
 | **Ours, nb 15** (M3_XGB, 3-seed ensemble) | XGBoost, 38 features | **19.7** | **21.1** | **20.4** | **87.4** | **98.6** | **92.6** | jκ 0.549; macro-F1 0.519 | `results/2026-12-08_ds1_ds2_15/` |
 
 ᵃ Llamedo merges V and F into one class (V′) and drops Q. Their 4-class result (S 76.5 / 41.3, V 82.9 / 88.0) appears only in [3] Tab. IV and [9] Tab. XI, so it is secondary.

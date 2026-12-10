@@ -266,7 +266,7 @@ Other models: RF 0.515, logistic regression 0.486, XGBoost-morph 0.454. Seeds ch
 | Niu 2020 [40] | Multi-perspective CNN | 76.5 | 76.6 | 76.6 | 85.7 | 94.1 | 89.7 |
 | Saenz-Cogollo 2020 [41] | Random forest | 78.6 | 68.3 | 73.1 | 87.4 | 94.6 | 90.9 |
 | Zhang 2021 [29] | Adversarial CNN + RR | 78.8 | 90.8 | 84.4 | 92.5 | 94.3 | 93.4 |
-| Alforja & Aban 2026 [9] (preprint) | XGBoost | 15.4 | 28.3 | 19.9 | – | – | 95.4 |
+| Alforja & Aban 2026 [9] (preprint) | XGBoost | 15.4 | 28.3 | 19.9 | 96.1 | 94.8 | 95.4 |
 | **This work** | XGBoost, 38 features | **19.7** | **21.1** | **20.4** | **87.4** | **98.6** | **92.6** |
 
 ᵃ V and F merged into one class.
