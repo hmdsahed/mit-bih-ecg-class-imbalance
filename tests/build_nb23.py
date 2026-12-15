@@ -112,7 +112,8 @@ FS = cfg.FS
 RAW_DIR = cfg.RAW_DIR
 CACHE_DIR = cfg.DATA_DIR / "cache_nb23"
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
-RUN_DIR = cfg.RESULTS_DIR / f"{date.today().isoformat()}_dl_ds1_ds2_23{'' if MODE == 'full' else '_' + MODE}"
+RESULTS_BASE = cfg.DATA_DIR / "results" if IN_COLAB else cfg.RESULTS_DIR   # Colab: keep results on Drive (the clone is wiped)
+RUN_DIR = RESULTS_BASE / f"{date.today().isoformat()}_dl_ds1_ds2_23{'' if MODE == 'full' else '_' + MODE}"
 RUN_DIR.mkdir(parents=True, exist_ok=True)
 
 DEVICE = get_device()
