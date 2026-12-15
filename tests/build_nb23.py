@@ -477,12 +477,33 @@ md(r"""
 DS2 has only 22 records and one record (232) holds most S beats, so CIs are wide. Report them.
 """)
 code(r"""
+def f1_from_cm(cm):
+    # same definitions as src.metrics.summary: F1 of a class absent from y_true = NaN, macro = mean over present classes
+    tp = np.diag(cm).astype(float); sup = cm.sum(1); prd = cm.sum(0)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        f1 = np.where(tp > 0, 2 * tp / (sup + prd), 0.0)
+    f1 = np.where(sup > 0, f1, np.nan)
+    return {"f1_S": f1[S], "f1_V": f1[V], "macro_f1": np.nanmean(f1)}
+
+def fast_record_bootstrap(y, pred, rec, n_boot, seed):
+    # resample records: sum their 4x4 confusion matrices (identical to re-scoring the pooled beats, much faster)
+    recs = np.unique(rec)
+    ci = {c: i for i, c in enumerate(CLASSES)}
+    yi, pi = np.array([ci[c] for c in y]), np.array([ci[c] for c in pred])
+    CM = np.zeros((len(recs), 4, 4), int)
+    for k, r in enumerate(recs):
+        m = rec == r
+        np.add.at(CM[k], (yi[m], pi[m]), 1)
+    rng = np.random.default_rng(seed)
+    boots = [f1_from_cm(CM[rng.integers(0, len(recs), len(recs))].sum(0)) for _ in range(n_boot)]
+    point = f1_from_cm(CM.sum(0))
+    return {m: (point[m], *np.nanpercentile([b[m] for b in boots], [2.5, 97.5])) for m in point}
+
 ci_rows = []
 for run in RUNS:
     for rule in ("argmax", "tuned"):
         pred = lab(decide(PENS[run], TAU[run] if rule == "tuned" else None))
-        for met in ("f1_S", "f1_V", "macro_f1"):
-            pt, lo, hi = subject_bootstrap_ci(YT, pred, REC_T, metric=met, n_boot=BOOTSTRAP_REPS, seed=20261215)
+        for met, (pt, lo, hi) in fast_record_bootstrap(YT, pred, REC_T, BOOTSTRAP_REPS, 20261215).items():
             ci_rows.append({"run": run, "rule": rule, "metric": met, "point": pt, "ci_low": lo, "ci_high": hi})
 CI = pd.DataFrame(ci_rows)
 CI.to_csv(RUN_DIR / "23_bootstrap_ci.csv", index=False)
