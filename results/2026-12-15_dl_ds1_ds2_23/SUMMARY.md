@@ -2,7 +2,7 @@
 
 Argmax rule (primary; the DS1-tuned S threshold did not transfer). Seed ensemble, 95% CI by resampling DS2 records.
 
-| Run | S Se | S +P | S-F1 [95% CI] | S-F1 without 232 | V-F1 | macro-F1 | DS1 OOF macro-F1 |
+| Run | S Se | S +P | S-F1 [95% CI] (full DS2, compare with papers) | S-F1 without 232 (validation only) | V-F1 | macro-F1 | DS1 OOF macro-F1 |
 |---|---|---|---|---|---|---|---|
 | XGBoost, nb15 | 19.7 | 21.1 | 0.20 | 0.29 | 0.93 | 0.52 | |
 | **cnn_rr_global (pre-declared primary)** | 85.7 | 51.0 | **0.64 [0.12, 0.88]** | 0.27 | 0.89 | 0.62 | 0.536 |

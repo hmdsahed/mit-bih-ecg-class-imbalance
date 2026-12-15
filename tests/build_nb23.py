@@ -537,7 +537,12 @@ ours["paper"] = "Ours, nb23: " + ours["run"] + " (" + ours["rule"] + ")"
 ours["method"] = ours["run"].map(lambda r: f"{RUN_SPECS[r]['arch']}, RR avg = {RUN_SPECS[r]['rr']}")
 xgb = pd.DataFrame([{"paper": "Ours, nb15: XGBoost 38 features", "S_Se": 19.7, "S_+P": 21.1, "S_F1": 0.204,
                      "V_Se": 87.4, "V_+P": 98.6, "V_F1": 0.926}])
-COMP = pd.concat([lit, xgb, ours[["paper", "method", "S_Se", "S_+P", "S_F1", "V_Se", "V_+P", "V_F1"]]], ignore_index=True)
+# main columns = full DS2 (incl. 232), as every published row. "without 232" = separate validation column only.
+no232 = DS2M[DS2M["variant"] == "without 232"].set_index(["run", "rule"])["S_F1"]
+ours["S_F1_without_232"] = [no232[(r, k)] for r, k in zip(ours["run"], ours["rule"])]
+xgb["S_F1_without_232"] = 0.29                                     # notebook 20 / LOG (v1, DS2 without 232)
+lit["S_F1_without_232"] = np.where(lit["paper"].str.contains("Alforja"), 0.383, np.nan)   # only paper that reports it
+COMP = pd.concat([lit, xgb, ours[["paper", "method", "S_Se", "S_+P", "S_F1", "V_Se", "V_+P", "V_F1", "S_F1_without_232"]]], ignore_index=True)
 COMP.to_csv(RUN_DIR / "23_published_comparison.csv", index=False)
 display(COMP.round(3))
 
@@ -548,7 +553,7 @@ fig, ax = plt.subplots(figsize=(7, 0.32 * len(COMP) + 1))
 order = COMP.sort_values("S_F1")
 ax.barh(np.arange(len(order)), order["S_F1"], color=["C3" if str(p).startswith("Ours") else "C7" for p in order["paper"]])
 ax.set_yticks(np.arange(len(order)), order["label"])
-ax.set_xlabel("S-F1 on DS2"); ax.set_xlim(0, 1); ax.grid(axis="x", alpha=0.3)
+ax.set_xlabel("S-F1 on full DS2 (all 22 records, incl. 232)"); ax.set_xlim(0, 1); ax.grid(axis="x", alpha=0.3)
 plt.tight_layout(); fig.savefig(RUN_DIR / "23_s_f1_vs_published.png", dpi=200); plt.show()
 """)
 
