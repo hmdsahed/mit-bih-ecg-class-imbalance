@@ -87,6 +87,9 @@ RUN_SPECS = {
 }
 PRIMARY_RUN = "cnn_rr_global"
 RUNS = ["cnn_rr_global", "rr_only_global"] if MODE in {"quick", "smoke"} else list(RUN_SPECS)
+if os.environ.get("NB23_RUNS"):                     # optional override, e.g. "cnn_rr_causal,cnn_only"
+    RUNS = os.environ["NB23_RUNS"].split(",")
+assert set(RUNS) <= set(RUN_SPECS) and PRIMARY_RUN in RUNS
 SEEDS = [42, 123, 2026] if MODE == "full" else [42]
 N_FOLDS = 4                 # inner CV over DS1 records (validation patients for early stopping + threshold)
 FOLD_SEED = 20261215        # same folds for every run and seed
