@@ -542,6 +542,12 @@ no232 = DS2M[DS2M["variant"] == "without 232"].set_index(["run", "rule"])["S_F1"
 ours["S_F1_without_232"] = [no232[(r, k)] for r, k in zip(ours["run"], ours["rule"])]
 xgb["S_F1_without_232"] = 0.29                                     # notebook 20 / LOG (v1, DS2 without 232)
 lit["S_F1_without_232"] = np.where(lit["paper"].str.contains("Alforja"), 0.383, np.nan)   # only paper that reports it
+# ablation table: every nb23 run (reviewers expect it); the comparison keeps only the primary + deployable models, argmax rule
+ABL = ours[["run", "rule", "S_Se", "S_+P", "S_F1", "S_F1_without_232", "V_Se", "V_+P", "V_F1", "F_F1", "macro_F1"]]
+ABL.to_csv(RUN_DIR / "23_ablation.csv", index=False)
+display(ABL.round(3))
+COMPARE_RUNS = ["cnn_rr_global", "cnn_rr_causal"]
+ours = ours[ours["run"].isin(COMPARE_RUNS) & (ours["rule"] == "argmax")]
 COMP = pd.concat([lit, xgb, ours[["paper", "method", "S_Se", "S_+P", "S_F1", "V_Se", "V_+P", "V_F1", "S_F1_without_232"]]], ignore_index=True)
 COMP.to_csv(RUN_DIR / "23_published_comparison.csv", index=False)
 display(COMP.round(3))

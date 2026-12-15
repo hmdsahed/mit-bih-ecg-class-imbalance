@@ -17,3 +17,5 @@ Argmax rule (primary; the DS1-tuned S threshold did not transfer). Seed ensemble
 * Adversarial patient head: no gain (0.61 vs 0.64).
 * Seed spread is large (cnn_rr_causal seed 2026: S-F1 0.25 vs 0.51–0.56 for the others). Always report the ensemble and per-seed numbers.
 * F-F1 ≈ 0 for every run.
+
+**Tables for the paper.** `23_published_comparison.csv` + `23_s_f1_vs_published.png` = published rows + XGBoost + cnn_rr_global (primary) + cnn_rr_causal (deployable), full DS2. `23_ablation.csv` = all five runs (both rules) for the ablation table.
