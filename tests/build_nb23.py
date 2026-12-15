@@ -541,9 +541,13 @@ COMP = pd.concat([lit, xgb, ours[["paper", "method", "S_Se", "S_+P", "S_F1", "V_
 COMP.to_csv(RUN_DIR / "23_published_comparison.csv", index=False)
 display(COMP.round(3))
 
+# unique labels: two "Zhang et al." rows (2014, 2021) would otherwise share one bar position
+COMP["label"] = [f"{p} {int(y)}" if pd.notna(y) else str(p) for p, y in zip(COMP["paper"], COMP.get("year", [np.nan] * len(COMP)))]
+assert COMP["label"].is_unique
 fig, ax = plt.subplots(figsize=(7, 0.32 * len(COMP) + 1))
 order = COMP.sort_values("S_F1")
-ax.barh(order["paper"].astype(str), order["S_F1"], color=["C3" if str(p).startswith("Ours") else "C7" for p in order["paper"]])
+ax.barh(np.arange(len(order)), order["S_F1"], color=["C3" if str(p).startswith("Ours") else "C7" for p in order["paper"]])
+ax.set_yticks(np.arange(len(order)), order["label"])
 ax.set_xlabel("S-F1 on DS2"); ax.set_xlim(0, 1); ax.grid(axis="x", alpha=0.3)
 plt.tight_layout(); fig.savefig(RUN_DIR / "23_s_f1_vs_published.png", dpi=200); plt.show()
 """)

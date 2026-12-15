@@ -1,0 +1,25 @@
+paper,year,method,S_Se,S_+P,S_F1,V_Se,V_+P,V_F1
+de Chazal O'Dwyer Reilly,2004.0,"Linear discriminants, morphology + RR, 2 leads",75.9,38.5,0.511,77.7,81.9,0.797
+Llamedo & Martinez,2011.0,"LDC, 8 selected features (RR + wavelet), 2 leads",77.0,39.0,0.518,81.0,87.0,0.8390000000000001
+Mar et al.,2011.0,"MLP, SFFS-selected features (C_SFFS)",83.2,33.5,0.478,86.8,75.9,0.81
+Lin & Yang,2014.0,"LDC, normalized RR + wavelet + linear prediction",81.4,31.6,0.455,86.2,73.7,0.795
+Zhang et al.,2014.0,"OvO SVM, disease-specific feature selection",79.06,35.98,0.495,85.48,92.75,0.89
+Garcia et al.,2017.0,"SVM, temporal VCG + PSO feature selection",62.0,53.0,0.5710000000000001,87.3,59.4,0.7070000000000001
+Mondejar-Guerra et al.,2019.0,"Ensemble of SVMs, product rule (RR, wavelets, HOS, own morphology)",78.1,49.7,0.607,94.7,93.9,0.943
+Sellami & Hwang,2019.0,"CNN, 2-beat input (target + previous), batch-weighted loss",82.04,30.44,0.444,92.05,72.13,0.809
+Guo Sim Matuszewski,2019.0,DenseNet + GRU on 10-s segments,62.7,61.21,0.6194,91.25,88.3,0.8975
+Niu et al.,2020.0,Symbolic representation + multi-perspective CNN,76.5,76.6,0.7659999999999999,85.7,94.1,0.897
+Saenz-Cogollo & Agelli,2020.0,"Random forest, 6 MI-selected features",78.55,68.29,0.7306,87.36,94.62,0.9085
+Zhang et al.,2021.0,Adversarial CNN (subject-ID adversary) + RR,78.8,90.8,0.8440000000000001,92.5,94.3,0.934
+Alforja & Aban (preprint),2026.0,"XGBoost, timing + context features (final stage S4)",15.35,28.31,0.1991,96.1,94.8,0.9543
+"Ours, nb15: XGBoost 38 features",,,19.7,21.1,0.204,87.4,98.6,0.926
+"Ours, nb23: cnn_rr_global (argmax)",,"cnn_rr, RR avg = global",85.73761567773543,51.0038860103627,0.6395939086294417,94.75155279503106,83.86476085761407,0.889763779527559
+"Ours, nb23: cnn_rr_global (tuned)",,"cnn_rr, RR avg = global",52.04137180185084,69.02527075812274,0.5934202358783365,95.71428571428572,68.88690210102816,0.8011437483753574
+"Ours, nb23: cnn_rr_causal (argmax)",,"cnn_rr, RR avg = causal",67.71910724006533,40.840446487196324,0.509522834323162,94.03726708074535,74.50787401574803,0.8314113124656782
+"Ours, nb23: cnn_rr_causal (tuned)",,"cnn_rr, RR avg = causal",40.55525313010343,43.64381956649092,0.4204288939051919,94.68944099378882,64.27065767284992,0.7656956303365143
+"Ours, nb23: cnn_rr_adv_global (argmax)",,"cnn_rr, RR avg = global",83.28796951551442,48.63318499682136,0.6140878988561108,92.08074534161491,87.69594794439514,0.8983487350401455
+"Ours, nb23: cnn_rr_adv_global (tuned)",,"cnn_rr, RR avg = global",94.88296135002722,41.698564593301434,0.5793584842944989,88.94409937888199,92.32753062540297,0.9060423916482125
+"Ours, nb23: cnn_only (argmax)",,"cnn, RR avg = None",12.41154055525313,18.703855619360134,0.14921465968586387,90.96273291925466,71.29990262901656,0.7993995633187773
+"Ours, nb23: cnn_only (tuned)",,"cnn, RR avg = None",13.228089275993469,14.202220923436586,0.13697857948139797,90.99378881987577,70.68757539203861,0.7956551255940258
+"Ours, nb23: rr_only_global (argmax)",,"rr, RR avg = global",23.734349482852476,31.344356578001438,0.2701363073110285,89.472049689441,50.20913210177762,0.64322393391382
+"Ours, nb23: rr_only_global (tuned)",,"rr, RR avg = global",6.859009254218836,13.043478260869565,0.08990367463432038,89.13043478260869,47.977265128719495,0.6237774396870246
