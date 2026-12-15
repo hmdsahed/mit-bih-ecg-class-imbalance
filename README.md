@@ -33,6 +33,8 @@ src/          shared code, imported by notebooks
   splits.py     de Chazal DS1/DS2, LOSO (43 subjects), inner subject split
   metrics.py    macro F1, per-class P/R/F1, AP, subject bootstrap CI
   utils.py      device, seeds, results folder
+  repro/        re-implementations of published DS1→DS2 methods (notebook 24): de Chazal 2004,
+                Mondéjar-Guerra 2019, Saenz-Cogollo 2020, Zhang 2021
 results/      one folder per run: <date>_<experiment>/
 docs/         EXPERIMENT_LOG.md, citation notes, LIT_COMPARISON_DS2.md (checked published DS2 numbers)
 ```

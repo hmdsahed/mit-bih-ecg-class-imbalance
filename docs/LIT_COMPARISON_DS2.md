@@ -89,6 +89,8 @@ We found **no dedicated replication study** of these DS1→DS2 results. Do not w
 - **Llamedo 2011** found that de Chazal 2004's configuration scored lower on DS1 + MIT-BIH-SUP than on DS2. The paper read this as a sign that DS2 may overestimate performance.
 - **Niu 2020** re-implemented Kiranyaz 2016's CNN **without** patient-specific beats: S Se fell to 2.6% (26.3% with RR added). This is a different protocol, so it shows what patient labels contribute, not a failed reproduction.
 - **Alforja & Aban 2026** independently report S-F1 0.199 with XGBoost on DS2, close to our 0.204.
+- **Ours, notebook 24 (2026-12-15)**: Mondéjar-Guerra 2019 (re-implementation of their public code) and Saenz-Cogollo 2020 (re-implementation of their public code) reproduce their DS2 numbers exactly under their own protocol. Zhang 2021 (no code) reaches S-F1 0.73 vs 0.84 reported; de Chazal 2004 (no code, no ecgpuwave) was not reproduced. Under a strict protocol all reproduced methods lose 0.05–0.10 S-F1. See `results/2026-12-15_reproduce_strict_24/SUMMARY.md`.
+- Found in Mondéjar's public code: `e` and `j` beats are labelled SVEB (not AAMI), which explains the 2,050 DS2 S beats in their Table 7. Mondéjar's and Saenz-Cogollo's code take RR intervals between consecutive annotations, including non-beat marks.
 
 ## 6. Corrections to earlier notes in this project
 
