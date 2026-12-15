@@ -1,0 +1,17 @@
+paper,year,method,S_Se,S_+P,S_F1,V_Se,V_+P,V_F1,S_F1_without_232
+de Chazal O'Dwyer Reilly,2004.0,"Linear discriminants, morphology + RR, 2 leads",75.9,38.5,0.511,77.7,81.9,0.797,
+Llamedo & Martinez,2011.0,"LDC, 8 selected features (RR + wavelet), 2 leads",77.0,39.0,0.518,81.0,87.0,0.8390000000000001,
+Mar et al.,2011.0,"MLP, SFFS-selected features (C_SFFS)",83.2,33.5,0.478,86.8,75.9,0.81,
+Lin & Yang,2014.0,"LDC, normalized RR + wavelet + linear prediction",81.4,31.6,0.455,86.2,73.7,0.795,
+Zhang et al.,2014.0,"OvO SVM, disease-specific feature selection",79.06,35.98,0.495,85.48,92.75,0.89,
+Garcia et al.,2017.0,"SVM, temporal VCG + PSO feature selection",62.0,53.0,0.5710000000000001,87.3,59.4,0.7070000000000001,
+Mondejar-Guerra et al.,2019.0,"Ensemble of SVMs, product rule (RR, wavelets, HOS, own morphology)",78.1,49.7,0.607,94.7,93.9,0.943,
+Sellami & Hwang,2019.0,"CNN, 2-beat input (target + previous), batch-weighted loss",82.04,30.44,0.444,92.05,72.13,0.809,
+Guo Sim Matuszewski,2019.0,DenseNet + GRU on 10-s segments,62.7,61.21,0.6194,91.25,88.3,0.8975,
+Niu et al.,2020.0,Symbolic representation + multi-perspective CNN,76.5,76.6,0.7659999999999999,85.7,94.1,0.897,
+Saenz-Cogollo & Agelli,2020.0,"Random forest, 6 MI-selected features",78.55,68.29,0.7306,87.36,94.62,0.9085,
+Zhang et al.,2021.0,Adversarial CNN (subject-ID adversary) + RR,78.8,90.8,0.8440000000000001,92.5,94.3,0.934,
+Alforja & Aban (preprint),2026.0,"XGBoost, timing + context features (final stage S4)",15.35,28.31,0.1991,96.1,94.8,0.9543,0.383
+"Ours, nb15: XGBoost 38 features",,,19.7,21.1,0.204,87.4,98.6,0.926,0.29
+"Ours, nb23: cnn_rr_global (argmax)",,"cnn_rr, RR avg = global",85.73761567773543,51.0038860103627,0.6395939086294417,94.75155279503106,83.86476085761407,0.889763779527559,0.2707692307692307
+"Ours, nb23: cnn_rr_causal (argmax)",,"cnn_rr, RR avg = causal",67.71910724006533,40.84044648719632,0.509522834323162,94.03726708074537,74.50787401574803,0.8314113124656782,0.2483507954986418

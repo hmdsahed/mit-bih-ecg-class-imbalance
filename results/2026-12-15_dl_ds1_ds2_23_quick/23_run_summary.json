@@ -1,0 +1,63 @@
+{
+  "notebook": "23_deep_learning_ds1_ds2",
+  "mode": "quick",
+  "date": "2026-12-15",
+  "device": "cpu",
+  "torch": "2.15.0+cu132",
+  "runs": [
+    "cnn_rr_global",
+    "cnn_rr_causal",
+    "cnn_only",
+    "rr_only_global"
+  ],
+  "seeds": [
+    42
+  ],
+  "n_folds": 4,
+  "primary_run": "cnn_rr_global",
+  "tau_S_from_DS1_OOF": {
+    "cnn_rr_global": 0.62,
+    "cnn_rr_causal": 0.7,
+    "cnn_only": 0.85,
+    "rr_only_global": 0.38
+  },
+  "class_counts_check": true,
+  "primary_DS2": {
+    "argmax": {
+      "S_Se": 86.9896570495373,
+      "S_+P": 49.95311034698343,
+      "S_F1": 0.6346306592533757,
+      "V_Se": 95.74534161490683,
+      "V_+P": 81.08890057864282,
+      "V_F1": 0.8780974081458274,
+      "F_F1": 0.03189066059225513,
+      "macro_F1": 0.6270723976587309
+    },
+    "tuned": {
+      "S_Se": 66.73924877517692,
+      "S_+P": 65.10886882634095,
+      "S_F1": 0.6591397849462366,
+      "V_Se": 96.7080745341615,
+      "V_+P": 71.43840330350997,
+      "V_F1": 0.8217442934424066,
+      "F_F1": 0.031496062992125984,
+      "macro_F1": 0.6205990500274589
+    }
+  },
+  "settings": {
+    "MAX_EPOCHS": 25,
+    "PATIENCE": 6,
+    "BATCH": 256,
+    "LR": 0.001,
+    "WEIGHT_DECAY": 0.0001,
+    "CLASS_WEIGHT_POWER": 0.5,
+    "ADV_LAMBDA": 0.3,
+    "WIN": [
+      100,
+      150
+    ],
+    "LOCAL_BEATS": 10,
+    "CAUSAL_WINDOW_S": 300,
+    "FOLD_SEED": 20261215
+  }
+}
