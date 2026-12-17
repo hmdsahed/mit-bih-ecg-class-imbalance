@@ -194,7 +194,7 @@ md("""
 * 95% CI: resample the 22 DS2 records (sum of per-record confusion matrices).
 """)
 code(r"""
-STEPS, PREDS = [], {}          # one row per (method, step); predictions kept for CIs
+STEPS, PREDS, PRED_ROWS = [], {}, []   # one row per (method, step); predictions kept for CIs and saved per beat
 
 def _metrics(y, p, prefix=""):
     s = summary(y, p)
@@ -214,6 +214,8 @@ def score(method, step, desc, pred_df, labels="label", show=True):
            **_metrics(y, p), **_metrics(y[rec != "232"], p[rec != "232"], "no232_")}
     STEPS.append(row)
     PREDS[(method, step, labels)] = (y, p, rec)
+    PRED_ROWS.append(pd.DataFrame({"method": method, "step": step, "labels": labels, "record": rec,
+                                   "sample": m["sample"].to_numpy(), "label": y, "pred": p}))
     if show:
         print(f"{method:9s} {step:22s} [{labels:14s}] S Se/+P {row['S_Se']:5.1f}/{row['S_+P']:5.1f}  S-F1 {row['S_F1']:.3f} "
               f"(no 232: {row['no232_S_F1']:.3f})  V-F1 {row['V_F1']:.3f}  macro-F1 {row['macro_F1']:.3f}  coverage {cov:.4f}")
@@ -527,7 +529,7 @@ if "zhang" in METHODS:
 md("""
 ## 8. All steps, with 95% CIs
 
-`labels = label_mondejar` marks the one row scored with Mondéjar's own labels (to compare with their paper). Every other row uses AAMI labels.
+`labels = label_mondejar` marks the one row scored with Mondéjar's own labels (to compare with their paper). Every other row uses AAMI labels. The per-beat DS2 predictions are also saved (`24_predictions_DS2.parquet`) for notebook 25.
 """)
 code(r"""
 ALL = pd.DataFrame(STEPS)
@@ -540,6 +542,11 @@ ALL = ALL.merge(pd.DataFrame(ci_rows), on=["method", "step", "labels"])
 ALL.to_csv(RUN_DIR / "24_all_steps.csv", index=False)
 show = ["method", "step", "labels", "S_Se", "S_+P", "S_F1", "S_F1_ci", "no232_S_F1", "V_Se", "V_+P", "V_F1", "F_F1", "macro_F1", "macro_F1_ci", "coverage"]
 display(ALL[show].round(3))
+
+# every DS2 prediction, one row per (method, step, beat): input of notebook 25 (per-record results, paired tests)
+PRED_DS2 = pd.concat(PRED_ROWS, ignore_index=True)
+PRED_DS2.to_parquet(RUN_DIR / "24_predictions_DS2.parquet", index=False)
+print(f"saved {len(PRED_DS2):,} DS2 predictions ->", RUN_DIR / "24_predictions_DS2.parquet")
 """)
 
 md("""

@@ -464,6 +464,14 @@ for run in RUNS:
                 rows.append(row(run, f"seed {s}", ds2_probs(run, s), rule))
 DS2M = pd.DataFrame(rows)
 DS2M.to_csv(RUN_DIR / "23_ds2_metrics.csv", index=False)
+
+# per-beat DS2 predictions of every run (seed ensemble, both rules): input of notebook 25
+PRED_DS2 = pd.concat([pd.DataFrame({"method": run, "step": rule, "labels": "label", "record": REC_T,
+                                    "sample": D["sample"][TEST_IDX], "label": YT,
+                                    "pred": lab(decide(PENS[run], TAU[run] if rule == "tuned" else None))})
+                      for run in RUNS for rule in ("argmax", "tuned")], ignore_index=True)
+PRED_DS2.to_parquet(RUN_DIR / "23_predictions_DS2.parquet", index=False)
+print(f"saved {len(PRED_DS2):,} DS2 predictions ->", RUN_DIR / "23_predictions_DS2.parquet")
 show = ["run", "variant", "rule", "S_Se", "S_+P", "S_F1", "S_AP", "V_Se", "V_+P", "V_F1", "F_F1", "macro_F1", "accuracy"]
 display(DS2M[DS2M["variant"].isin(["seed ensemble", "without 232"])][show].round(3))
 if len(SEEDS) > 1:
