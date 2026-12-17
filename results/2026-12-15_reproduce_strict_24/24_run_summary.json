@@ -1,0 +1,211 @@
+{
+  "notebook": "24_reproduce_published_strict",
+  "mode": "full",
+  "date": "2026-12-15",
+  "device": "cpu",
+  "methods": [
+    "dechazal",
+    "mondejar",
+    "saenz",
+    "zhang"
+  ],
+  "zhang_seeds": [
+    42,
+    123,
+    2026
+  ],
+  "zhang_max_epochs": 60,
+  "svm_C": 0.001,
+  "fold_seed": 20261215,
+  "n_folds": 4,
+  "ds1_folds": {
+    "0": [
+      "106",
+      "114",
+      "116",
+      "124",
+      "215",
+      "220"
+    ],
+    "1": [
+      "101",
+      "118",
+      "119",
+      "122",
+      "201",
+      "205"
+    ],
+    "2": [
+      "109",
+      "112",
+      "207",
+      "223",
+      "230"
+    ],
+    "3": [
+      "108",
+      "115",
+      "203",
+      "208",
+      "209"
+    ]
+  },
+  "steps": [
+    {
+      "method": "deChazal",
+      "step": "original",
+      "labels": "label",
+      "protocol": "paper: whole-record RR context; config chosen on DS1 -> RR+QRSw",
+      "S_Se": 4.463799673380512,
+      "S_+P": 1.1851423616129497,
+      "S_F1": 0.018730013704888075,
+      "S_F1_ci": "[0.01, 0.04]",
+      "no232_S_F1": 0.014974135583991287,
+      "V_F1": 0.5816171389080856,
+      "macro_F1": 0.3822803652397609
+    },
+    {
+      "method": "deChazal",
+      "step": "strict",
+      "labels": "label",
+      "protocol": "causal RR (trailing 5 min, previous 10 beats); config chosen on DS1 -> RR+QRSw",
+      "S_Se": 17.63745236799129,
+      "S_+P": 7.436309387193023,
+      "S_F1": 0.10461737164998386,
+      "S_F1_ci": "[0.01, 0.20]",
+      "no232_S_F1": 0.028131868131868132,
+      "V_F1": 0.5783165725306516,
+      "macro_F1": 0.40650476260440943
+    },
+    {
+      "method": "Mondejar",
+      "step": "original",
+      "labels": "label_mondejar",
+      "protocol": "paper: e,j=S; RR / whole-record mean; ensemble picked on DS2",
+      "S_Se": 77.95121951219512,
+      "S_+P": 49.735449735449734,
+      "S_F1": 0.6072582177465324,
+      "S_F1_ci": "[0.20, 0.78]",
+      "no232_S_F1": 0.29237668161434976,
+      "V_F1": 0.9426849992275607,
+      "macro_F1": 0.6700888831511184
+    },
+    {
+      "method": "Mondejar",
+      "step": "original",
+      "labels": "label",
+      "protocol": "same predictions, scored with AAMI labels",
+      "S_Se": 85.08437670114317,
+      "S_+P": 48.64612511671335,
+      "S_F1": 0.619009900990099,
+      "S_F1_ci": "[0.20, 0.78]",
+      "no232_S_F1": 0.2893954410307235,
+      "V_F1": 0.9426849992275607,
+      "macro_F1": 0.6734544179379554
+    },
+    {
+      "method": "Mondejar",
+      "step": "+AAMI labels",
+      "labels": "label",
+      "protocol": "trained and scored with e,j=N",
+      "S_Se": 82.63473053892216,
+      "S_+P": 51.5274949083503,
+      "S_F1": 0.6347480660673218,
+      "S_F1_ci": "[0.22, 0.79]",
+      "no232_S_F1": 0.30173864273696016,
+      "V_F1": 0.9424649082215024,
+      "macro_F1": 0.672348082630276
+    },
+    {
+      "method": "Mondejar",
+      "step": "+causal RR",
+      "labels": "label",
+      "protocol": "RR / trailing 5-min mean",
+      "S_Se": 83.01578660860099,
+      "S_+P": 50.71499833721317,
+      "S_F1": 0.629644921552436,
+      "S_F1_ci": "[0.21, 0.79]",
+      "no232_S_F1": 0.2818132168214091,
+      "V_F1": 0.9437751004016064,
+      "macro_F1": 0.6711159296429448
+    },
+    {
+      "method": "Mondejar",
+      "step": "strict",
+      "labels": "label",
+      "protocol": "+ ensemble chosen on DS1 (RR+myMorph)",
+      "S_Se": 89.87479586281981,
+      "S_+P": 39.754394413676856,
+      "S_F1": 0.5512520868113523,
+      "S_F1_ci": "[0.13, 0.77]",
+      "no232_S_F1": 0.18932038834951456,
+      "V_F1": 0.8713988713988714,
+      "macro_F1": 0.5926985982917203
+    },
+    {
+      "method": "Saenz",
+      "step": "original",
+      "labels": "label",
+      "protocol": "paper: k = 6 (from DS2 curve), 40 trees, causal norm.",
+      "S_Se": 79.31409907457811,
+      "S_+P": 67.54751970329161,
+      "S_F1": 0.729594391587381,
+      "S_F1_ci": "[0.11, 0.90]",
+      "no232_S_F1": 0.318349299926308,
+      "V_F1": 0.9135004042037187,
+      "macro_F1": 0.7115484886363469
+    },
+    {
+      "method": "Saenz",
+      "step": "strict",
+      "labels": "label",
+      "protocol": "k = 3 chosen on DS1",
+      "S_Se": 68.04572672836146,
+      "S_+P": 60.7976653696498,
+      "S_F1": 0.6421782686873876,
+      "S_F1_ci": "[0.07, 0.82]",
+      "no232_S_F1": 0.20443173695496783,
+      "V_F1": 0.8184176394293126,
+      "macro_F1": 0.6167510208468315
+    },
+    {
+      "method": "Zhang",
+      "step": "original",
+      "labels": "label",
+      "protocol": "paper: RR / whole-record mean; validation = random 20% of DS1 beats (3-seed ensemble)",
+      "S_Se": 72.56396298312467,
+      "S_+P": 73.32233223322332,
+      "S_F1": 0.7294117647058823,
+      "S_F1_ci": "[0.16, 0.86]",
+      "no232_S_F1": 0.35118525021949076,
+      "V_F1": 0.9058932428262881,
+      "macro_F1": 0.653967699140284
+    },
+    {
+      "method": "Zhang",
+      "step": "+patient validation",
+      "labels": "label",
+      "protocol": "validation = DS1 records 106 114 116 124 215 220 (3-seed ensemble)",
+      "S_Se": 73.32607512248231,
+      "S_+P": 73.6870897155361,
+      "S_F1": 0.7350613915416099,
+      "S_F1_ci": "[0.12, 0.86]",
+      "no232_S_F1": 0.38095238095238093,
+      "V_F1": 0.8674473067915691,
+      "macro_F1": 0.6447830041292606
+    },
+    {
+      "method": "Zhang",
+      "step": "strict",
+      "labels": "label",
+      "protocol": "+ RR / trailing 5-min mean (3-seed ensemble)",
+      "S_Se": 49.319542732716386,
+      "S_+P": 88.21811100292113,
+      "S_F1": 0.63268156424581,
+      "S_F1_ci": "[0.04, 0.75]",
+      "no232_S_F1": 0.08333333333333333,
+      "V_F1": 0.8680399098809141,
+      "macro_F1": 0.62011272579215
+    }
+  ]
+}
