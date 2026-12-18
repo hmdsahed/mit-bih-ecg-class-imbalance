@@ -1,0 +1,386 @@
+% Manuscript for Physiological Measurement (IOP Publishing), built on iopjournal.cls
+\documentclass{iopjournal}
+
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+
+\newcommand{\SFone}{S-F1}
+
+\begin{document}
+
+\articletype{Paper}
+
+\title{One record decides the score: why supraventricular beat F1 on the MIT-BIH inter-patient benchmark is unreliable}
+
+\author{Haris Md Sahed$^{1,*}$, Maorufa Zaman$^1$ and Fatih Ozaydin$^2$}
+
+\affil{$^1$Department of Computer Science, University of Aizu, Aizu-Wakamatsu, Fukushima, Japan}
+
+\affil{$^2$Data Science \& AI Major, Tokyo International University, Tokyo, Japan}
+
+\affil{$^*$Author to whom any correspondence should be addressed.}
+
+\email{m5302023@u-aizu.ac.jp}
+
+\keywords{ECG heartbeat classification, MIT-BIH Arrhythmia Database, inter-patient evaluation, supraventricular ectopic beats, reproducibility, statistical testing, accuracy paradox}
+
+\begin{abstract}
+\textit{Objective.} Inter-patient ECG heartbeat classifiers are usually compared on the MIT-BIH DS1$\rightarrow$DS2 split, and supraventricular (S) beat F1 is the number most papers try to improve. Published S-F1 values range from about 0.2 to 0.84. We asked whether these differences come from the models, from the evaluation protocol, or from the test set itself.
+\textit{Approach.} We reproduced three published methods (Mondéjar-Guerra 2019, Saenz-Cogollo 2020 and Zhang 2021) and ran each under its original protocol and under a strict protocol: every choice made on DS1 only, RR intervals normalised with past beats only, standard AAMI labels and validation on held-out patients. We added two baselines of our own, a 1-D CNN with causal RR features and an XGBoost model. We scored every method on each of the 22 DS2 records and compared methods with paired, record-level tests (Wilcoxon signed-rank with Holm correction, record bootstrap and a drop-one-record check).
+\textit{Main results.} Two public-code methods reproduced their published S-F1 exactly under their own protocol. One record, 232, holds 1,382 of the 1,837 S beats in DS2 (75\%). Removing it cuts S-F1 by 0.26 to 0.55 for every method that detects S beats in it, while removing any other record changes S-F1 by at most 0.10. The strict protocol lowered S-F1 for all three methods (by 0.07 to 0.10 on the full DS2). For Zhang 2021 the drop was significant: per-record S-F1 fell on all 10 records that changed (Holm-corrected $p = 0.006$), and pooled S-F1 without record 232 fell from 0.35 to 0.08. Apart from this weakened Zhang 2021, no method was significantly better than any other on S-F1, with or without record 232: only 16 DS2 records contain any S beat, which is too few to rank methods. Our CNN reached S-F1 0.51 (0.25 without record 232); this is a fair baseline, not a better method.
+\textit{Significance.} Pooled S-F1 on DS2 mostly measures how a method handles one patient. We recommend that inter-patient studies report S-F1 with and without record 232, per-record results, and paired record-level tests, and that every design choice be made without DS2.
+\end{abstract}
+
+%=====================================================================
+\section{Introduction}
+%=====================================================================
+
+Automatic heartbeat classification can reduce the manual review of long ECG recordings. The MIT-BIH Arrhythmia Database \cite{moody2001,moody2005mitdb} is the standard test bed. Following the AAMI recommendation, beats are grouped into four classes: normal (N), supraventricular ectopic (S), ventricular ectopic (V) and fusion (F). Since de Chazal \textit{et al} \cite{dechazal2004}, most studies use an \textit{inter-patient} split: the model is trained on 22 records (DS1) and tested on 22 other records (DS2), so that no patient appears in both sets.
+
+In this setting, classifiers often reach high accuracy while missing many rare beats. This is the accuracy paradox \cite{valverde2014}: N beats make up about 90\% of the data, so a model can be accurate and still fail on the classes that matter clinically. For this reason most papers report sensitivity (Se), positive predictive value (+P) and F1 for the S and V classes \cite{sokolova2009}. S beats are the hardest class. Published inter-patient S-F1 values range from about 0.2 \cite{alforja2026} to 0.84 \cite{zhang2021}.
+
+Such a wide range invites the question of which method is best. We think a more basic question comes first: \textit{can DS2 tell methods apart at all?} Two facts make us doubt it. First, DS2 S beats are very unevenly spread: one record, 232, holds 75\% of them. Second, published protocols differ in ways that can change S results, for example normalising RR intervals with statistics of the whole test recording, or choosing features and ensembles after looking at DS2 results \cite{mondejar2019,saenzcogollo2020,zhang2021}.
+
+This paper is an evaluation study. We do not propose a new classifier. Our contributions are:
+\begin{enumerate}
+\item \textbf{Reproductions under two protocols.} We re-run three published methods under their original protocol and under one strict protocol that is the same for all methods. Two of them reproduce their published S-F1 exactly.
+\item \textbf{A per-record view of DS2.} We show that record 232 decides most of the reported S-F1 for every method.
+\item \textbf{Paired, record-level statistics.} We test protocol effects and differences between methods with tests that treat the record, not the beat, as the unit. The strict protocol significantly lowers one method (Zhang 2021), and apart from that method no method is significantly better than another.
+\item \textbf{Reporting recommendations} for future inter-patient studies, and open code.
+\end{enumerate}
+
+%=====================================================================
+\section{Related work}
+%=====================================================================
+
+\textbf{Feature-based methods.} De Chazal \textit{et al} combined ECG morphology and RR-interval features with linear discriminants and introduced the DS1/DS2 split \cite{dechazal2004}. Later work added feature selection \cite{llamedo2011,mar2011,zhang2014}, normalised RR intervals \cite{lin2014}, SVM ensembles \cite{mondejar2019} and random forests with few features \cite{saenzcogollo2020}. RR features are central to S detection, because an S beat usually comes early.
+
+\textbf{Deep learning.} Convolutional networks learn features from the raw beat \cite{kiranyaz2016,sellami2019,niu2020}. Zhang \textit{et al} added RR features and an adversarial branch that tries to remove patient identity from the learned features \cite{zhang2021}. Even so, class-wise results under inter-patient evaluation show weaker S and F recognition than V recognition \cite{xiao2022,sadr2026}.
+
+\textbf{How comparable are published numbers?} Inter-patient results are known to drop sharply compared with intra-patient results \cite{mousavi2018,garcia2017}. Less attention has been paid to differences between inter-patient protocols. Several papers normalise RR intervals with the mean RR of the whole test recording \cite{lin2014,niu2020,zhang2021}, which uses future beats of the test patient. Some report the best of several configurations on DS2 \cite{mondejar2019} or read the number of features from a DS2 curve \cite{saenzcogollo2020}. These choices are reasonable for exploring a method, but they make the DS2 score optimistic. Finally, results are almost always reported as one pooled number per class, without per-record results or paired tests. We are not aware of a study that tests whether DS2 differences between inter-patient methods are statistically significant at the record level.
+
+%=====================================================================
+\section{Materials and methods}
+%=====================================================================
+
+\subsection{Data and split}
+
+We used the MLII lead of the MIT-BIH Arrhythmia Database (48 half-hour records, 360 Hz) from PhysioNet \cite{moody2005mitdb,pollard2026physionet}. The four paced records (102, 104, 107, 217) were excluded, as is standard. Beat labels were mapped to the AAMI classes N, S, V and F. R-peak positions were taken from the expert annotations for every method. DS1 and DS2 follow de Chazal \textit{et al} \cite{dechazal2004}: 22 records each, with no patient in both. All methods were scored on the same set of 49,691 DS2 beats (a few methods could not score a handful of beats at record edges; these count as errors).
+
+Figure~\ref{fig:protocol}(a) shows the key property of DS2. Of its 1,837 S beats, 1,382 (75\%) are in record 232. In this record S beats are the main rhythm, interrupted by long pauses. Only 16 of the 22 DS2 records contain any S beat, and 10 of these contain fewer than 30.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.95\textwidth]{figures/FigM1_pipeline_protocol}
+\caption{Data, RR normalisation and protocols. (a) The MIT-BIH inter-patient split and the share of DS2 S beats in record 232. (b) RR intervals of record 232: global normalisation uses the mean RR of the whole recording, including future beats; causal normalisation uses only the last 5 minutes. (c) Every method is run under its original (literature) protocol and under our strict protocol.}
+\label{fig:protocol}
+\end{figure}
+
+\subsection{The strict protocol}
+\label{sec:strict}
+
+The strict protocol applies the same four rules to every method (figure~\ref{fig:protocol}(c)):
+\begin{enumerate}
+\item \textbf{DS1 only for every choice.} Features, number of features, ensemble members, early stopping and thresholds are chosen by cross-validation on DS1, with folds made of whole records (4 folds). DS2 is used once, at the end.
+\item \textbf{Causal RR normalisation.} A beat may use RR intervals up to itself, plus the next beat where the method needs it. The patient's average RR is the mean of the last 5 minutes, not of the whole recording (figure~\ref{fig:protocol}(b)).
+\item \textbf{Standard AAMI labels}, the same for training and scoring.
+\item \textbf{Validation on held-out patients}, never on random beats of the training patients.
+\end{enumerate}
+These rules describe what a deployed monitor could do: it sees each new patient only once, and only up to the present moment.
+
+\subsection{Reproduced methods}
+
+We chose methods that represent the main families and report DS2 results by class (table~\ref{tab:methods}). For each method we first ran the original protocol, to check the reproduction against the paper. We then changed the protocol factors one at a time until the method met all four strict rules.
+
+\begin{table}
+\caption{Reproduced methods and the changes needed to meet the strict protocol.}
+\label{tab:methods}
+\centering
+\begin{tabular}{p{2.6cm} p{2.4cm} p{4.6cm} p{4.0cm}}
+\toprule
+Method & Code & Original protocol & Changes for strict protocol \\
+\midrule
+Mondéjar-Guerra 2019 \cite{mondejar2019}, SVM ensemble & Public; our Python port & RR $\div$ whole-record mean; e, j labelled S; ensemble = best of 104 options on DS2 & AAMI labels; causal RR; ensemble chosen on DS1 \\
+\addlinespace
+Saenz-Cogollo 2020 \cite{saenzcogollo2020}, random forest & Public; our port & RR already causal (last 32 beats); 6 features read from the DS2 curve & Number of features chosen on DS1 \\
+\addlinespace
+Zhang 2021 \cite{zhang2021}, adversarial CNN + RR & Not public; our re-implementation & RR $\div$ whole-record mean; validation on random 20\% of DS1 beats & Validation on held-out DS1 patients; causal RR \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Mondéjar-Guerra 2019.} One RBF SVM per descriptor (RR, wavelets, higher-order statistics, own morphology, local binary patterns), combined by the product rule. The published ensemble (RR + wavelets + HOS + morphology) was the best of 26 descriptor sets $\times$ 4 rules on DS2. Under the strict protocol the ensemble is chosen by DS1 cross-validation.
+
+\textbf{Saenz-Cogollo 2020.} A random forest on a small set of ranked features with causal RR normalisation. The paper reads the number of features ($k = 6$) from the DS2 accuracy curve. Under the strict protocol $k$ is chosen by DS1 cross-validation.
+
+\textbf{Zhang 2021.} A small residual CNN on the beat waveform plus two RR channels, with a patient-identity adversary trained through gradient reversal. No code is public, so we filled gaps in the description with the simplest choice. We trained three seeds and averaged their outputs.
+
+\textbf{de Chazal 2004.} We also tried to re-implement this linear discriminant method. Without the original fiducial-point detector our version did not work (S Se 4.5\% against 75.9\% reported), so we leave it out of all results and discuss it only as a limitation (section~\ref{sec:limits}).
+
+\subsection{Our baselines}
+
+\textbf{CNN + causal RR.} Figure~\ref{fig:cnn} shows the model. The CNN branch is a 1-D ResNet (a stem and four residual blocks, 32 to 128 channels) on a 250-sample MLII window around the R peak, followed by global average pooling. The RR branch is a small fully connected network on five log RR ratios: the previous RR, the next RR and the local RR (mean of the last 10 intervals), each divided by the patient's average RR, plus two ratios between neighbouring intervals. The patient's average RR is the causal 5-minute mean. The model uses no absolute RR, so it sees how early a beat is, not the heart rate. The two branches are concatenated and passed to a classifier with four outputs. We trained with class-weighted cross-entropy and AdamW, with early stopping on the macro-F1 of held-out DS1 patients (4 folds $\times$ 3 seeds, outputs averaged). The predicted class is the one with the highest probability. Before testing, DS1 cross-validation ranked this causal version above a version with whole-recording RR (macro-F1 0.576 against 0.536), so the causal version is our pre-chosen model.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.95\textwidth]{figures/FigM2_model_architecture}
+\caption{Our CNN + causal RR baseline. A 1-D ResNet reads the beat waveform; a small network reads five log RR ratios. The patient's average RR is the mean of the last 5 minutes (causal), not of the whole recording. The two branches are joined and classified into N, S, V and F.}
+\label{fig:cnn}
+\end{figure}
+
+\textbf{XGBoost.} Our earlier feature-based model: XGBoost (300 trees, depth 4, learning rate 0.05) on 38 features per beat, namely 33 waveform and wavelet features and 5 RR features (previous RR, next RR, median of the last 10 RR, and the previous and next RR divided by that median). Its settings were fixed before DS2 was used. An independent study reported a similar DS2 S-F1 for XGBoost (0.199) \cite{alforja2026}.
+
+\subsection{Metrics}
+
+For each class we report sensitivity Se $= TP/(TP+FN)$, positive predictivity +P $= TP/(TP+FP)$ and F1 $= 2TP/(2TP+FP+FN)$. \textit{Pooled} metrics add the counts of all DS2 beats, as in the literature. \textit{Per-record} metrics use the counts of one record. Macro-F1 is the mean F1 over the four classes. S-F1 is the main outcome. We report every pooled number on the full DS2 and without record 232.
+
+\subsection{Statistical analysis}
+
+Beats from one patient are not independent, so beat-level tests (such as McNemar's test) give p-values that are far too small. We therefore used the \textit{record} as the unit in every test:
+\begin{itemize}
+\item \textbf{Wilcoxon signed-rank test} on per-record S-F1 (main test). Each record counts once, so record 232 cannot dominate. Records without S beats, and records where both methods have the same S-F1, drop out. With at most 16 records the test is exact.
+\item \textbf{Paired record bootstrap} (10,000 resamples of the DS2 records) for the 95\% confidence interval (CI) of the difference in pooled S-F1.
+\item \textbf{Paired permutation test} on pooled S-F1 (20,000 random swaps of the two methods' results within records), as a robustness check.
+\item \textbf{Drop-one-record check}: a difference is flagged as resting on one record if removing a single record changes its sign.
+\end{itemize}
+We ran two families of comparisons: the protocol effect (strict minus original) for each reproduced method, and all pairs of methods under the strict protocol. p-values were corrected with the Holm method within each family, metric and test set (full DS2, or without 232). We call a result significant if the Holm-corrected Wilcoxon $p < 0.05$.
+
+%=====================================================================
+\section{Results}
+%=====================================================================
+
+\subsection{Reproductions}
+
+Under its own protocol and labels, our port of Mondéjar-Guerra 2019 gave S Se/+P 78.0/49.7\% and S-F1 0.607, the same as the paper (78.1/49.7\%, 0.607). Our port of Saenz-Cogollo 2020 gave S-F1 0.73 and accuracy 96.14\%, also the same as the paper. These two exact matches show that the differences we report later are not caused by bugs in the code bases. Our re-implementation of Zhang 2021 gave S-F1 0.73 against 0.84 reported, so for this method we compare protocols within our own version only.
+
+\subsection{Pooled results}
+
+Table~\ref{tab:pooled} gives the pooled DS2 results with AAMI labels for every method. On the full DS2, the published methods reach S-F1 0.62 to 0.73 under their original protocol and 0.55 to 0.64 under the strict protocol, our CNN 0.51 and our XGBoost 0.20. Without record 232 the picture changes: every method falls to 0.08 to 0.35, and the order of the methods changes. Without record 232, XGBoost has the highest S-F1 (0.29) and Zhang 2021 the lowest (0.08).
+
+\begin{table}
+\caption{Pooled results on DS2 (49,691 beats, AAMI labels). Se and +P in \%. ``No 232'': DS2 without record 232. Original = the paper's protocol; strict = section~\ref{sec:strict}.}
+\label{tab:pooled}
+\centering
+\begin{tabular}{l l c c c c c c}
+\toprule
+Method & Protocol & S Se & S +P & S-F1 & S-F1, no 232 & V-F1 & Macro-F1 \\
+\midrule
+Mondéjar-Guerra 2019 & original & 85.1 & 48.6 & 0.619 & 0.289 & 0.943 & 0.673 \\
+                     & strict   & 89.9 & 39.8 & 0.551 & 0.189 & 0.871 & 0.593 \\
+Saenz-Cogollo 2020   & original & 79.3 & 67.5 & 0.730 & 0.318 & 0.914 & 0.712 \\
+                     & strict   & 68.0 & 60.8 & 0.642 & 0.204 & 0.818 & 0.617 \\
+Zhang 2021           & original & 72.6 & 73.3 & 0.729 & 0.351 & 0.906 & 0.654 \\
+                     & strict   & 49.3 & 88.2 & 0.633 & 0.083 & 0.868 & 0.620 \\
+\midrule
+Ours, CNN + causal RR & strict  & 67.7 & 40.8 & 0.510 & 0.248 & 0.831 & 0.578 \\
+Ours, XGBoost         & strict  & 19.7 & 21.1 & 0.204 & 0.294 & 0.926 & 0.519 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Record 232 decides S-F1}
+
+Figure~\ref{fig:loro} removes one DS2 record at a time and recomputes pooled S-F1. Removing any record other than 232 changes S-F1 by at most 0.10 (the largest changes come from records 222 and 219, which produce many false S alarms). Removing record 232 cuts S-F1 by 0.33 (Mondéjar-Guerra, original) to 0.55 (Zhang, strict), and by 0.26 for our CNN. In other words, most of the reported S-F1 reflects how well a method handles a single patient.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.85\textwidth]{figures/Fig3_leave_one_record_out}
+\caption{Pooled S-F1 on DS2 when one record is removed. Black bar: full DS2. Grey dots: one of the other 21 records removed. Orange diamond: record 232 removed. For every method that detects S beats in record 232, that single record carries most of the score.}
+\label{fig:loro}
+\end{figure}
+
+Figure~\ref{fig:perrecord} shows S-F1 on each of the 16 DS2 records that contain S beats. All methods except XGBoost score 0.78 to 0.94 on record 232. On the other records, results are low and vary a lot between methods; no method is best on most records. Many records hold so few S beats (one to seven) that a single correct or missed beat moves their S-F1 between 0 and 1.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.85\textwidth]{figures/Fig4_per_record_S_F1}
+\caption{S-F1 on each DS2 record that contains S beats ($n$ = number of S beats), for each method and protocol. Records are sorted by $n$. Record 232 alone holds 75\% of the S beats.}
+\label{fig:perrecord}
+\end{figure}
+
+\subsection{Effect of the strict protocol}
+
+Table~\ref{tab:protocol} and the top of figure~\ref{fig:forest} compare the strict and original protocols for each reproduced method. The strict protocol lowered pooled S-F1 for all three methods: by 0.07 for Mondéjar-Guerra 2019, 0.09 for Saenz-Cogollo 2020 and 0.10 for Zhang 2021. On the record-level test only Zhang 2021 changed significantly. Its per-record S-F1 was lower on all 10 records that changed (Holm $p = 0.006$), and the result held without record 232 (lower on all 9, $p = 0.012$). Without record 232 its pooled S-F1 fell from 0.351 to 0.083: it became very cautious, with S +P 88\% but S Se only 49\%. For Mondéjar-Guerra 2019 and Saenz-Cogollo 2020 the pooled drop has a bootstrap CI that excludes zero in one test set each, but the drop is spread unevenly over records and the Wilcoxon test is not significant.
+
+Switching the protocol factors one at a time shows which factor matters. For Zhang 2021, validation on held-out patients alone changed little (S-F1 0.735; 0.38 without 232), and causal RR normalisation caused the drop (0.633; 0.08 without 232). This matches the idea that whole-recording RR statistics give a CNN information it would not have in practice. For Mondéjar-Guerra 2019, AAMI labels and causal RR changed little (0.635 and 0.630); choosing the ensemble on DS1 instead of DS2 caused the drop (0.551). For Saenz-Cogollo 2020, choosing the number of features on DS1 ($k = 3$) instead of from the DS2 curve ($k = 6$) lowered S-F1 from 0.730 to 0.642.
+
+The strict protocol also lowered macro-F1 significantly for Saenz-Cogollo 2020 (worse on 18 of 21 records, Holm $p = 0.003$) and Zhang 2021 (worse on 14 of 19, $p = 0.016$), and for Mondéjar-Guerra 2019 without record 232 (worse on 17 of 21, $p = 0.038$).
+
+\begin{table}
+\caption{Protocol effect: strict minus original. $\Delta$ = difference in pooled S-F1 [95\% record-bootstrap CI]. ``Records'' = number of records where strict / original has the higher S-F1. $p$ = Wilcoxon signed-rank on per-record S-F1, Holm-corrected.}
+\label{tab:protocol}
+\centering
+\begin{tabular}{l c c c c c c}
+\toprule
+ & \multicolumn{3}{c}{Full DS2} & \multicolumn{3}{c}{Without record 232} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Method & $\Delta$ S-F1 [95\% CI] & Records & $p$ & $\Delta$ S-F1 [95\% CI] & Records & $p$ \\
+\midrule
+Mondéjar-Guerra 2019 & $-0.068$ [$-0.15$, $+0.00$] & 6/10 & 0.148 & $-0.100$ [$-0.18$, $-0.03$] & 5/10 & 0.111 \\
+Saenz-Cogollo 2020   & $-0.087$ [$-0.16$, $-0.02$] & 5/6  & 0.638 & $-0.114$ [$-0.18$, $+0.01$] & 5/5 & 0.695 \\
+Zhang 2021           & $-0.097$ [$-0.39$, $-0.00$] & 0/10 & \textbf{0.006} & $-0.268$ [$-0.41$, $-0.04$] & 0/9 & \textbf{0.012} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}
+\centering
+\includegraphics[width=\textwidth]{figures/Fig5_delta_S_F1_forest}
+\caption{Differences in pooled S-F1 with 95\% record-bootstrap CIs, on the full DS2 (left) and without record 232 (right). Top three rows: protocol effect (strict minus original). Other rows: pairs of methods under the strict protocol. Filled markers: significant after Holm correction (Wilcoxon on per-record S-F1). Significant: the protocol effect on Zhang 2021, and Zhang 2021 (strict) against our two models.}
+\label{fig:forest}
+\end{figure}
+
+\subsection{Apart from the weakened Zhang 2021, no method is significantly better than another}
+
+Table~\ref{tab:pairs} compares all pairs of methods under the strict protocol. Of the 10 differences in S-F1, one was significant on the full DS2 and two without record 232. All three involve Zhang 2021 under the strict protocol, the method that lost most from causal RR. Our CNN had higher S-F1 than it on 13 of 14 records ($p = 0.023$; without 232, 12 of 13, $p = 0.034$), and XGBoost had higher S-F1 than it without record 232 (12 of 13 records, $p = 0.034$). No other pair differed significantly, and no pair differed significantly in V-F1 or macro-F1. Most CIs cross zero by a wide margin, and on the full DS2 most differences rest on a single record (they change sign when one record is removed).
+
+The CNN was not significantly better than Mondéjar-Guerra 2019 or Saenz-Cogollo 2020, and it has lower pooled S-F1 than both on the full DS2. We therefore present the CNN as a fair, fully causal baseline, not as a better method.
+
+\begin{table}
+\caption{Pairs of methods under the strict protocol. $\Delta$ = pooled S-F1 of A minus B [95\% record-bootstrap CI]. ``Records'' = records where A / B has the higher S-F1, without record 232. $p$ = Holm-corrected Wilcoxon on per-record S-F1. Bold: significant ($p < 0.05$). Mondéjar = Mondéjar-Guerra 2019; Saenz = Saenz-Cogollo 2020; Zhang = Zhang 2021.}
+\label{tab:pairs}
+\centering
+\begin{tabular}{l l c c c c c}
+\toprule
+ & & \multicolumn{2}{c}{Full DS2} & \multicolumn{3}{c}{Without record 232} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}
+A & B & $\Delta$ S-F1 [95\% CI] & $p$ & $\Delta$ S-F1 [95\% CI] & Records & $p$ \\
+\midrule
+Mondéjar & Saenz   & $-0.091$ [$-0.15$, $+0.10$] & 0.150 & $-0.015$ [$-0.10$, $+0.13$] & 12/3 & 0.108 \\
+Mondéjar & Zhang   & $-0.081$ [$-0.14$, $+0.17$] & 0.069 & $+0.106$ [$+0.01$, $+0.20$] & 13/2 & 0.099 \\
+Mondéjar & CNN     & $+0.042$ [$-0.16$, $+0.16$] & 0.705 & $-0.059$ [$-0.19$, $+0.08$] & 4/11 & 0.606 \\
+Mondéjar & XGBoost & $+0.348$ [$-0.21$, $+0.67$] & 1.000 & $-0.105$ [$-0.25$, $+0.08$] & 6/9 & 0.721 \\
+Saenz    & Zhang   & $+0.009$ [$-0.05$, $+0.20$] & 0.705 & $+0.121$ [$-0.08$, $+0.24$] & 9/2 & 0.721 \\
+Saenz    & CNN     & $+0.133$ [$-0.15$, $+0.25$] & 0.145 & $-0.044$ [$-0.18$, $+0.07$] & 3/12 & 0.099 \\
+Saenz    & XGBoost & $+0.439$ [$-0.18$, $+0.72$] & 0.284 & $-0.090$ [$-0.22$, $+0.03$] & 2/13 & 0.099 \\
+Zhang    & CNN     & $+0.123$ [$-0.29$, $+0.25$] & \textbf{0.023} & $-0.165$ [$-0.33$, $+0.03$] & 1/12 & \textbf{0.034} \\
+Zhang    & XGBoost & $+0.429$ [$-0.34$, $+0.66$] & 0.177 & $-0.211$ [$-0.38$, $+0.02$] & 1/12 & \textbf{0.034} \\
+CNN      & XGBoost & $+0.306$ [$-0.10$, $+0.60$] & 1.000 & $-0.046$ [$-0.12$, $+0.06$] & 4/6 & 0.846 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Why XGBoost fails on record 232}
+
+XGBoost is the only method whose S-F1 rises when record 232 is removed (0.204 $\rightarrow$ 0.294). On record 232 it finds only 50 of 1,382 S beats (Se 3.6\%, S-F1 0.07), although it raises no false S alarm there. The reason is its RR features. XGBoost uses absolute RR intervals and the ratio of each RR interval to the \textit{median} of the last 10 intervals. In record 232, S beats are the main rhythm, so this median is itself an S interval, and an S beat does not look early compared with it. Its absolute RR (about 0.74 s) also looks like an ordinary normal interval in other patients. Our CNN instead divides by the 5-minute \textit{mean} RR, which the long pauses of record 232 pull up to about 1.0 s (figure~\ref{fig:protocol}(b)); against this average, S beats look early, and the CNN finds 67\% of them with no false alarm. We saw the same effect in an earlier analysis: replacing XGBoost's median-based RR features with a patient mean-RR ratio raised detection in record 232 from 3.4\% to 98.3\% of S beats, but lowered S-F1 on the other DS2 records (0.29 $\rightarrow$ 0.21). This shows that a single choice of RR normalisation can move pooled DS2 S-F1 by almost 0.4, through one record.
+
+%=====================================================================
+\section{Discussion}
+%=====================================================================
+
+\subsection{What pooled DS2 S-F1 measures}
+
+Our results suggest that pooled S-F1 on DS2 is mainly a measure of how a method handles record 232. Every method that detects S beats in this record scores high; without it, every method scores between 0.08 and 0.35. Differences of 0.1 to 0.2 in published S-F1 can come from one patient, from the protocol, or from both. This also explains why our XGBoost result (0.20) is far below most published values, yet close to the best methods once record 232 is removed (0.29).
+
+\subsection{Protocol matters, but DS2 is too small to rank methods}
+
+The strict protocol lowered S-F1 for every reproduced method, and significantly for Zhang 2021. Record 232 can hide such losses in the pooled number, so a protocol effect is easier to see per record and without record 232. Among methods, the only significant differences were against Zhang 2021 under the strict protocol, which collapsed without whole-recording RR. All other pairs, including our CNN against Mondéjar-Guerra 2019 and Saenz-Cogollo 2020, did not differ significantly. With 16 records that contain S beats, most of them with very few beats, DS2 does not have enough independent units to rank methods on S detection. A claim that one method is better than another on DS2 S-F1 should therefore be backed by a paired, record-level test.
+
+\subsection{Recommendations}
+
+For inter-patient studies on MIT-BIH we suggest the following:
+\begin{enumerate}
+\item Report S-F1 on the full DS2 and without record 232.
+\item Report per-record results, or at least the number of records where each method wins.
+\item Compare methods with paired tests that use the record as the unit, with a correction for multiple comparisons. Avoid beat-level tests.
+\item Make every design choice on DS1 only, and say so. Normalise RR intervals with past beats only if the method is meant for real-time use.
+\item Release code and per-beat predictions, so others can repeat the analysis.
+\end{enumerate}
+
+\subsection{Limitations}
+\label{sec:limits}
+
+First, our re-implementation of de Chazal 2004 failed (S-F1 0.02 against 0.51 reported). Without the original fiducial-point detector, our linear discriminants leaned on each patient's average RR, which did not transfer to new patients. We therefore draw no conclusion about this method. Second, Zhang 2021 has no public code, and our version did not match the published S-F1 (0.74 against 0.84); we only compare its two protocols with each other. Third, all methods used the expert R-peak annotations, as most published studies do; a real system would need its own beat detector. Fourth, we studied S beats on one database. Fusion beats are also concentrated in a few DS2 records (record 213 holds 362 of 388), so F-F1 is likely to have the same problem. Fifth, the CNN and Zhang 2021 vary between seeds; we report seed ensembles. Finally, a non-significant result does not show that methods are equal. It shows that DS2 cannot tell them apart. Larger external databases, such as INCART \cite{yakushenko2008incart}, where in our earlier work one patient also held 57\% of S beats, would be needed for a firmer ranking.
+
+%=====================================================================
+\section{Conclusion}
+%=====================================================================
+
+On the MIT-BIH inter-patient benchmark, one record (232) holds 75\% of the S beats in DS2 and decides most of each method's S-F1. A strict, deployable protocol lowers the S performance of published methods, significantly so for Zhang 2021. Apart from that weakened method, no method is significantly better than another once the record is used as the unit of analysis. Pooled DS2 S-F1 alone should not be used to rank methods. Reporting results with and without record 232, per record, and with paired record-level tests would make inter-patient ECG studies easier to compare.
+
+%=====================================================================
+
+\ack{We thank the PhysioNet team for maintaining open access to the MIT-BIH Arrhythmia Database, and the authors of Mondéjar-Guerra \textit{et al} (2019) and Saenz-Cogollo and Agelli (2020) for releasing their code.}
+
+\funding{[To be completed by the authors.]}
+
+\roles{Haris Md Sahed: Conceptualization, Methodology, Software, Formal analysis, Writing -- original draft. Maorufa Zaman: [to be completed]. Fatih Ozaydin: Supervision, Writing -- review \& editing. [Authors to confirm.]}
+
+\data{The MIT-BIH Arrhythmia Database is openly available on PhysioNet \cite{moody2005mitdb}. All code, per-beat DS2 predictions and per-record results are available at \href{https://github.com/hmdsahed/mit-bih-ecg-class-imbalance}{https://github.com/hmdsahed/mit-bih-ecg-class-imbalance}.}
+
+\begin{thebibliography}{99}
+\providecommand{\newblock}{}
+
+\bibitem{moody2001}
+Moody G B and Mark R G 2001 The impact of the MIT-BIH Arrhythmia Database \textit{IEEE Eng. Med. Biol. Mag.} \textbf{20} 45--50
+
+\bibitem{moody2005mitdb}
+Moody G B and Mark R G 2005 MIT-BIH Arrhythmia Database (version 1.0.0) \textit{PhysioNet} \href{https://doi.org/10.13026/C2F305}{https://doi.org/10.13026/C2F305}
+
+\bibitem{dechazal2004}
+de Chazal P, O'Dwyer M and Reilly R B 2004 Automatic classification of heartbeats using ECG morphology and heartbeat interval features \textit{IEEE Trans. Biomed. Eng.} \textbf{51} 1196--206
+
+\bibitem{valverde2014}
+Valverde-Albacete F J and Peláez-Moreno C 2014 100\% classification accuracy considered harmful: the normalized information transfer factor explains the accuracy paradox \textit{PLoS One} \textbf{9} e84217
+
+\bibitem{sokolova2009}
+Sokolova M and Lapalme G 2009 A systematic analysis of performance measures for classification tasks \textit{Inf. Process. Manage.} \textbf{45} 427--37
+
+\bibitem{alforja2026}
+Alforja E V and Aban J C 2026 Timing and context features in machine learning classification of inter-patient ECG heartbeats on the MIT-BIH benchmark \textit{medRxiv} \href{https://doi.org/10.64898/2026.10.04.26364683}{https://doi.org/10.64898/2026.10.04.26364683}
+
+\bibitem{zhang2021}
+Zhang J, Liu A, Liang D, Chen X and Gao M 2021 Interpatient ECG heartbeat classification with an adversarial convolutional neural network \textit{J. Healthc. Eng.} \textbf{2021} 9946596
+
+\bibitem{mondejar2019}
+Mondéjar-Guerra V, Novo J, Rouco J, Penedo M G and Ortega M 2019 Heartbeat classification fusing temporal and morphological information of ECGs via ensemble of classifiers \textit{Biomed. Signal Process. Control} \textbf{47} 41--8
+
+\bibitem{saenzcogollo2020}
+Saenz-Cogollo J F and Agelli M 2020 Investigating feature selection and random forests for inter-patient heartbeat classification \textit{Algorithms} \textbf{13} 75
+
+\bibitem{llamedo2011}
+Llamedo M and Martínez J P 2011 Heartbeat classification using feature selection driven by database generalization criteria \textit{IEEE Trans. Biomed. Eng.} \textbf{58} 616--25
+
+\bibitem{mar2011}
+Mar T, Zaunseder S, Martínez J P, Llamedo M and Poll R 2011 Optimization of ECG classification by means of feature selection \textit{IEEE Trans. Biomed. Eng.} \textbf{58} 2168--77
+
+\bibitem{zhang2014}
+Zhang Z, Dong J, Luo X, Choi K-S and Wu X 2014 Heartbeat classification using disease-specific feature selection \textit{Comput. Biol. Med.} \textbf{46} 79--89
+
+\bibitem{lin2014}
+Lin C-C and Yang C-M 2014 Heartbeat classification using normalized RR intervals and morphological features \textit{Math. Probl. Eng.} \textbf{2014} 712474
+
+\bibitem{kiranyaz2016}
+Kiranyaz S, Ince T and Gabbouj M 2016 Real-time patient-specific ECG classification by 1-D convolutional neural networks \textit{IEEE Trans. Biomed. Eng.} \textbf{63} 664--75
+
+\bibitem{sellami2019}
+Sellami A and Hwang H 2019 A robust deep convolutional neural network with batch-weighted loss for heartbeat classification \textit{Expert Syst. Appl.} \textbf{122} 75--84
+
+\bibitem{niu2020}
+Niu J, Tang Y, Sun Z and Zhang W 2020 Inter-patient ECG classification with symbolic representations and multi-perspective convolutional neural networks \textit{IEEE J. Biomed. Health Inform.} \textbf{24} 1321--32
+
+\bibitem{xiao2022}
+Xiao H, Zhang B, Xia Q, Jiang B, Ran Z, Zhu X and Song W-S 2022 A deep learning approach of heartbeat classification for the single-lead ECG signals and inter-patient paradigm \textit{Proc. SPIE} \textbf{12246} 1224606
+
+\bibitem{sadr2026}
+Sadr A 2026 A hierarchical deep learning framework for inter-patient cardiac arrhythmia classification with class imbalance handling \textit{Sci. Rep.} (in press) \href{https://doi.org/10.1038/s41598-026-72902-3}{https://doi.org/10.1038/s41598-026-72902-3}
+
+\bibitem{mousavi2018}
+Mousavi S and Afghah F 2019 Inter- and intra-patient ECG heartbeat classification for arrhythmia detection: a sequence to sequence deep learning approach \textit{Proc. IEEE Int. Conf. Acoustics, Speech and Signal Processing (ICASSP)} pp 1308--12
+
+\bibitem{garcia2017}
+Garcia G, Moreira G, Menotti D and Luz E 2017 Inter-patient ECG heartbeat classification with temporal VCG optimized by PSO \textit{Sci. Rep.} \textbf{7} 10543
+
+\bibitem{pollard2026physionet}
+Pollard T, Moody B E, Lehman L, Gow B, Fernandes C, Xie C, Johnson A, Mark R G and Heldt T 2026 PhysioNet as a global platform for biomedical research \textit{Nat. Health} \textbf{1} 792--5
+
+\bibitem{yakushenko2008incart}
+Yakushenko E 2008 St Petersburg INCART 12-lead Arrhythmia Database (version 1.0.0) \textit{PhysioNet} \href{https://doi.org/10.13026/C2V88N}{https://doi.org/10.13026/C2V88N}
+
+\end{thebibliography}
+
+\end{document}
