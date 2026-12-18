@@ -281,6 +281,8 @@ def extract_own(records, raw_dir, beats_only_rr=False):
             c = their_class(lab["symbol"])
             if c == "?":
                 continue
+            if int(lab["time"] * FS_NEW) + 40 > len(sig):     # beat too close to the record end for their 96-sample window
+                continue                                       # (never happens in MIT-BIH; a few INCART records)
             f = rr_features(labels, i, rr_buf)
             f.update(qrs_features(sig, lab["time"], m_bufs))
             f.update(mg_descriptors(qrs_waveform(lab["time"], sig)))
