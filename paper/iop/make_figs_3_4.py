@@ -4,6 +4,7 @@ up, out = sys.argv[1], sys.argv[2]
 plt.rcParams.update({"font.size": 9, "font.family": "DejaVu Sans"})
 M = ["Mondéjar 2019 · original","Mondéjar 2019 · strict","Saenz-Cogollo 2020 · original","Saenz-Cogollo 2020 · strict",
      "Zhang 2021 · original","Zhang 2021 · strict","Ours · CNN + causal RR","Ours · XGBoost"]
+M4 = M[:-1]
 # Fig 3: leave one record out
 o = pd.read_csv(f"{up}/700429b0-25_leave_one_record_out_S_F1.csv"); o["dropped"]=o.dropped.astype(str)
 L_ = pd.read_csv(f"{up}/d37c38ee-25_per_record_long.csv"); g_ = L_.groupby("method")[["S_n","S_TP","S_FA"]].sum()
@@ -25,15 +26,15 @@ fig.tight_layout(); fig.savefig(f"{out}/Fig3_leave_one_record_out.pdf"); fig.sav
 # Fig 4: per-record S-F1 heatmap
 s = pd.read_csv(f"{up}/d7c355b6-25_per_record_S_F1.csv")
 s = s[s["S beats"] > 0].sort_values("S beats", ascending=False)
-A = s[M].values
+A = s[M4].values
 fig, ax = plt.subplots(figsize=(7.0, 5.0))
 im = ax.imshow(A, cmap="Blues", vmin=0, vmax=1, aspect="auto")
 for i in range(A.shape[0]):
     for j in range(A.shape[1]):
         ax.text(j, i, f"{A[i,j]:.2f}", ha="center", va="center", fontsize=7, color="white" if A[i,j] > .6 else "black")
 ax.set_yticks(range(len(s))); ax.set_yticklabels([f"{r} (n = {n})" for r, n in zip(s.record, s["S beats"])], fontsize=8)
-ax.set_xticks(range(len(M))); lab={"Mondéjar 2019":"Mondéjar\n2019","Saenz-Cogollo 2020":"Saenz-\nCogollo\n2020","Zhang 2021":"Zhang\n2021","Ours":"Ours"}
-ax.set_xticklabels([lab[m.split(" · ")[0]]+"\n"+m.split(" · ")[1].replace("CNN + causal RR","CNN +\ncausal RR") for m in M], fontsize=7)
+ax.set_xticks(range(len(M4))); lab={"Mondéjar 2019":"Mondéjar\n2019","Saenz-Cogollo 2020":"Saenz-\nCogollo\n2020","Zhang 2021":"Zhang\n2021","Ours":"Ours"}
+ax.set_xticklabels([lab[m.split(" · ")[0]]+"\n"+m.split(" · ")[1].replace("CNN + causal RR","CNN +\ncausal RR") for m in M4], fontsize=7)
 ax.tick_params(axis="x", top=True, labeltop=True, bottom=False, labelbottom=False)
 ax.set_ylabel("DS2 record (n = S beats)")
 cb = fig.colorbar(im, ax=ax, fraction=.04, pad=.02); cb.set_label("S-F1")
