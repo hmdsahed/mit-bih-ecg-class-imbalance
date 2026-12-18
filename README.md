@@ -30,6 +30,8 @@ src/          shared code, imported by notebooks
   data.py       download, filter, segment, RR features
   features.py   38 features per beat (feature set v1, notebook 06)
   rr_norm.py    feature set v2: drop absolute RR, add RR / patient mean RR (notebook 20)
+  rr_context.py causal RR median / irregularity / Saenz-style features (notebook 26)
+  paired_tests.py per-record counts + paired tests of notebook 25, reusable (notebook 26)
   splits.py     de Chazal DS1/DS2, LOSO (43 subjects), inner subject split
   metrics.py    macro F1, per-class P/R/F1, AP, subject bootstrap CI
   utils.py      device, seeds, results folder
