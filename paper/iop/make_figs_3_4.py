@@ -5,9 +5,9 @@ plt.rcParams.update({"font.size": 9, "font.family": "DejaVu Sans"})
 M = ["Mondéjar 2019 · original","Mondéjar 2019 · strict","Saenz-Cogollo 2020 · original","Saenz-Cogollo 2020 · strict",
      "Zhang 2021 · original","Zhang 2021 · strict","Ours · CNN + causal RR","Ours · XGBoost"]
 # Fig 3: leave one record out
-o = pd.read_csv(f"{up}/8d0b5417-25_leave_one_record_out_S_F1.csv"); o["dropped"]=o.dropped.astype(str)
-full = {"Mondéjar 2019 · original":.619,"Mondéjar 2019 · strict":.590,"Saenz-Cogollo 2020 · original":.731,"Saenz-Cogollo 2020 · strict":.665,
-        "Zhang 2021 · original":.739,"Zhang 2021 · strict":.736,"Ours · CNN + causal RR":.510,"Ours · XGBoost":.204}
+o = pd.read_csv(f"{up}/700429b0-25_leave_one_record_out_S_F1.csv"); o["dropped"]=o.dropped.astype(str)
+L_ = pd.read_csv(f"{up}/d37c38ee-25_per_record_long.csv"); g_ = L_.groupby("method")[["S_n","S_TP","S_FA"]].sum()
+full = (2*g_.S_TP/(g_.S_TP+g_.S_n+g_.S_FA)).to_dict()
 fig, ax = plt.subplots(figsize=(6.8, 3.9))
 rng = np.random.default_rng(0)
 for i, m in enumerate(M):
@@ -23,7 +23,7 @@ ax.set_xlim(0, 1); ax.set_xlabel("Pooled S-F1 on DS2"); ax.grid(axis="x", alpha=
 ax.legend(loc="lower right", fontsize=8, frameon=True)
 fig.tight_layout(); fig.savefig(f"{out}/Fig3_leave_one_record_out.pdf"); fig.savefig(f"{out}/Fig3_leave_one_record_out.png", dpi=300)
 # Fig 4: per-record S-F1 heatmap
-s = pd.read_csv(f"{up}/63f8231d-25_per_record_S_F1.csv")
+s = pd.read_csv(f"{up}/d7c355b6-25_per_record_S_F1.csv")
 s = s[s["S beats"] > 0].sort_values("S beats", ascending=False)
 A = s[M].values
 fig, ax = plt.subplots(figsize=(7.0, 5.0))

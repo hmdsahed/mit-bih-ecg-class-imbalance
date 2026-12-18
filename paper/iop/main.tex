@@ -31,7 +31,7 @@
 \begin{abstract}
 \textit{Objective.} Inter-patient ECG heartbeat classifiers are usually compared on the MIT-BIH DS1$\rightarrow$DS2 split, and supraventricular (S) beat F1 is the number most papers try to improve. Published S-F1 values range from about 0.2 to 0.84. We asked whether these differences come from the models, from the evaluation protocol, or from the test set itself.
 \textit{Approach.} We reproduced three published methods (Mondéjar-Guerra 2019, Saenz-Cogollo 2020 and Zhang 2021) and ran each under its original protocol and under a strict protocol: every choice made on DS1 only, RR intervals normalised with past beats only, standard AAMI labels and validation on held-out patients. We added two baselines of our own, a 1-D CNN with causal RR features and an XGBoost model. We scored every method on each of the 22 DS2 records and compared methods with paired, record-level tests (Wilcoxon signed-rank with Holm correction, record bootstrap and a drop-one-record check).
-\textit{Main results.} Two public-code methods reproduced their published S-F1 exactly under their own protocol. One record, 232, holds 1,382 of the 1,837 S beats in DS2 (75\%). Removing it cuts S-F1 by 0.26 to 0.58 for every method that detects S beats in it, while removing any other record changes S-F1 by at most 0.10. The strict protocol lowered Zhang 2021's per-record S-F1 on 11 of the 12 records that changed (Holm-corrected $p = 0.028$; $p = 0.041$ without record 232). No method was significantly better than any other on S-F1 after Holm correction, with or without record 232: only 16 DS2 records contain any S beat, which is too few to rank methods. Our CNN reached S-F1 0.51 (0.25 without record 232); this is a fair baseline, not a better method.
+\textit{Main results.} Two public-code methods reproduced their published S-F1 exactly under their own protocol. One record, 232, holds 1,382 of the 1,837 S beats in DS2 (75\%). Removing it cuts S-F1 by 0.26 to 0.55 for every method that detects S beats in it, while removing any other record changes S-F1 by at most 0.10. The strict protocol lowered S-F1 for all three methods (by 0.07 to 0.10 on the full DS2). For Zhang 2021 the drop was significant: per-record S-F1 fell on all 10 records that changed (Holm-corrected $p = 0.006$), and pooled S-F1 without record 232 fell from 0.35 to 0.08. Apart from this weakened Zhang 2021, no method was significantly better than any other on S-F1, with or without record 232: only 16 DS2 records contain any S beat, which is too few to rank methods. Our CNN reached S-F1 0.51 (0.25 without record 232); this is a fair baseline, not a better method.
 \textit{Significance.} Pooled S-F1 on DS2 mostly measures how a method handles one patient. We recommend that inter-patient studies report S-F1 with and without record 232, per-record results, and paired record-level tests, and that every design choice be made without DS2.
 \end{abstract}
 
@@ -49,7 +49,7 @@ This paper is an evaluation study. We do not propose a new classifier. Our contr
 \begin{enumerate}
 \item \textbf{Reproductions under two protocols.} We re-run three published methods under their original protocol and under one strict protocol that is the same for all methods. Two of them reproduce their published S-F1 exactly.
 \item \textbf{A per-record view of DS2.} We show that record 232 decides most of the reported S-F1 for every method.
-\item \textbf{Paired, record-level statistics.} We test protocol effects and differences between methods with tests that treat the record, not the beat, as the unit. The strict protocol significantly lowers one method (Zhang 2021), but no method is significantly better than another.
+\item \textbf{Paired, record-level statistics.} We test protocol effects and differences between methods with tests that treat the record, not the beat, as the unit. The strict protocol significantly lowers one method (Zhang 2021), and apart from that method no method is significantly better than another.
 \item \textbf{Reporting recommendations} for future inter-patient studies, and open code.
 \end{enumerate}
 
@@ -155,11 +155,11 @@ We ran two families of comparisons: the protocol effect (strict minus original) 
 
 \subsection{Reproductions}
 
-Under its own protocol and labels, our port of Mondéjar-Guerra 2019 gave S Se/+P 78.0/49.7\% and S-F1 0.607, the same as the paper (78.1/49.7\%, 0.607). Our port of Saenz-Cogollo 2020 gave S-F1 0.73 and accuracy 96.14\%, also the same as the paper. These two exact matches show that the differences we report later are not caused by bugs in the code bases. Our re-implementation of Zhang 2021 gave S-F1 0.74 against 0.84 reported, so for this method we compare protocols within our own version only.
+Under its own protocol and labels, our port of Mondéjar-Guerra 2019 gave S Se/+P 78.0/49.7\% and S-F1 0.607, the same as the paper (78.1/49.7\%, 0.607). Our port of Saenz-Cogollo 2020 gave S-F1 0.73 and accuracy 96.14\%, also the same as the paper. These two exact matches show that the differences we report later are not caused by bugs in the code bases. Our re-implementation of Zhang 2021 gave S-F1 0.73 against 0.84 reported, so for this method we compare protocols within our own version only.
 
 \subsection{Pooled results}
 
-Table~\ref{tab:pooled} gives the pooled DS2 results with AAMI labels for every method. On the full DS2, the published methods reach S-F1 0.59 to 0.74 under both protocols, our CNN 0.51 and our XGBoost 0.20. Without record 232 the picture changes: every method falls to 0.15 to 0.33, and the order of the methods changes.
+Table~\ref{tab:pooled} gives the pooled DS2 results with AAMI labels for every method. On the full DS2, the published methods reach S-F1 0.62 to 0.73 under their original protocol and 0.55 to 0.64 under the strict protocol, our CNN 0.51 and our XGBoost 0.20. Without record 232 the picture changes: every method falls to 0.08 to 0.35, and the order of the methods changes. Without record 232, XGBoost has the highest S-F1 (0.29) and Zhang 2021 the lowest (0.08).
 
 \begin{table}
 \caption{Pooled results on DS2 (49,691 beats, AAMI labels). Se and +P in \%. ``No 232'': DS2 without record 232. Original = the paper's protocol; strict = section~\ref{sec:strict}.}
@@ -170,11 +170,11 @@ Table~\ref{tab:pooled} gives the pooled DS2 results with AAMI labels for every m
 Method & Protocol & S Se & S +P & S-F1 & S-F1, no 232 & V-F1 & Macro-F1 \\
 \midrule
 Mondéjar-Guerra 2019 & original & 85.1 & 48.6 & 0.619 & 0.289 & 0.943 & 0.673 \\
-                     & strict   & 81.0 & 46.4 & 0.590 & 0.207 & 0.929 & 0.662 \\
-Saenz-Cogollo 2020   & original & 79.8 & 67.4 & 0.731 & 0.317 & 0.917 & 0.729 \\
-                     & strict   & 69.4 & 63.9 & 0.665 & 0.280 & 0.873 & 0.635 \\
-Zhang 2021           & original & 87.6 & 63.9 & 0.739 & 0.334 & 0.921 & 0.722 \\
-                     & strict   & 67.0 & 81.6 & 0.736 & 0.152 & 0.924 & 0.660 \\
+                     & strict   & 89.9 & 39.8 & 0.551 & 0.189 & 0.871 & 0.593 \\
+Saenz-Cogollo 2020   & original & 79.3 & 67.5 & 0.730 & 0.318 & 0.914 & 0.712 \\
+                     & strict   & 68.0 & 60.8 & 0.642 & 0.204 & 0.818 & 0.617 \\
+Zhang 2021           & original & 72.6 & 73.3 & 0.729 & 0.351 & 0.906 & 0.654 \\
+                     & strict   & 49.3 & 88.2 & 0.633 & 0.083 & 0.868 & 0.620 \\
 \midrule
 Ours, CNN + causal RR & strict  & 67.7 & 40.8 & 0.510 & 0.248 & 0.831 & 0.578 \\
 Ours, XGBoost         & strict  & 19.7 & 21.1 & 0.204 & 0.294 & 0.926 & 0.519 \\
@@ -184,7 +184,7 @@ Ours, XGBoost         & strict  & 19.7 & 21.1 & 0.204 & 0.294 & 0.926 & 0.519 \\
 
 \subsection{Record 232 decides S-F1}
 
-Figure~\ref{fig:loro} removes one DS2 record at a time and recomputes pooled S-F1. Removing any record other than 232 changes S-F1 by at most 0.10 (the largest changes come from records 222 and 219, which produce many false S alarms). Removing record 232 cuts S-F1 by 0.33 (Mondéjar-Guerra, original) to 0.58 (Zhang, strict), and by 0.26 for our CNN. In other words, most of the reported S-F1 reflects how well a method handles a single patient.
+Figure~\ref{fig:loro} removes one DS2 record at a time and recomputes pooled S-F1. Removing any record other than 232 changes S-F1 by at most 0.10 (the largest changes come from records 222 and 219, which produce many false S alarms). Removing record 232 cuts S-F1 by 0.33 (Mondéjar-Guerra, original) to 0.55 (Zhang, strict), and by 0.26 for our CNN. In other words, most of the reported S-F1 reflects how well a method handles a single patient.
 
 \begin{figure}
 \centering
@@ -193,7 +193,7 @@ Figure~\ref{fig:loro} removes one DS2 record at a time and recomputes pooled S-F
 \label{fig:loro}
 \end{figure}
 
-Figure~\ref{fig:perrecord} shows S-F1 on each of the 16 DS2 records that contain S beats. All methods except XGBoost score 0.80 to 0.98 on record 232. On the other records, results are low and vary a lot between methods; no method is best on most records. Many records hold so few S beats (one to seven) that a single correct or missed beat moves their S-F1 between 0 and 1.
+Figure~\ref{fig:perrecord} shows S-F1 on each of the 16 DS2 records that contain S beats. All methods except XGBoost score 0.78 to 0.94 on record 232. On the other records, results are low and vary a lot between methods; no method is best on most records. Many records hold so few S beats (one to seven) that a single correct or missed beat moves their S-F1 between 0 and 1.
 
 \begin{figure}
 \centering
@@ -204,9 +204,11 @@ Figure~\ref{fig:perrecord} shows S-F1 on each of the 16 DS2 records that contain
 
 \subsection{Effect of the strict protocol}
 
-Table~\ref{tab:protocol} and the top of figure~\ref{fig:forest} compare the strict and original protocols for each reproduced method. The strict protocol lowered pooled S-F1 for all three methods, but the CIs are wide. Only Zhang 2021 changed significantly: its per-record S-F1 was lower on 11 of the 12 records that changed (Holm $p = 0.028$), and the result held without record 232 ($p = 0.041$; pooled S-F1 0.334 $\rightarrow$ 0.152). On the full DS2 its pooled S-F1 hardly moved (0.739 $\rightarrow$ 0.736), because record 232 hides the loss on the other records. For Zhang 2021 the main factor was causal RR normalisation, which matches the idea that whole-recording RR statistics give a CNN information it would not have in practice.
+Table~\ref{tab:protocol} and the top of figure~\ref{fig:forest} compare the strict and original protocols for each reproduced method. The strict protocol lowered pooled S-F1 for all three methods: by 0.07 for Mondéjar-Guerra 2019, 0.09 for Saenz-Cogollo 2020 and 0.10 for Zhang 2021. On the record-level test only Zhang 2021 changed significantly. Its per-record S-F1 was lower on all 10 records that changed (Holm $p = 0.006$), and the result held without record 232 (lower on all 9, $p = 0.012$). Without record 232 its pooled S-F1 fell from 0.351 to 0.083: it became very cautious, with S +P 88\% but S Se only 49\%. For Mondéjar-Guerra 2019 and Saenz-Cogollo 2020 the pooled drop has a bootstrap CI that excludes zero in one test set each, but the drop is spread unevenly over records and the Wilcoxon test is not significant.
 
-The strict protocol also lowered macro-F1 significantly for Zhang 2021 (worse on 15 of 21 records, Holm $p = 0.006$) and Saenz-Cogollo 2020 (worse on 16 of 20 records, $p = 0.048$). For Mondéjar-Guerra 2019 no change was significant.
+Switching the protocol factors one at a time shows which factor matters. For Zhang 2021, validation on held-out patients alone changed little (S-F1 0.735; 0.38 without 232), and causal RR normalisation caused the drop (0.633; 0.08 without 232). This matches the idea that whole-recording RR statistics give a CNN information it would not have in practice. For Mondéjar-Guerra 2019, AAMI labels and causal RR changed little (0.635 and 0.630); choosing the ensemble on DS1 instead of DS2 caused the drop (0.551). For Saenz-Cogollo 2020, choosing the number of features on DS1 ($k = 3$) instead of from the DS2 curve ($k = 6$) lowered S-F1 from 0.730 to 0.642.
+
+The strict protocol also lowered macro-F1 significantly for Saenz-Cogollo 2020 (worse on 18 of 21 records, Holm $p = 0.003$) and Zhang 2021 (worse on 14 of 19, $p = 0.016$), and for Mondéjar-Guerra 2019 without record 232 (worse on 17 of 21, $p = 0.038$).
 
 \begin{table}
 \caption{Protocol effect: strict minus original. $\Delta$ = difference in pooled S-F1 [95\% record-bootstrap CI]. ``Records'' = number of records where strict / original has the higher S-F1. $p$ = Wilcoxon signed-rank on per-record S-F1, Holm-corrected.}
@@ -218,9 +220,9 @@ The strict protocol also lowered macro-F1 significantly for Zhang 2021 (worse on
 \cmidrule(lr){2-4}\cmidrule(lr){5-7}
 Method & $\Delta$ S-F1 [95\% CI] & Records & $p$ & $\Delta$ S-F1 [95\% CI] & Records & $p$ \\
 \midrule
-Mondéjar-Guerra 2019 & $-0.029$ [$-0.13$, $+0.03$] & 5/10 & 0.241 & $-0.083$ [$-0.16$, $+0.02$] & 4/10 & 0.238 \\
-Saenz-Cogollo 2020   & $-0.066$ [$-0.09$, $+0.04$] & 4/5  & 0.652 & $-0.037$ [$-0.07$, $+0.06$] & 4/4 & 0.547 \\
-Zhang 2021           & $-0.003$ [$-0.35$, $+0.13$] & 1/11 & \textbf{0.028} & $-0.182$ [$-0.38$, $+0.02$] & 1/10 & \textbf{0.041} \\
+Mondéjar-Guerra 2019 & $-0.068$ [$-0.15$, $+0.00$] & 6/10 & 0.148 & $-0.100$ [$-0.18$, $-0.03$] & 5/10 & 0.111 \\
+Saenz-Cogollo 2020   & $-0.087$ [$-0.16$, $-0.02$] & 5/6  & 0.638 & $-0.114$ [$-0.18$, $+0.01$] & 5/5 & 0.695 \\
+Zhang 2021           & $-0.097$ [$-0.39$, $-0.00$] & 0/10 & \textbf{0.006} & $-0.268$ [$-0.41$, $-0.04$] & 0/9 & \textbf{0.012} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -228,18 +230,18 @@ Zhang 2021           & $-0.003$ [$-0.35$, $+0.13$] & 1/11 & \textbf{0.028} & $-0
 \begin{figure}
 \centering
 \includegraphics[width=\textwidth]{figures/Fig5_delta_S_F1_forest}
-\caption{Differences in pooled S-F1 with 95\% record-bootstrap CIs, on the full DS2 (left) and without record 232 (right). Top three rows: protocol effect (strict minus original). Other rows: pairs of methods under the strict protocol. Filled markers: significant after Holm correction (Wilcoxon on per-record S-F1). Only the protocol effect on Zhang 2021 is significant.}
+\caption{Differences in pooled S-F1 with 95\% record-bootstrap CIs, on the full DS2 (left) and without record 232 (right). Top three rows: protocol effect (strict minus original). Other rows: pairs of methods under the strict protocol. Filled markers: significant after Holm correction (Wilcoxon on per-record S-F1). Significant: the protocol effect on Zhang 2021, and Zhang 2021 (strict) against our two models.}
 \label{fig:forest}
 \end{figure}
 
-\subsection{No method is significantly better than another}
+\subsection{Apart from the weakened Zhang 2021, no method is significantly better than another}
 
-Table~\ref{tab:pairs} compares all pairs of methods under the strict protocol. None of the 10 differences in S-F1 was significant after Holm correction, on the full DS2 or without record 232 (0 of 10 in both cases). The same was true for V-F1 and macro-F1. Most CIs cross zero by a wide margin, and on the full DS2 most differences rest on a single record (they change sign when one record is removed).
+Table~\ref{tab:pairs} compares all pairs of methods under the strict protocol. Of the 10 differences in S-F1, one was significant on the full DS2 and two without record 232. All three involve Zhang 2021 under the strict protocol, the method that lost most from causal RR. Our CNN had higher S-F1 than it on 13 of 14 records ($p = 0.023$; without 232, 12 of 13, $p = 0.034$), and XGBoost had higher S-F1 than it without record 232 (12 of 13 records, $p = 0.034$). No other pair differed significantly, and no pair differed significantly in V-F1 or macro-F1. Most CIs cross zero by a wide margin, and on the full DS2 most differences rest on a single record (they change sign when one record is removed).
 
-Our CNN shows a trend without record 232: it has higher S-F1 than Zhang 2021 (strict) on 11 records against 2. This trend is not significant after correction ($p = 0.19$), and the CNN has lower pooled S-F1 than the published methods on the full DS2. We therefore present the CNN as a fair, fully causal baseline, not as a better method.
+The CNN was not significantly better than Mondéjar-Guerra 2019 or Saenz-Cogollo 2020, and it has lower pooled S-F1 than both on the full DS2. We therefore present the CNN as a fair, fully causal baseline, not as a better method.
 
 \begin{table}
-\caption{Pairs of methods under the strict protocol. $\Delta$ = pooled S-F1 of A minus B [95\% record-bootstrap CI]. ``Records'' = records where A / B has the higher S-F1, without record 232. $p$ = Holm-corrected Wilcoxon on per-record S-F1. No difference is significant. Mondéjar = Mondéjar-Guerra 2019; Saenz = Saenz-Cogollo 2020; Zhang = Zhang 2021.}
+\caption{Pairs of methods under the strict protocol. $\Delta$ = pooled S-F1 of A minus B [95\% record-bootstrap CI]. ``Records'' = records where A / B has the higher S-F1, without record 232. $p$ = Holm-corrected Wilcoxon on per-record S-F1. Bold: significant ($p < 0.05$). Mondéjar = Mondéjar-Guerra 2019; Saenz = Saenz-Cogollo 2020; Zhang = Zhang 2021.}
 \label{tab:pairs}
 \centering
 \begin{tabular}{l l c c c c c}
@@ -248,16 +250,16 @@ Our CNN shows a trend without record 232: it has higher S-F1 than Zhang 2021 (st
 \cmidrule(lr){3-4}\cmidrule(lr){5-7}
 A & B & $\Delta$ S-F1 [95\% CI] & $p$ & $\Delta$ S-F1 [95\% CI] & Records & $p$ \\
 \midrule
-Mondéjar & Saenz   & $-0.075$ [$-0.14$, $+0.09$] & 1.000 & $-0.073$ [$-0.17$, $+0.14$] & 9/4 & 1.000 \\
-Mondéjar & Zhang   & $-0.146$ [$-0.18$, $+0.13$] & 1.000 & $+0.055$ [$-0.02$, $+0.17$] & 9/4 & 1.000 \\
-Mondéjar & CNN     & $+0.080$ [$-0.16$, $+0.22$] & 1.000 & $-0.042$ [$-0.19$, $+0.13$] & 5/10 & 1.000 \\
-Mondéjar & XGBoost & $+0.386$ [$-0.21$, $+0.69$] & 1.000 & $-0.087$ [$-0.25$, $+0.13$] & 6/9 & 1.000 \\
-Saenz    & Zhang   & $-0.071$ [$-0.10$, $+0.18$] & 1.000 & $+0.128$ [$-0.06$, $+0.21$] & 8/4 & 1.000 \\
-Saenz    & CNN     & $+0.155$ [$-0.08$, $+0.29$] & 0.815 & $+0.032$ [$-0.12$, $+0.15$] & 3/12 & 0.444 \\
-Saenz    & XGBoost & $+0.461$ [$-0.11$, $+0.73$] & 1.000 & $-0.014$ [$-0.15$, $+0.11$] & 3/12 & 0.382 \\
-Zhang    & CNN     & $+0.226$ [$-0.20$, $+0.35$] & 0.353 & $-0.097$ [$-0.23$, $+0.05$] & 2/11 & 0.193 \\
-Zhang    & XGBoost & $+0.532$ [$-0.26$, $+0.79$] & 0.815 & $-0.143$ [$-0.29$, $+0.04$] & 2/11 & 0.171 \\
-CNN      & XGBoost & $+0.306$ [$-0.10$, $+0.60$] & 1.000 & $-0.046$ [$-0.12$, $+0.06$] & 4/6 & 1.000 \\
+Mondéjar & Saenz   & $-0.091$ [$-0.15$, $+0.10$] & 0.150 & $-0.015$ [$-0.10$, $+0.13$] & 12/3 & 0.108 \\
+Mondéjar & Zhang   & $-0.081$ [$-0.14$, $+0.17$] & 0.069 & $+0.106$ [$+0.01$, $+0.20$] & 13/2 & 0.099 \\
+Mondéjar & CNN     & $+0.042$ [$-0.16$, $+0.16$] & 0.705 & $-0.059$ [$-0.19$, $+0.08$] & 4/11 & 0.606 \\
+Mondéjar & XGBoost & $+0.348$ [$-0.21$, $+0.67$] & 1.000 & $-0.105$ [$-0.25$, $+0.08$] & 6/9 & 0.721 \\
+Saenz    & Zhang   & $+0.009$ [$-0.05$, $+0.20$] & 0.705 & $+0.121$ [$-0.08$, $+0.24$] & 9/2 & 0.721 \\
+Saenz    & CNN     & $+0.133$ [$-0.15$, $+0.25$] & 0.145 & $-0.044$ [$-0.18$, $+0.07$] & 3/12 & 0.099 \\
+Saenz    & XGBoost & $+0.439$ [$-0.18$, $+0.72$] & 0.284 & $-0.090$ [$-0.22$, $+0.03$] & 2/13 & 0.099 \\
+Zhang    & CNN     & $+0.123$ [$-0.29$, $+0.25$] & \textbf{0.023} & $-0.165$ [$-0.33$, $+0.03$] & 1/12 & \textbf{0.034} \\
+Zhang    & XGBoost & $+0.429$ [$-0.34$, $+0.66$] & 0.177 & $-0.211$ [$-0.38$, $+0.02$] & 1/12 & \textbf{0.034} \\
+CNN      & XGBoost & $+0.306$ [$-0.10$, $+0.60$] & 1.000 & $-0.046$ [$-0.12$, $+0.06$] & 4/6 & 0.846 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -272,11 +274,11 @@ XGBoost is the only method whose S-F1 rises when record 232 is removed (0.204 $\
 
 \subsection{What pooled DS2 S-F1 measures}
 
-Our results suggest that pooled S-F1 on DS2 is mainly a measure of how a method handles record 232. Every method that detects S beats in this record scores high; without it, every method scores between 0.15 and 0.33. Differences of 0.1 to 0.2 in published S-F1 can come from one patient, from the protocol, or from both. This also explains why our XGBoost result (0.20) is far below most published values, yet close to the best methods once record 232 is removed (0.29).
+Our results suggest that pooled S-F1 on DS2 is mainly a measure of how a method handles record 232. Every method that detects S beats in this record scores high; without it, every method scores between 0.08 and 0.35. Differences of 0.1 to 0.2 in published S-F1 can come from one patient, from the protocol, or from both. This also explains why our XGBoost result (0.20) is far below most published values, yet close to the best methods once record 232 is removed (0.29).
 
 \subsection{Protocol matters, but DS2 is too small to rank methods}
 
-The strict protocol lowered S-F1 for every reproduced method, and significantly for Zhang 2021. Because record 232 can hide such losses in the pooled number, a protocol effect is easier to see per record and without record 232. At the same time, no pair of methods differed significantly. With 16 records that contain S beats, most of them with very few beats, DS2 does not have enough independent units to rank methods on S detection. A claim that one method is better than another on DS2 S-F1 should therefore be backed by a paired, record-level test.
+The strict protocol lowered S-F1 for every reproduced method, and significantly for Zhang 2021. Record 232 can hide such losses in the pooled number, so a protocol effect is easier to see per record and without record 232. Among methods, the only significant differences were against Zhang 2021 under the strict protocol, which collapsed without whole-recording RR. All other pairs, including our CNN against Mondéjar-Guerra 2019 and Saenz-Cogollo 2020, did not differ significantly. With 16 records that contain S beats, most of them with very few beats, DS2 does not have enough independent units to rank methods on S detection. A claim that one method is better than another on DS2 S-F1 should therefore be backed by a paired, record-level test.
 
 \subsection{Recommendations}
 
@@ -298,7 +300,7 @@ First, our re-implementation of de Chazal 2004 failed (S-F1 0.02 against 0.51 re
 \section{Conclusion}
 %=====================================================================
 
-On the MIT-BIH inter-patient benchmark, one record (232) holds 75\% of the S beats in DS2 and decides most of each method's S-F1. A strict, deployable protocol lowers the S performance of published methods, significantly so for Zhang 2021, but no method is significantly better than another once the record is used as the unit of analysis. Pooled DS2 S-F1 alone should not be used to rank methods. Reporting results with and without record 232, per record, and with paired record-level tests would make inter-patient ECG studies easier to compare.
+On the MIT-BIH inter-patient benchmark, one record (232) holds 75\% of the S beats in DS2 and decides most of each method's S-F1. A strict, deployable protocol lowers the S performance of published methods, significantly so for Zhang 2021. Apart from that weakened method, no method is significantly better than another once the record is used as the unit of analysis. Pooled DS2 S-F1 alone should not be used to rank methods. Reporting results with and without record 232, per record, and with paired record-level tests would make inter-patient ECG studies easier to compare.
 
 %=====================================================================
 
