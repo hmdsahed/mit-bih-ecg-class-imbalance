@@ -36,6 +36,7 @@ md(r"""
 * `24_predictions_DS2.parquet` from notebook 24 (re-run it once if your results folder does not have this file: everything is cached on Drive, so it takes about 10–20 min).
 * `23_predictions_DS2.parquet` from notebook 23 (same: cached, a few minutes).
 * `15_per_record_primary.csv` from notebook 15 (already in the repo; the per-record counts are recovered exactly from it).
+* `26_predictions_DS2.parquet` from notebook 26 (optional): our CNN with the false-alarm fix it chose on DS1. If found, it joins the strict-protocol tests.
 
 de Chazal 2004 is shown in the tables but **left out of every test**: our reproduction failed (S Se 4.5% vs 75.9% reported), so it supports no claim.
 """)
@@ -71,6 +72,7 @@ code(r"""
 PRED24_FILE = None            # e.g. Path("/content/drive/MyDrive/mitbih_data/results/2026-12-17_reproduce_strict_24/24_predictions_DS2.parquet")
 PRED23_FILE = None            # notebook 23 predictions (cnn_rr_causal is used)
 PERREC15_FILE = None          # notebook 15 per-record table (XGBoost)
+PRED26_FILE = None            # notebook 26 predictions (the run + rule it chose on DS1 is used); left out if not found
 NB23_RUN, NB23_RULE = "cnn_rr_causal", "argmax"      # our deployable CNN (strict protocol)
 N_BOOT = 10_000               # paired record bootstrap resamples
 N_PERM = 20_000               # paired permutation (sign-flip) resamples
@@ -167,6 +169,20 @@ if f23 is not None and f23.exists():
     print("notebook 23:", f23)
 else:
     print("WARNING: 23_predictions_DS2.parquet not found -> our CNN is left out. Re-run notebook 23 once (cached).")
+
+# ---- notebook 26: our CNN with the fix chosen on DS1 (fewer false S alarms) ----
+f26 = Path(PRED26_FILE) if PRED26_FILE else newest("*_reduce_s_false_alarms_26*/26_predictions_DS2.parquet")
+if f26 is not None and f26.exists():
+    ch = json.load(open(f26.parent / "26_run_summary.json"))
+    P26 = pd.read_parquet(f26)
+    g = P26[(P26["method"] == ch["nb25_method"]) & (P26["step"] == ch["nb25_step"])]
+    assert len(g), f"{ch['nb25_method']}/{ch['nb25_step']} not in {f26}"
+    NAME26 = f"Ours · CNN + {ch['choice']['run']} RR ({ch['choice']['rule']})"
+    if ch["choice"]["run"] != "base" or ch["choice"]["rule"] != "argmax":       # base argmax = notebook 23 row already
+        COUNTS[NAME26], SOURCE[NAME26] = counts_from_preds(g), f"nb26 {f26.parent.name}"
+    print("notebook 26:", f26, "->", ch["nb25_method"], ch["nb25_step"])
+else:
+    print("notebook 26 predictions not found -> left out (run notebook 26 to add them).")
 
 # ---- notebook 15: our XGBoost ----
 f15 = Path(PERREC15_FILE) if PERREC15_FILE else newest("*_ds1_ds2_15*/15_per_record_primary.csv")

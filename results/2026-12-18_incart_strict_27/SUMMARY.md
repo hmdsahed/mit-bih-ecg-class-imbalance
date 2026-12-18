@@ -1,4 +1,4 @@
-# Notebook 26, full mode, CPU (4 cores), 2026-12-18
+# Notebook 27, full mode, CPU (4 cores), 2026-12-18
 
 External check on INCART (32 patients, 175,859 beats, S 1,959). Every model was trained on MIT-BIH DS1 only, with the strict choices from notebooks 23/24, and tested on INCART **without retraining**. 95% CI by resampling the 32 patients.
 
@@ -18,7 +18,7 @@ What this shows:
 Checks:
 * INCART counts (N 153,674, S 1,959, V 20,007, F 219) and the per-record R shifts (75/75) equal notebook 18.
 * Mondéjar, Saenz-Cogollo and Zhang strict reproduce nb24's DS2 S-F1 exactly (0.551, 0.642, 0.633), so these are the same models.
-* Our CNN does not retrain bit-for-bit like nb23 on this machine (different early-stopping epochs; same result with torch 2.14.1 and 2.16). DS2 0.47 here vs 0.51 in nb23, within its seed spread (per seed: DS2 0.42 / 0.62 / 0.44, INCART 0.43 / 0.40 / 0.45, `26_seeds.csv`). Report the INCART value with this run's DS2 value. Zhang's seeds vary much more on INCART (0.06–0.19).
+* Our CNN does not retrain bit-for-bit like nb23 on this machine (different early-stopping epochs; same result with torch 2.14.1 and 2.16). DS2 0.47 here vs 0.51 in nb23, within its seed spread (per seed: DS2 0.42 / 0.62 / 0.44, INCART 0.43 / 0.40 / 0.45, `27_seeds.csv`). Report the INCART value with this run's DS2 value. Zhang's seeds vary much more on INCART (0.06–0.19).
 * Saenz-Cogollo: their 96-sample window does not fit a few INCART beats at a record's very end; those beats are skipped (coverage still 1.000 after rounding). Never happens in MIT-BIH.
 
-Files: `26_incart_table.csv` (paper table), `26_incart_leave_one_patient_out.png/.pdf` (paper figure, same layout as manuscript Fig. 3), `26_leave_one_patient_out_S_F1.csv`, `26_leave_one_patient_out_summary.csv`, `26_leave_one_record_out_S_F1.csv`, `26_incart_patients.csv`, `26_seeds.csv`, `26_all_scores.csv`, `26_predictions_INCART.parquet` (per beat), `26_run_summary.json`.
+Files: `27_incart_table.csv` (paper table), `27_incart_leave_one_patient_out.png/.pdf` (paper figure, same layout as manuscript Fig. 3), `27_leave_one_patient_out_S_F1.csv`, `27_leave_one_patient_out_summary.csv`, `27_leave_one_record_out_S_F1.csv`, `27_incart_patients.csv`, `27_seeds.csv`, `27_all_scores.csv`, `27_predictions_INCART.parquet` (per beat), `27_run_summary.json`.
