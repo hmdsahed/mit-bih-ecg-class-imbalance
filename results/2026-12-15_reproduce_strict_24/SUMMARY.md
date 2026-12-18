@@ -28,3 +28,5 @@ What this shows:
 Also found: Mondéjar's and Saenz-Cogollo's code measure RR between consecutive *annotations*, so rhythm (`+`) and noise (`~`) marks split RR intervals for 1,437 DS2 beats. We kept this because it is part of each method.
 
 Files: `24_all_steps.csv` (every step, with CIs), `24_comparison.csv` + `24_s_f1_reported_original_strict.png` (paper table and figure; grey "reported" dots sit under the blue ones where the reproduction is exact), `24_mondejar_ensembles_DS1.csv`, `24_saenz_k_DS1.csv`, `24_dechazal_configs.csv`, `24_zhang_seeds.csv`.
+
+`24_predictions_DS2.parquet` (added 2026-12-17): every DS2 prediction of every step, one row per beat, for notebook 25. Made by re-running notebook 24 in full mode on the same kind of machine (CPU, 4 cores); all 12 rows of `24_all_steps.csv` came out identical to the run above.
