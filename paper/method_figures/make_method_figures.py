@@ -274,17 +274,17 @@ def fig_pipeline(raw, out):
     # ---------------------------------------------------------------- (c) evaluation protocols
     # methods column
     ax.text(0.135, 0.305, "Methods", ha="center", fontsize=8.5, weight="bold", color=C_TEAL)
-    meths = ["de Chazal et al. 2004", "Mondéjar-Guerra et al. 2019", "Saenz-Cogollo & Agelli 2020",
-             "Zhang et al. 2021", "Ours: CNN + RR (Fig. M2)"]
+    meths = ["Mondéjar-Guerra et al. 2019", "Saenz-Cogollo & Agelli 2020",
+             "Zhang et al. 2021", "Ours: CNN + causal RR (fig. 2)"]
     for i, m in enumerate(meths):
-        y = 0.255 - i * 0.047
+        y = 0.2315 - i * 0.047
         ours = i == len(meths) - 1
         rbox(ax, 0.03, y, 0.21, 0.036, m, fs=6.9, fc="#FBE6DA" if ours else "white",
              ec=C_S if ours else "0.4", weight="bold" if ours else "normal", lw=0.8)
-    ax.text(0.135, 0.278, "re-implemented", ha="center", fontsize=6.5, style="italic", color="0.35")
+    ax.text(0.135, 0.278, "compared methods", ha="center", fontsize=6.5, style="italic", color="0.35")
     # brace / fan-out
-    ymid = 0.255 - 2 * 0.047 + 0.018
-    ax.plot([0.25, 0.27, 0.27, 0.25], [0.273, 0.273, 0.085, 0.085], c="k", lw=0.8)
+    ymid = 0.2315 - 1.5 * 0.047 + 0.018
+    ax.plot([0.25, 0.27, 0.27, 0.25], [0.2495, 0.2495, 0.1085, 0.1085], c="k", lw=0.8)
     arrow(ax, (0.27, ymid + 0.045), (0.335, 0.232), rad=-0.1)
     arrow(ax, (0.27, ymid - 0.045), (0.335, 0.088), rad=0.1)
 
@@ -302,14 +302,14 @@ def fig_pipeline(raw, out):
                           "   (patient-grouped 4-fold CV)\n"
                           "• causal RR: last 5 min\n"
                           "• DS2 with and without record 232\n"
-                          "• 3 seeds, 95% CI by resampling records",
+                          "• 95% CI by resampling records",
             fontsize=6.7, va="center", linespacing=1.35, zorder=8)
 
     # metrics
     rbox(ax, 0.715, 0.12, 0.13, 0.085, "DS2 metrics\nS-F1, V-F1\nSe, +P, macro-F1", fs=6.9, fc="white", ec="k")
     arrow(ax, (0.635, 0.232), (0.715, 0.175), rad=-0.12)
     arrow(ax, (0.635, 0.098), (0.715, 0.15), rad=0.12)
-    rbox(ax, 0.875, 0.12, 0.10, 0.085, "Gap\n= the\nparadox", fs=7.3, fc="#FFF4EC", ec=C_S, weight="bold", color=C_S)
+    rbox(ax, 0.875, 0.12, 0.10, 0.085, "Paired\nrecord-level\ntests", fs=6.8, fc="#FFF4EC", ec=C_S, weight="bold", color=C_S)
     arrow(ax, (0.845, 0.1625), (0.875, 0.1625))
     ax.text(0.78, 0.235, "same models,\ntwo protocols", ha="center", fontsize=6.5, style="italic", color="0.35")
 
