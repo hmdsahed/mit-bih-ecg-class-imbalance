@@ -14,7 +14,7 @@
 
 \articletype{Paper}
 
-\title{One record decides the score: why supraventricular beat F1 on the MIT-BIH inter-patient benchmark is unreliable}
+\title{One record decides: how a single patient shapes machine learning benchmarks for inter-patient ECG classification}
 
 \author{Haris Md Sahed$^{1,*}$, Maorufa Zaman$^1$ and Fatih Ozaydin$^2$}
 
@@ -29,7 +29,7 @@
 \keywords{ECG heartbeat classification, MIT-BIH Arrhythmia Database, inter-patient evaluation, supraventricular ectopic beats, reproducibility, statistical testing, accuracy paradox}
 
 \begin{abstract}
-\textit{Objective.} Inter-patient ECG heartbeat classifiers are usually compared on the MIT-BIH DS1$\rightarrow$DS2 split, and supraventricular (S) beat F1 is the number most papers try to improve. Published S-F1 values range from about 0.2 to 0.84. We asked whether these differences come from the models, from the evaluation protocol, or from the test set itself.
+\textit{Objective.} Inter-patient ECG heartbeat classifiers are usually compared on the MIT-BIH DS1$\rightarrow$DS2 split, and supraventricular (S) beat F1 is the number most papers try to improve. Published S-F1 values range from about 0.2 to 0.84. We asked whether these differences come from the models, from the evaluation protocol, or from the test set itself, where three quarters of the S beats come from a single patient.
 \textit{Approach.} We reproduced three published methods (Mondéjar-Guerra 2019, Saenz-Cogollo 2020 and Zhang 2021) and ran each under its original protocol and under a strict protocol: every choice made on DS1 only, RR intervals normalised with past beats only, standard AAMI labels and validation on held-out patients. We added a baseline of our own, a 1-D CNN with causal RR features. We also tested the strict models, without retraining, on a second database (INCART, 32 patients). We scored every method on each of the 22 DS2 records and compared methods with paired, record-level tests (Wilcoxon signed-rank with Holm correction, record bootstrap and a drop-one-record check).
 \textit{Main results.} Two public-code methods reproduced their published S-F1 exactly under their own protocol. One record, 232, holds 1,382 of the 1,837 S beats in DS2 (75\%). Removing it cuts S-F1 by 0.26 to 0.55 for every method that detects S beats in it, while removing any other record changes S-F1 by at most 0.10. The strict protocol lowered S-F1 for all three methods (by 0.07 to 0.10 on the full DS2). For Zhang 2021 the drop was significant: per-record S-F1 fell on all 10 records that changed (Holm-corrected $p = 0.006$), and pooled S-F1 without record 232 fell from 0.35 to 0.08. Apart from this weakened Zhang 2021, no method was significantly better than any other on S-F1, with or without record 232: only 16 DS2 records contain any S beat, which is too few to rank methods. Our CNN reached S-F1 0.51 (0.25 without record 232); this is a fair baseline, not a better method. On INCART one patient again holds most S beats (57\%), and without that patient every method scores 0.04 to 0.27, the same range as DS2 without record 232.
 \textit{Significance.} Pooled S-F1 on DS2 mostly measures how a method handles one patient. We recommend that inter-patient studies report S-F1 with and without record 232, per-record results, and paired record-level tests, and that every design choice be made without DS2.
@@ -39,11 +39,15 @@
 \section{Introduction}
 %=====================================================================
 
-Automatic heartbeat classification can reduce the manual review of long ECG recordings. The MIT-BIH Arrhythmia Database \cite{moody2001,moody2005mitdb} is the standard test bed. Following the AAMI recommendation, beats are grouped into four classes: normal (N), supraventricular ectopic (S), ventricular ectopic (V) and fusion (F). Since de Chazal \textit{et al} \cite{dechazal2004}, most studies use an \textit{inter-patient} split: the model is trained on 22 records (DS1) and tested on 22 other records (DS2), so that no patient appears in both sets.
+Cardiovascular diseases are the leading cause of death worldwide, with an estimated 17.9 million deaths each year \cite{who2021cvd}. Many heart problems first show up as changes in heart rhythm, which the electrocardiogram (ECG) records cheaply and without discomfort. To catch rhythm problems that come and go, patients often wear a Holter monitor for one day or more. Such a recording holds about 100,000 heartbeats, far too many to review by hand, so automatic heartbeat classification has been studied for decades \cite{luz2016survey}.
 
-In this setting, classifiers often reach high accuracy while missing many rare beats. This is the accuracy paradox \cite{valverde2014}: N beats make up about 90\% of the data, so a model can be accurate and still fail on the classes that matter clinically. For this reason most papers report sensitivity (Se), positive predictive value (+P) and F1 for the S and V classes \cite{sokolova2009}. S beats are the hardest class. Published inter-patient S-F1 values range from about 0.2 \cite{alforja2026} to 0.84 \cite{zhang2021}.
+Not every abnormal beat matters equally. Ventricular ectopic beats (V) are usually easy to spot because their shape is clearly different. Supraventricular ectopic beats (S) are harder: they start in the atria, so their shape is often close to that of a normal beat, and the main clue is that they come early. They also matter clinically. Frequent S beats are linked to a higher risk of atrial fibrillation and stroke \cite{binici2010}, so missing them can hide a patient at risk.
 
-Such a wide range invites the question of which method is best. We think a more basic question comes first: \textit{can DS2 tell methods apart at all?} Two facts make us doubt it. First, DS2 S beats are very unevenly spread: one record, 232, holds 75\% of them. Second, published protocols differ in ways that can change S results, for example normalising RR intervals with statistics of the whole test recording, or choosing features and ensembles after looking at DS2 results \cite{mondejar2019,saenzcogollo2020,zhang2021}.
+Most methods are developed and tested on the MIT-BIH Arrhythmia Database \cite{moody2001,moody2005mitdb}. It holds 48 half-hour two-lead recordings from 47 patients, with every beat labelled by cardiologists. Following the AAMI EC57 standard \cite{aami2012}, beats are grouped into four classes: normal (N), supraventricular ectopic (S), ventricular ectopic (V) and fusion (F). About 90\% of beats are N, so the data are very unbalanced. A model can therefore reach high accuracy while missing most S beats. This is the accuracy paradox \cite{valverde2014}, and it is why studies report sensitivity (Se), positive predictive value (+P) and F1 for each class instead of accuracy alone \cite{sokolova2009}.
+
+How the data are split matters as much as the metric. Early studies mixed beats from all recordings and split them at random (\textit{intra-patient} evaluation). Beats from the same patient then appear in both training and test sets, and the model can recognise the patient instead of the beat type. Results above 99\% accuracy were common under this setting \cite{luz2016survey}. De Chazal \textit{et al} \cite{dechazal2004} proposed an \textit{inter-patient} split instead: 22 records for training (DS1) and 22 different records for testing (DS2), so that no patient appears in both. This split is closer to real use, where a model meets a new patient, and it is now the standard benchmark. Under it, results drop sharply, above all for S beats \cite{luz2016survey,mondejar2019}. Published inter-patient S-F1 values range from about 0.2 \cite{alforja2026} to 0.84 \cite{zhang2021}, and many new models are presented as improvements on this number.
+
+Such a wide range invites the question of which method is best. We think a more basic question comes first: \textit{can DS2 tell methods apart at all?} Three facts make us doubt it. First, DS2 S beats are very unevenly spread: one record, 232, holds 75\% of them. A single patient can therefore decide most of a pooled score. Second, published protocols differ in ways that can change S results. Examples are normalising RR intervals with statistics of the whole test recording, which uses future beats, or choosing features and ensembles after looking at DS2 results \cite{mondejar2019,saenzcogollo2020,zhang2021}. Third, DS2 results are almost always given as one pooled number per class, without per-record results or statistical tests. Methodological reviews of machine learning in medicine warn that small test sets and missing tests make reported gains hard to trust \cite{varoquaux2022}, and that methods should be compared with tests that respect how the data are grouped \cite{demsar2006}. To our knowledge, this has not been done for the MIT-BIH inter-patient benchmark.
 
 This paper is an evaluation study. We do not propose a new classifier. Our contributions are:
 \begin{enumerate}
@@ -341,6 +345,24 @@ On the MIT-BIH inter-patient benchmark, one record (232) holds 75\% of the S bea
 
 \begin{thebibliography}{99}
 \providecommand{\newblock}{}
+
+\bibitem{who2021cvd}
+World Health Organization 2021 Cardiovascular diseases (CVDs), fact sheet \href{https://www.who.int/news-room/fact-sheets/detail/cardiovascular-diseases-(cvds)}{https://www.who.int/news-room/fact-sheets/detail/cardiovascular-diseases-(cvds)}
+
+\bibitem{luz2016survey}
+Luz E J S, Schwartz W R, Cámara-Chávez G and Menotti D 2016 ECG-based heartbeat classification for arrhythmia detection: a survey \textit{Comput. Methods Programs Biomed.} \textbf{127} 144--64
+
+\bibitem{binici2010}
+Binici Z, Intzilakis T, Nielsen O W, Køber L and Sajadieh A 2010 Excessive supraventricular ectopic activity and increased risk of atrial fibrillation and stroke \textit{Circulation} \textbf{121} 1904--11
+
+\bibitem{aami2012}
+ANSI/AAMI EC57:2012 Testing and reporting performance results of cardiac rhythm and ST segment measurement algorithms (Arlington, VA: Association for the Advancement of Medical Instrumentation)
+
+\bibitem{varoquaux2022}
+Varoquaux G and Cheplygina V 2022 Machine learning for medical imaging: methodological failures and recommendations for the future \textit{npj Digit. Med.} \textbf{5} 48
+
+\bibitem{demsar2006}
+Demšar J 2006 Statistical comparisons of classifiers over multiple data sets \textit{J. Mach. Learn. Res.} \textbf{7} 1--30
 
 \bibitem{moody2001}
 Moody G B and Mark R G 2001 The impact of the MIT-BIH Arrhythmia Database \textit{IEEE Eng. Med. Biol. Mag.} \textbf{20} 45--50
