@@ -4,6 +4,8 @@ Why do models that score ~92% accuracy on MIT-BIH still miss most S and F beats 
 
 Preprint: *The Accuracy Paradox in Medical AI: Evidence from Subject-Independent ECG Arrhythmia Classification* (Preprints.org, 2026). doi: [10.20944/preprints202611.2459.v1](https://doi.org/10.20944/preprints202611.2459.v1)
 
+**Latest manuscript (IOP template, 19 Dec 2026):** [paper/iop/main.pdf](paper/iop/main.pdf) (LaTeX source: [paper/iop/main.tex](paper/iop/main.tex)). `paper/latex/manuscript_v2.pdf` is the older version.
+
 ## Setup
 
 **Mac (M1/M2/M3):**
