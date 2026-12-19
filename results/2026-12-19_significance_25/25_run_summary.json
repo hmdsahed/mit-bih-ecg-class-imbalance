@@ -1,0 +1,37 @@
+{
+  "notebook": "25_per_record_significance",
+  "date": "2026-12-19",
+  "sources": {
+    "de Chazal 2004 \u00b7 original": "nb24 2026-12-15_reproduce_strict_24",
+    "de Chazal 2004 \u00b7 strict": "nb24 2026-12-15_reproduce_strict_24",
+    "Mond\u00e9jar 2019 \u00b7 original": "nb24 2026-12-15_reproduce_strict_24",
+    "Mond\u00e9jar 2019 \u00b7 strict": "nb24 2026-12-15_reproduce_strict_24",
+    "Saenz-Cogollo 2020 \u00b7 original": "nb24 2026-12-15_reproduce_strict_24",
+    "Saenz-Cogollo 2020 \u00b7 strict": "nb24 2026-12-15_reproduce_strict_24",
+    "Zhang 2021 \u00b7 original": "nb24 2026-12-15_reproduce_strict_24",
+    "Zhang 2021 \u00b7 strict": "nb24 2026-12-15_reproduce_strict_24",
+    "Ours \u00b7 XGBoost": "nb15 2026-12-08_ds1_ds2_15"
+  },
+  "n_boot": 10000,
+  "n_perm": 20000,
+  "seed": 20261217,
+  "methods": [
+    "de Chazal 2004 \u00b7 original",
+    "de Chazal 2004 \u00b7 strict",
+    "Mond\u00e9jar 2019 \u00b7 original",
+    "Mond\u00e9jar 2019 \u00b7 strict",
+    "Saenz-Cogollo 2020 \u00b7 original",
+    "Saenz-Cogollo 2020 \u00b7 strict",
+    "Zhang 2021 \u00b7 original",
+    "Zhang 2021 \u00b7 strict",
+    "Ours \u00b7 XGBoost"
+  ],
+  "excluded_from_tests": [
+    "de Chazal 2004 \u00b7 original",
+    "de Chazal 2004 \u00b7 strict"
+  ],
+  "nb23_run": [
+    "cnn_rr_causal",
+    "argmax"
+  ]
+}
