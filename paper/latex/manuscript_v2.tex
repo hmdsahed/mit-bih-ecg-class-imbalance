@@ -665,6 +665,13 @@ k = 0, 25, 50, 100. The design was fixed before the run. Protocols: DS2 (train o
 
 To test label-free feature changes without using the test set, the rule was fixed before running: run LOSO over the 22 DS1 subjects, pick the set with the highest macro-F1 (ties within 0.005 go to the simpler set), then score that one set once on DS2. LOSO over all 43 subjects is reported as a check.
 
+\subsection{Published Methods Under a Strict Protocol, and Paired Tests}
+\label{sec:3.14}
+
+\textbf{Re-running published methods.} We re-ran three published DS1→DS2 methods on our DS2 beats: Mondéjar-Guerra 2019 \cite{mondejar2019} (SVM ensemble, from their public code), Saenz-Cogollo 2020 \cite{saenzcogollo2020} (random forest, from their public code) and Zhang 2021 \cite{zhang2021} (adversarial CNN, our re-implementation). Each was run twice. The \textbf{original protocol} follows the paper. The \textbf{strict protocol} applies the same rules to every method: every choice (features, configuration, ensemble members, early stopping) is made on DS1 only, by cross-validation over DS1 records; RR intervals are normalised causally (trailing 5-minute mean instead of the whole-recording mean); labels follow the AAMI mapping (e, j → N); validation uses held-out patients, never random beats. A de Chazal 2004 \cite{dechazal2004} re-implementation without its fiducial-point detector did not reproduce the paper (S-F1 0.02 against 0.51) and is excluded from all claims.
+
+\textbf{Statistical analysis.} Beats from one recording are not independent, so all inference treats the DS2 record as the unit. For each pair of methods we report the difference Δ in pooled F1 (per-record confusion counts summed, as in the published tables) with a 95\% CI from a paired bootstrap over the 22 DS2 records (10,000 resamples, the same resample for both methods). Differences were tested with the two-sided Wilcoxon signed-rank test on per-record F1, which gives each record one vote (exact p-values; for S-F1, the 16 records with S beats; records where both methods score the same are dropped). To check whether a pooled difference depends on a few records, we also report a paired permutation test of the pooled F1 (20,000 random swaps of the two methods' results within records) and whether Δ keeps its sign when any single record is removed. p-values were Holm-adjusted within each family (protocol effect; methods under the strict protocol), separately per metric and for DS2 with and without record 232.
+
 \section{Results}
 \label{sec:4}
 
@@ -840,6 +847,51 @@ Our V results are in line with the field. Our S-F1 (0.204) is far below most pub
 \end{itemize}
 
 Section~\ref{sec:4.7} shows what one such choice does on our own pipeline.
+
+\subsubsection{Published Methods Re-run Under a Strict Protocol}
+\label{sec:4.5.1}
+
+Under their own protocol, the two methods with public code reproduce their papers exactly (Table~\ref{tab:6b}): Mondéjar-Guerra S-F1 0.607 (reported 0.607) and Saenz-Cogollo 0.730 (reported 0.731, accuracy 0.9614 as reported). Our Zhang 2021 re-implementation reaches 0.729 (reported 0.844). So the gap between these methods and ours is not a coding error in either code base.
+
+\begin{table*}[!t]
+\centering
+\footnotesize
+\caption{S-F1 on DS2 of three published methods under their original protocol and under the strict protocol (Section~\ref{sec:3.14}). Δ = strict − original (original scored with AAMI labels), with 95\% record-bootstrap CI. ``Records'' = DS2 records where strict is better / worse (of the 16 with S beats). p = Wilcoxon signed-rank on per-record F1, Holm-adjusted.}
+\label{tab:6b}
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lccccccccc}
+\hline
+ & \multicolumn{3}{c}{\textbf{S-F1, full DS2}} & \multicolumn{3}{c}{\textbf{Δ S-F1, full DS2}} & \multicolumn{3}{c}{\textbf{Without record 232}} \\
+\textbf{Method} & \textbf{Reported} & \textbf{Original} & \textbf{Strict} & \textbf{Δ [95\% CI]} & \textbf{Records} & \textbf{p} & \textbf{Original} & \textbf{Strict} & \textbf{p} \\
+\hline
+Mondéjar-Guerra 2019 & 0.607 & 0.607ᵃ & 0.551 & −0.068 [−0.15, 0.01] & 6 / 10 & 0.15 & 0.289 & 0.189 & 0.11 \\
+Saenz-Cogollo 2020 & 0.731 & 0.730 & 0.642 & −0.087 [−0.16, −0.02] & 5 / 6 & 0.64 & 0.318 & 0.204 & 0.70 \\
+Zhang 2021 & 0.844 & 0.729 & 0.633 & −0.097 [−0.39, −0.003] & 0 / 10 & 0.006 & 0.351 & 0.083 & 0.012 \\
+This work, XGBoost & & & 0.204 & & & & & 0.294 & \\
+\hline
+\end{tabular}
+\end{adjustbox}
+\\[2pt]\parbox{0.95\linewidth}{\footnotesize ᵃ With Mondéjar-Guerra's own labels (e, j → S), as in their paper; 0.619 with AAMI labels.}
+\end{table*}
+
+\textbf{The strict protocol lowers every method.} Pooled S-F1 drops by 0.07–0.10 on full DS2 and by 0.10–0.27 without record 232, where all three methods fall to 0.08–0.20. For Zhang 2021 the drop is consistent across records (worse on 10 of 10 records that changed; Holm p = 0.006), mostly from causal RR normalisation. For Mondéjar-Guerra and Saenz-Cogollo the S-F1 drop is not consistent across records (p ≥ 0.15): it sits in the larger records. Their macro-F1, however, drops on most records (Saenz-Cogollo: worse on 18 records and better on 3, Δ −0.095 [−0.12, −0.03], p = 0.003; Mondéjar-Guerra: worse on 17 and better on 5, −0.081 [−0.12, −0.02], p = 0.086, and p = 0.038 without 232). The largest single factor for the two feature-based methods is choosing the configuration on DS2 (Mondéjar-Guerra: ensemble members; Saenz-Cogollo: number of features).
+
+\textbf{Methods under the same strict protocol.} Per record, the published methods are not clearly better than our XGBoost (Fig.~\ref{fig:14}). XGBoost's pooled S-F1 is 0.35–0.44 below each of them, but this gap rests on record 232: XGBoost scores 0.07 on 232 against 0.78–0.89, and removing 232 alone reverses the sign of every difference (Fig.~\ref{fig:15}). On the other 15 records with S beats XGBoost is better on 9 to 13 and worse on 1 to 6. After Holm correction, no pooled difference between XGBoost and a published method is significant on full DS2 (p = 0.12–0.53); without 232, XGBoost is better than Zhang 2021 (Δ −0.211 for Zhang, p = 0.021) and not distinguishable from the other two (p = 0.06 and 0.48). With 22 records and one record holding 75\% of S beats, these tests have little power, so ``not significant'' means ``not distinguishable on DS2'', not ``equivalent''.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/Fig14_per_record_S_F1.png}
+\caption{S-F1 per DS2 record (records with at least one S beat; n = number of S beats), for each published method under its original and the strict protocol, and our XGBoost. The de Chazal columns are a failed reproduction, shown for completeness only.}
+\label{fig:14}
+\end{figure}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/Fig15_delta_S_F1_forest.png}
+\caption{Paired differences in pooled S-F1 (A − B) with 95\% record-bootstrap CIs, on full DS2 (left) and without record 232 (right). Top: protocol effect (strict − original). Bottom: methods under the strict protocol. Filled markers: Wilcoxon signed-rank on per-record S-F1 significant after Holm correction.}
+\label{fig:15}
+\end{figure*}
 
 \subsection{Why the F1 Is Low: Patient Shift}
 \label{sec:4.6}
@@ -1152,7 +1204,7 @@ A practical protocol follows: ask an expert to label about 25 beats chosen at ra
 \subsection{Reading Published DS2 Results}
 \label{sec:5.4}
 
-Our S-F1 on DS2 is low (0.204) and agrees with an independent XGBoost result (0.199) \cite{alforja2026}. Many published values are higher (median about 0.52). Our v2 analysis shows one way a large difference can arise: a reasonable per-patient RR normalisation, chosen after seeing DS2, raises S-F1 by almost 0.4, almost entirely through record 232, which holds 75\% of DS2's S beats. We do not claim that any published result was obtained this way. We recommend that DS2 results be reported with and without record 232, with patient-level CIs, and with the rule used to choose the configuration.
+Our S-F1 on DS2 is low (0.204) and agrees with an independent XGBoost result (0.199) \cite{alforja2026}. Many published values are higher (median about 0.52). Our v2 analysis shows one way a large difference can arise: a reasonable per-patient RR normalisation, chosen after seeing DS2, raises S-F1 by almost 0.4, almost entirely through record 232, which holds 75\% of DS2's S beats. We do not claim that any published result was obtained this way. We recommend that DS2 results be reported with and without record 232, with patient-level CIs, and with the rule used to choose the configuration, and paired per-record tests when methods are compared. Re-running three published methods confirms this on their own code: our strict protocol costs each 0.07–0.10 S-F1, and without record 232 all three fall to 0.08–0.20, at or below our XGBoost (0.29) (Section~\ref{sec:4.5.1}).
 
 \subsection{Limitations}
 \label{sec:5.5}
@@ -1167,6 +1219,7 @@ Our S-F1 on DS2 is low (0.204) and agrees with an independent XGBoost result (0.
 \item \textbf{Calibration on inner models.} Temperature and threshold are fitted on models trained on 80\% of the training subjects and applied to the model trained on all of them.
 \item \textbf{Whole-record signal scaling.} Each record is normalised by its own median and IQR, which uses the test segment in the chronological experiments.
 \item \textbf{Literature comparison.} Protocol notes are limited to what each paper states.
+\item \textbf{Re-run methods.} Only three published methods were re-run, one of them (Zhang 2021) from our own re-implementation, which falls short of the reported S-F1 (0.73 vs 0.84). Our de Chazal 2004 re-implementation failed and is not used. With 22 DS2 records the paired tests have low power.
 \end{enumerate}
 
 \section{Conclusions}
@@ -1184,7 +1237,7 @@ On MIT-BIH, feature-based models evaluated on unseen patients reach high accurac
 Future work: causal features for real-time use, automatic R-peak detection, more databases with F beats, and labelling rules that run while the recording is being made.
 
 \section*{Data and Code Availability}
-Code, notebooks (06–21) and result files: \url{https://github.com/hmdsahed/mit-bih-ecg-class-imbalance}. Run log: \path{docs/EXPERIMENT_LOG.md}.
+Code, notebooks (06–25) and result files: \url{https://github.com/hmdsahed/mit-bih-ecg-class-imbalance}. Run log: \path{docs/EXPERIMENT_LOG.md}.
 
 ---
 
