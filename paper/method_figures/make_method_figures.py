@@ -341,6 +341,7 @@ def fig_architecture(raw, out):
     iS = np.flatnonzero(np.isin(sym232, ["A"]) & (s232 > 60 * FS))[0]
     iN = np.flatnonzero(np.isin(sym232, ["R"]) & (s232 > 60 * FS))[0]
     ax.text(0.115, 0.86, "Sample", ha="center", fontsize=9)
+    ax.text(0.115, 0.55, "x axis: samples from the R peak", ha="center", va="top", fontsize=5.8, color="0.3")
     ax.add_patch(Rectangle((0.025, 0.565), 0.18, 0.28, fc="none", ec="k", ls=(0, (4, 3)), lw=1.0))
     ax.plot([0.025, 0.205], [0.705, 0.705], c="k", ls=(0, (4, 3)), lw=1.0)
     for k, (idx, lab, col) in enumerate(((iN, "N beat", C_N), (iS, "S beat", C_S))):
@@ -356,7 +357,7 @@ def fig_architecture(raw, out):
             a.spines[sp].set_visible(False)
         a.text(-95, w.max(), lab, fontsize=6.5, color=col, va="top", weight="bold")
     ax.text(0.03, 0.7, "", fontsize=6)
-    ax.text(0.012, 0.705, "MLII window, 250 samples (0.69 s); x = samples from R peak", rotation=90, ha="center", va="center", fontsize=6.2)
+    ax.text(0.012, 0.705, "MLII, 250 samples (0.69 s)", rotation=90, ha="center", va="center", fontsize=6.2)
 
     arrow(ax, (0.205, 0.705), (0.25, 0.705), lw=1.2)
     ax.text(0.2275, 0.72, "Input", ha="center", fontsize=8)
@@ -374,7 +375,7 @@ def fig_architecture(raw, out):
     ]
     x = 0.255
     geo = []
-    gaps = [0.034, 0.003, 0.03, 0.003, 0.026, 0.003, 0.03, 0.003, 0.0]
+    gaps = [0.05, 0.003, 0.03, 0.003, 0.026, 0.003, 0.03, 0.003, 0.0]
     for (lab, L, C, kind), g in zip(layers, gaps):
         fc, ec = (C_DOWN, E_DOWN) if kind == "down" else (C_CONV, E_CONV)
         wthk = 0.008 + 0.00005 * C
@@ -382,8 +383,8 @@ def fig_architecture(raw, out):
         geo.append(b)
         x = b["right"] + g + (0.6 * C * D if g > 0.01 else 0.0)
     pairs = [(1, 2), (3, 4), (5, 6), (7, 8)]
-    names = ["ResBlock 1\n32 ch, L 125", "ResBlock 2\n64 ch, L 63", "ResBlock 3\n64 ch, L 63",
-             "ResBlock 4\n128 ch, L 32"]
+    names = ["ResBlock 1\nstride 1\n32 ch, L 125", "ResBlock 2\nstride 2\n64 ch, L 63", "ResBlock 3\nstride 1\n64 ch, L 63",
+             "ResBlock 4\nstride 2\n128 ch, L 32"]
     ylab = yc - 125 * S / 2 - 0.012
     for (i, j), nm in zip(pairs, names):
         x0 = geo[i]["xc"]
@@ -394,7 +395,7 @@ def fig_architecture(raw, out):
                                     connectionstyle="arc3,rad=-0.5", shrinkA=0, shrinkB=0), zorder=6)
         ax.text((geo[i]["left"] + geo[j]["back_right"]) / 2, ylab, nm, ha="center", va="top",
                 fontsize=5.8, linespacing=1.15)
-    ax.text(geo[0]["xc"] + 0.008, ylab, "Stem\nk 15, s 2\n32 ch, L 125", ha="center", va="top",
+    ax.text(geo[0]["xc"] + 0.008, ylab, "Stem, k 15\nstride 2\n32 ch, L 125", ha="center", va="top",
             fontsize=5.8, linespacing=1.15)
     ax.text(0.45, 0.875, "1D ResNet (CNN branch); residual block = two Conv1d (k 7) + identity / 1\u00d71 skip",
             ha="center", fontsize=7, color="0.25", style="italic")
@@ -410,7 +411,7 @@ def fig_architecture(raw, out):
     # RR branch (below) ---------------------------------------------------------
     ry = 0.455
     rr_in = block3d(ax, 0.37, ry, 0.024, 0.06, 0.008, C_RR, E_RR)
-    ax.text(rr_in["xc"] + 0.004, rr_in["back_top"] + 0.008, "5 RR\nratios", ha="center", va="bottom", fontsize=6.3)
+    ax.text(rr_in["xc"] + 0.004, rr_in["back_top"] + 0.008, "5 RR\nratios\n(causal)", ha="center", va="bottom", fontsize=6.3)
     f1 = block3d(ax, 0.43, ry, 0.012, 0.05, 0.010, C_FC, E_FC)
     f2 = block3d(ax, 0.47, ry, 0.012, 0.05, 0.010, C_FC, E_FC)
     arrow(ax, (rr_in["back_right"] + 0.002, ry), (0.43, ry), lw=0.8)
@@ -442,7 +443,7 @@ def fig_architecture(raw, out):
     ax.text(0.92, 0.45, "", fontsize=6)
 
     # training note
-    ax.text(0.64, 0.43, "AdamW, early stopping on\nheld-out DS1 patients' macro-F1\n3 seeds × 4 folds, ensembled",
+    ax.text(0.64, 0.43, "AdamW, early stopping on\nheld-out DS1 patients' macro-F1\n3 seeds × 4 DS1 folds = 12 models,\nprobabilities averaged",
             ha="center", va="center", fontsize=6.2, color="0.3", style="italic", linespacing=1.3)
 
     # zoom lines from RR input to inset ------------------------------------------
@@ -506,7 +507,7 @@ def fig_architecture(raw, out):
     arrow(ax, (0.43, 0.19), (0.455, 0.19), lw=1.0)
 
     # right: global vs causal averages on a timeline
-    ax.text(0.81, 0.30, r"Patient average $\overline{RR}$", ha="center", fontsize=8, weight="bold")
+    ax.text(0.81, 0.30, r"Patient average $\overline{RR}$: causal", ha="center", fontsize=8, weight="bold")
     # schematic timeline (the data version is Fig. M1b)
     x0, x1, T = 0.665, 0.95, 30.0
     X = lambda m: x0 + (x1 - x0) * m / T
@@ -519,10 +520,11 @@ def fig_architecture(raw, out):
     ax.text((x0 + x1) / 2, yax - 0.035, "time in recording (min)", ha="center", va="top", fontsize=6.3)
     ax.plot([X(tb)] * 2, [yax, 0.255], c="k", lw=0.8)
     ax.text(X(tb), 0.262, "beat $t$", ha="center", va="bottom", fontsize=6.5)
-    ax.add_patch(Rectangle((X(0), 0.19), X(T) - X(0), 0.03, fc="#E6E6E6", ec=C_GLOBAL, lw=0.8, zorder=5))
-    ax.text(X(0) + 0.006, 0.205, "global: whole recording (past + future)", va="center", fontsize=6.3, color="0.2", zorder=6)
-    ax.add_patch(Rectangle((X(tb - 5), 0.12), X(tb) - X(tb - 5), 0.03, fc="#BFE3DF", ec=C_CAUSAL, lw=1.0, zorder=5))
-    ax.text(X(tb) + 0.006, 0.135, "causal: last 5 min only", va="center", fontsize=6.3, color=C_CAUSAL, weight="bold")
+    ax.add_patch(Rectangle((X(0), 0.19), X(T) - X(0), 0.03, fc="#F2F2F2", ec=C_GLOBAL, lw=0.8, ls=(0, (3, 2)), hatch="////", zorder=5))
+    ax.text(X(0) + 0.006, 0.205, "global (literature, NOT used): whole recording", va="center", fontsize=6.3, color="0.35", zorder=6,
+            bbox=dict(boxstyle="round,pad=0.1", fc="white", ec="none"))
+    ax.add_patch(Rectangle((X(tb - 5), 0.12), X(tb) - X(tb - 5), 0.03, fc="#BFE3DF", ec=C_CAUSAL, lw=1.4, zorder=5))
+    ax.text(X(tb) + 0.006, 0.135, "used by this model:\ncausal, last 5 min only", va="center", fontsize=6.3, color=C_CAUSAL, weight="bold")
     ax.text((x0 + x1) / 2, 0.168, r"$\overline{RR}$ = mean RR inside the window", ha="center", va="center",
             fontsize=6.3, color="0.3", zorder=6, bbox=dict(boxstyle="round,pad=0.1", fc="white", ec="none"))
     arrow(ax, (0.63, 0.19), (0.605, 0.19), lw=1.0)
