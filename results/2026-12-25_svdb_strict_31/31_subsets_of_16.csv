@@ -1,0 +1,8 @@
+pair,16,30,50,all 73: Holm p
+Mondéjar strict vs Saenz strict,0.1642,0.5666,0.9792,0.00011149084034137695
+Mondéjar strict vs Zhang strict,0.2238,0.7124,0.9978,1.7205106953127807e-05
+"Ours, CNN vs Mondéjar strict",0.003,0.0014,0.0,0.7407208326349345
+"Ours, CNN vs Saenz strict",0.0618,0.2978,0.7738,0.002370250678455185
+"Ours, CNN vs Zhang strict",0.2284,0.787,0.9998,4.11205513839441e-06
+Saenz strict vs Zhang strict,0.06,0.1504,0.321,0.026930231216659994
+average number of significant pairs (of 6),0.7412,2.5156,4.0716,

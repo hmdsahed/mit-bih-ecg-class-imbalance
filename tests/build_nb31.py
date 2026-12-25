@@ -28,7 +28,7 @@ md("""
 
 **Limits known in advance.** SVDB is sampled at 128 Hz (MIT-BIH: 360 Hz), and its two leads are only called ECG1 and ECG2. We use ECG1 in place of MLII for every method.
 
-**How to run.** *Run all* takes about 2 minutes: it reads the saved predictions. Set `RECOMPUTE = True` to download the data and run the models again (training included if `cache_nb27/` is empty, 1 to 2 hours on a CPU).
+**How to run.** *Run all* takes under a minute: it reads the saved predictions. Set `RECOMPUTE = True` to download the data and run the models again (training included if `cache_nb27/` is empty, about 1.5 hours on a 4-core CPU).
 """)
 
 md("## 1. Setup")
@@ -455,6 +455,17 @@ json.dump({"notebook": "31_svdb_external_strict", "svdb_counts": {k: int(v) for 
            "records_with_S": int(has.sum()), "pairs_significant": {db: int((PRIMARY.loc[PRIMARY["db"] == db, "p_holm"] < 0.05).sum()) for db in ("SVDB", "DS2")},
            "possible_duplicates_removed": sorted(drop_same)}, open(OUT / "31_run_summary.json", "w"), indent=2)
 print("saved to", OUT)
+""")
+
+md("""
+## 11. What to take from this
+
+* **With S beats from many patients, the test separates the methods:** 5 of 6 pairs differ on SVDB, 2 of 6 on DS2 with the same models. No single record changes pooled S-F1 by more than 0.04 (DS2: 0.20 to 0.55).
+* **Safe to claim** (significant in every check of section 7): Mondéjar better than Saenz, CNN better than Saenz, CNN better than Zhang.
+* **Not safe:** Mondéjar vs Zhang and Saenz vs Zhang change with the Zhang training seed. CNN vs Mondéjar: no difference found.
+* **The pooled order turns around:** Saenz and Zhang are first on DS2 and last on SVDB. This comparison was not in the plan.
+* **S-F1 is low for everyone (0.15 to 0.45)**, and 128 Hz is not the reason: DS2 at 128 Hz gives the same scores. Different leads may be one.
+* **CNN and Zhang rank S beats well inside a record (median PR-AUC 0.80), but miss most of them.** Part of the problem is the decision threshold, not the ranking.
 """)
 
 nb = nbf.v4.new_notebook(cells=cells, metadata={"kernelspec": {"name": "python3", "display_name": "Python 3", "language": "python"}, "language_info": {"name": "python"}})
