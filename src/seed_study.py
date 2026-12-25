@@ -118,11 +118,49 @@ def _one(args):
     return name(job), res["secs"]
 
 
+def collect(models_dir, out_dir):
+    """Saved models -> two small files for notebook 33: DS2 probabilities per seed, and one row per trained model."""
+    from .repro import zhang as ZH
+    from . import strict_models as SM
+    missing = [name(j) for j in jobs() if not (Path(models_dir) / f"{name(j)}.npz").exists()]
+    assert not missing, f"not trained yet: {missing}"
+    D, _, yz = zhang_data()
+    rz = D["record"].to_numpy().astype(str)
+    c1, c2 = (SM.cnn_data([r for r in cfg.RECORDS if str(r) in s], cfg.RAW_DIR)[:3] for s in (DS1, DS2))
+    te = np.isin(rz, DS2)
+    beats = {"zhang": pd.DataFrame({"record": rz[te], "sample": D["sample"].to_numpy()[te], "y": yz[te]}),
+             "cnn": pd.DataFrame({"record": c2[0].astype(str), "sample": c2[1], "y": c2[2]})}
+    P, runs = {}, []
+    for job in jobs():
+        arm, seed, fold = job
+        with np.load(Path(models_dir) / f"{name(job)}.npz") as f:
+            r = {k: f[k] for k in f.files}
+        yv = (c1[2] if arm == "cnn" else yz)[r["va"]]
+        t, p = yv == 1, r["P_va"].argmax(1) == 1
+        runs.append({"model": name(job), "arm": arm, "seed": seed, "fold": fold, "epochs": len(r["hist"]) if "hist" in r else np.nan,
+                     "best_epoch": int(r["hist"].argmin()) if "hist" in r else int(r["best_ep"]), "best_val": float(r["best_val"]),
+                     "val_S_beats": int(t.sum()), "val_S_F1": 2 * (t & p).sum() / max(1, t.sum() + p.sum()), "minutes": float(r["secs"]) / 60})
+        P.setdefault((arm, seed), []).append(r["P_ds2"])
+    P = {f"{a}_s{s:02d}": np.mean(x, 0).astype(np.float32) for (a, s), x in P.items()}
+    Path(out_dir).mkdir(parents=True, exist_ok=True)
+    for k, b in beats.items():
+        for run, x in P.items():
+            if run.startswith(k):
+                assert len(x) == len(b)
+                for i, c in enumerate(cfg.CLASSES):
+                    b[f"{run}_{c}"] = x[:, i]
+        b.to_parquet(Path(out_dir) / f"33_probs_DS2_{k}.parquet", index=False, compression="zstd")
+    pd.DataFrame(runs).to_csv(Path(out_dir) / "33_training_runs.csv", index=False)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
     ap.add_argument("--workers", type=int, default=os.cpu_count())
+    ap.add_argument("--collect", metavar="RESULTS_DIR", help="no training: write the input files of notebook 33")
     a = ap.parse_args()
+    if a.collect:
+        return collect(a.out, a.collect)
     Path(a.out).mkdir(parents=True, exist_ok=True)
     todo = [j for j in jobs() if not (Path(a.out) / f"{name(j)}.npz").exists()]
     print(f"{len(todo)} of {len(jobs())} models to train", flush=True)
