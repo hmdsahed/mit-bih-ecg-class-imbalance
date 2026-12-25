@@ -224,6 +224,26 @@ PRIM["significant"] = PRIM["p_holm"] < 0.05
 PRIM.to_csv(OUT / "32_primary_analysis.csv", index=False)
 show(PRIM)
 """)
+md("""
+**V-F1 and macro-F1 (exploratory).** Same test and same 6 pairs, Holm over 6 within each metric and record set. As in notebook 25: a record counts for V-F1 if it has V beats; its macro-F1 is the mean F1 over the classes it contains, so all 22 records count.
+""")
+code("""
+tester = T.PairedTester(len(DS2), 10_000, 20_000, 20261217)             # as notebooks 25 and 29
+rows = []
+for cnn in ("CNN (nb23)", "CNN (nb27)"):
+    for s, m in (("DS2", np.ones(22, bool)), ("DS2 without 232", no232)):
+        for a, b in pairs_of(M4(cnn)):
+            for r in tester.test(DS[a], DS[b], m, a, b):
+                rows.append({"family": f"methods (6), {cnn}", "set": s, "metric": r["metric"], "A": a, "B": b, "pooled A": r["A_value"], "pooled B": r["B_value"], "pooled difference": r["delta"],
+                             "ci_low": r["ci_low"], "ci_high": r["ci_high"], "A better/worse/same": f"{r['records_A_better']}/{r['records_B_better']}/{r['records_tied']}", "p": r["p_wilcoxon"]})
+VM = pd.DataFrame(rows)
+VM["p_holm"] = VM.groupby(["family", "set", "metric"])["p"].transform(lambda x: T.holm(x))
+s1 = VM[(VM["metric"] == "S_F1") & (VM["set"] == "DS2")]
+assert np.allclose(s1["p_holm"], PRIM[(PRIM["set"] == "DS2") & PRIM["family"].str.startswith("methods")]["p_holm"]), "S-F1 must equal the primary table"
+VM = VM[VM["metric"] != "S_F1"]
+VM.to_csv(OUT / "32_V_and_macro_F1.csv", index=False)
+show(VM)
+""")
 code("""
 # Smallest per-record difference found with 80% power, for this family of 6 (method of notebook 30)
 N_SIM, rng = 20_000, np.random.default_rng(SEED)

@@ -47,6 +47,28 @@ Per-record S-F1, all records with S beats, Wilcoxon, the 6 pairs of the 4 strict
 
 So it is 2 of 6 on DS2 and 5 of 6 on SVDB, with either CNN. With this family DS2 can detect a difference of 0.19 to 0.43 (80% power, first Holm step), SVDB 0.10 to 0.17. The report's 0.20 to 0.47 was for 10 pairs.
 
+## V-F1 and macro-F1, same 6 pairs (exploratory)
+
+Wilcoxon per record, Holm over 6 within each metric and record set. Raw p for the pairs without a CNN equal notebook 25. Holm p:
+
+| Pair | V-F1, full / no 232 | macro-F1, full / no 232 |
+|---|---|---|
+| **CNN of notebook 23** | | |
+| Mondéjar vs Saenz | 0.25 / 0.25 | 0.59 / 0.27 |
+| Mondéjar vs Zhang | 1.00 / 1.00 | 1.00 / 1.00 |
+| Mondéjar vs CNN | 1.00 / 1.00 | 1.00 / 1.00 |
+| Saenz vs Zhang | 0.47 / 0.47 | 1.00 / 1.00 |
+| Saenz vs CNN | 0.54 / 0.54 | 0.12 / 0.17 |
+| Zhang vs CNN | 1.00 / 1.00 | 0.41 / 0.49 |
+| **CNN of notebook 27** (other pairs as above) | | |
+| Mondéjar vs CNN | 1.00 / 1.00 | 1.00 / 1.00 |
+| Saenz vs CNN | 0.48 / 0.48 | **0.045** / 0.055 |
+| Zhang vs CNN | 1.00 / 1.00 | 0.18 / 0.27 |
+
+* With the CNN of notebook 23, no pair differs in V-F1 or macro-F1.
+* With the CNN of notebook 27, one pair does: its macro-F1 is higher than Saenz's on 18 of 22 records, although its pooled macro-F1 is lower (0.568 against 0.617). Without record 232 it is just not significant. So this result depends on the training run.
+* Pooled differences, CIs and record counts: `32_V_and_macro_F1.csv`.
+
 ## Mixed model
 
 Logistic model with a random effect per record and method (`src/glmm.py`), for detection (records with S beats) and false alarms (all records, also those without S beats). The p-values were checked by swapping the methods within records. All conclusions above hold with both p-values; for pairs with Zhang the model's p-value is somewhat too small.
