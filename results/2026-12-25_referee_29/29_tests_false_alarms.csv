@@ -1,0 +1,77 @@
+measure,family,set,A,B,"median value, A","median value, B",A lower/higher,p,p_holm
+false S alarms/h,protocol,full,Mondéjar strict,Mondéjar original,104.67692307692307,39.87692307692308,3/19,0.00063,0.0018900000000000002
+false S alarms/h,protocol,full,Saenz strict,Saenz original,20.935384615384613,6.978461538461538,6/14,0.03495,0.03495
+false S alarms/h,protocol,full,Zhang strict,Zhang original,0.0,0.9969230769230769,8/1,0.01171875,0.0234375
+false S alarms/h,protocol,no 232,Mondéjar strict,Mondéjar original,73.77230769230769,39.87692307692308,2/19,8.5e-05,0.000255
+false S alarms/h,protocol,no 232,Saenz strict,Saenz original,21.932307692307692,5.981538461538461,5/14,0.018885,0.0234375
+false S alarms/h,protocol,no 232,Zhang strict,Zhang original,0.0,0.0,8/1,0.01171875,0.0234375
+false S alarms/h,"methods, 6 pairs",full,Mondéjar strict,Saenz strict,104.67692307692307,20.935384615384613,4/18,0.002525,0.007575
+false S alarms/h,"methods, 6 pairs",full,Mondéjar strict,Zhang strict,104.67692307692307,0.0,0/22,0.0,0.0
+false S alarms/h,"methods, 6 pairs",full,Mondéjar strict,CNN,104.67692307692307,10.966153846153846,4/18,0.039125,0.07825
+false S alarms/h,"methods, 6 pairs",full,Saenz strict,Zhang strict,20.935384615384613,0.0,1/18,6e-05,0.00030000000000000003
+false S alarms/h,"methods, 6 pairs",full,Saenz strict,CNN,20.935384615384613,10.966153846153846,9/10,0.613985,0.613985
+false S alarms/h,"methods, 6 pairs",full,Zhang strict,CNN,0.0,10.966153846153846,15/1,0.0001220703125,0.00048828125
+false S alarms/h,"methods, 6 pairs",no 232,Mondéjar strict,Saenz strict,73.77230769230769,21.932307692307692,4/17,0.00449,0.01347
+false S alarms/h,"methods, 6 pairs",no 232,Mondéjar strict,Zhang strict,73.77230769230769,0.0,0/21,0.0,0.0
+false S alarms/h,"methods, 6 pairs",no 232,Mondéjar strict,CNN,73.77230769230769,11.963076923076922,4/17,0.065255,0.13051
+false S alarms/h,"methods, 6 pairs",no 232,Saenz strict,Zhang strict,21.932307692307692,0.0,1/17,6e-05,0.00030000000000000003
+false S alarms/h,"methods, 6 pairs",no 232,Saenz strict,CNN,21.932307692307692,11.963076923076922,9/9,0.487715,0.487715
+false S alarms/h,"methods, 6 pairs",no 232,Zhang strict,CNN,0.0,11.963076923076922,15/0,6.103515625e-05,0.00030000000000000003
+false S alarms/h,"methods, 10 pairs",full,Mondéjar strict,Saenz strict,104.67692307692307,20.935384615384613,4/18,0.002525,0.01515
+false S alarms/h,"methods, 10 pairs",full,Mondéjar strict,Zhang strict,104.67692307692307,0.0,0/22,0.0,0.0
+false S alarms/h,"methods, 10 pairs",full,Mondéjar strict,CNN,104.67692307692307,10.966153846153846,4/18,0.039125,0.1565
+false S alarms/h,"methods, 10 pairs",full,Mondéjar strict,XGBoost,104.67692307692307,20.935384615384613,4/18,0.015145,0.075725
+false S alarms/h,"methods, 10 pairs",full,Saenz strict,Zhang strict,20.935384615384613,0.0,1/18,6e-05,0.00054
+false S alarms/h,"methods, 10 pairs",full,Saenz strict,CNN,20.935384615384613,10.966153846153846,9/10,0.613985,0.95454
+false S alarms/h,"methods, 10 pairs",full,Saenz strict,XGBoost,20.935384615384613,20.935384615384613,12/9,0.47727,0.95454
+false S alarms/h,"methods, 10 pairs",full,Zhang strict,CNN,0.0,10.966153846153846,15/1,0.0001220703125,0.0009765625
+false S alarms/h,"methods, 10 pairs",full,Zhang strict,XGBoost,0.0,20.935384615384613,16/2,0.00017,0.00119
+false S alarms/h,"methods, 10 pairs",full,CNN,XGBoost,10.966153846153846,20.935384615384613,8/9,0.28462,0.85386
+false S alarms/h,"methods, 10 pairs",no 232,Mondéjar strict,Saenz strict,73.77230769230769,21.932307692307692,4/17,0.00449,0.02694
+false S alarms/h,"methods, 10 pairs",no 232,Mondéjar strict,Zhang strict,73.77230769230769,0.0,0/21,0.0,0.0
+false S alarms/h,"methods, 10 pairs",no 232,Mondéjar strict,CNN,73.77230769230769,11.963076923076922,4/17,0.065255,0.26102
+false S alarms/h,"methods, 10 pairs",no 232,Mondéjar strict,XGBoost,73.77230769230769,29.907692307692308,4/17,0.028345,0.141725
+false S alarms/h,"methods, 10 pairs",no 232,Saenz strict,Zhang strict,21.932307692307692,0.0,1/17,6e-05,0.00054
+false S alarms/h,"methods, 10 pairs",no 232,Saenz strict,CNN,21.932307692307692,11.963076923076922,9/9,0.487715,0.85386
+false S alarms/h,"methods, 10 pairs",no 232,Saenz strict,XGBoost,21.932307692307692,29.907692307692308,12/8,0.39243,0.85386
+false S alarms/h,"methods, 10 pairs",no 232,Zhang strict,CNN,0.0,11.963076923076922,15/0,6.103515625e-05,0.00054
+false S alarms/h,"methods, 10 pairs",no 232,Zhang strict,XGBoost,0.0,29.907692307692308,16/1,0.000195,0.001365
+false S alarms/h,"methods, 10 pairs",no 232,CNN,XGBoost,11.963076923076922,29.907692307692308,8/9,0.28462,0.85386
+S errors/1000,protocol,full,Mondéjar strict,Mondéjar original,21.898056113205698,9.101455063613443,2/19,0.001025,0.0030750000000000005
+S errors/1000,protocol,full,Saenz strict,Saenz original,9.892856088706107,3.296165304968928,5/15,0.013785,0.02757
+S errors/1000,protocol,full,Zhang strict,Zhang original,2.8106450155254765,4.102672232323695,6/7,0.892578125,0.892578125
+S errors/1000,protocol,no 232,Mondéjar strict,Mondéjar original,21.642266072565246,8.853474988933156,1/19,4e-05,0.00012000000000000002
+S errors/1000,protocol,no 232,Saenz strict,Saenz original,9.22874093605801,3.1826861871419476,5/14,0.02627,0.05254
+S errors/1000,protocol,no 232,Zhang strict,Zhang original,2.2749431264218396,3.2959789057350033,6/6,0.5185546875,0.5185546875
+S errors/1000,"methods, 6 pairs",full,Mondéjar strict,Saenz strict,21.898056113205698,9.892856088706107,4/18,0.006775,0.033875
+S errors/1000,"methods, 6 pairs",full,Mondéjar strict,Zhang strict,21.898056113205698,2.8106450155254765,3/19,0.000645,0.0038699999999999997
+S errors/1000,"methods, 6 pairs",full,Mondéjar strict,CNN,21.898056113205698,11.752004805945962,5/17,0.1557,0.3114
+S errors/1000,"methods, 6 pairs",full,Saenz strict,Zhang strict,9.892856088706107,2.8106450155254765,4/17,0.015675,0.0627
+S errors/1000,"methods, 6 pairs",full,Saenz strict,CNN,9.892856088706107,11.752004805945962,9/12,0.585095,0.585095
+S errors/1000,"methods, 6 pairs",full,Zhang strict,CNN,2.8106450155254765,11.752004805945962,12/7,0.03308,0.09924
+S errors/1000,"methods, 6 pairs",no 232,Mondéjar strict,Saenz strict,21.642266072565246,9.22874093605801,4/17,0.010795,0.04318
+S errors/1000,"methods, 6 pairs",no 232,Mondéjar strict,Zhang strict,21.642266072565246,2.2749431264218396,2/19,2.5e-05,0.00015000000000000001
+S errors/1000,"methods, 6 pairs",no 232,Mondéjar strict,CNN,21.642266072565246,11.153846153846153,4/17,0.065045,0.13009
+S errors/1000,"methods, 6 pairs",no 232,Saenz strict,Zhang strict,9.22874093605801,2.2749431264218396,3/17,0.002055,0.010275
+S errors/1000,"methods, 6 pairs",no 232,Saenz strict,CNN,9.22874093605801,11.153846153846153,8/12,0.83936,0.83936
+S errors/1000,"methods, 6 pairs",no 232,Zhang strict,CNN,2.2749431264218396,11.153846153846153,12/6,0.011695,0.04318
+S errors/1000,"methods, 10 pairs",full,Mondéjar strict,Saenz strict,21.898056113205698,9.892856088706107,4/18,0.006775,0.060975
+S errors/1000,"methods, 10 pairs",full,Mondéjar strict,Zhang strict,21.898056113205698,2.8106450155254765,3/19,0.000645,0.006449999999999999
+S errors/1000,"methods, 10 pairs",full,Mondéjar strict,CNN,21.898056113205698,11.752004805945962,5/17,0.1557,0.6228
+S errors/1000,"methods, 10 pairs",full,Mondéjar strict,XGBoost,21.898056113205698,8.334448160535118,6/16,0.10461,0.52305
+S errors/1000,"methods, 10 pairs",full,Saenz strict,Zhang strict,9.892856088706107,2.8106450155254765,4/17,0.015675,0.10972500000000002
+S errors/1000,"methods, 10 pairs",full,Saenz strict,CNN,9.892856088706107,11.752004805945962,9/12,0.585095,1.0
+S errors/1000,"methods, 10 pairs",full,Saenz strict,XGBoost,9.892856088706107,8.334448160535118,11/11,0.79923,1.0
+S errors/1000,"methods, 10 pairs",full,Zhang strict,CNN,2.8106450155254765,11.752004805945962,12/7,0.03308,0.19848
+S errors/1000,"methods, 10 pairs",full,Zhang strict,XGBoost,2.8106450155254765,8.334448160535118,15/6,0.007385,0.060975
+S errors/1000,"methods, 10 pairs",full,CNN,XGBoost,11.752004805945962,8.334448160535118,9/10,0.567605,1.0
+S errors/1000,"methods, 10 pairs",no 232,Mondéjar strict,Saenz strict,21.642266072565246,9.22874093605801,4/17,0.010795,0.08636
+S errors/1000,"methods, 10 pairs",no 232,Mondéjar strict,Zhang strict,21.642266072565246,2.2749431264218396,2/19,2.5e-05,0.00025
+S errors/1000,"methods, 10 pairs",no 232,Mondéjar strict,CNN,21.642266072565246,11.153846153846153,4/17,0.065045,0.26018
+S errors/1000,"methods, 10 pairs",no 232,Mondéjar strict,XGBoost,21.642266072565246,8.307692307692308,5/16,0.0318,0.159
+S errors/1000,"methods, 10 pairs",no 232,Saenz strict,Zhang strict,9.22874093605801,2.2749431264218396,3/17,0.002055,0.018495
+S errors/1000,"methods, 10 pairs",no 232,Saenz strict,CNN,9.22874093605801,11.153846153846153,8/12,0.83936,1.0
+S errors/1000,"methods, 10 pairs",no 232,Saenz strict,XGBoost,9.22874093605801,8.307692307692308,10/11,0.94551,1.0
+S errors/1000,"methods, 10 pairs",no 232,Zhang strict,CNN,2.2749431264218396,11.153846153846153,12/6,0.011695,0.08636
+S errors/1000,"methods, 10 pairs",no 232,Zhang strict,XGBoost,2.2749431264218396,8.307692307692308,14/6,0.014005,0.08636
+S errors/1000,"methods, 10 pairs",no 232,CNN,XGBoost,11.153846153846153,8.307692307692308,8/10,0.30279,0.90837
