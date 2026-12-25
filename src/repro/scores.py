@@ -8,6 +8,7 @@ Writes results/<date>_referee_29/29_scores_DS2.parquet: one row per DS2 beat,
   pS_<name>    score of class S (NaN = the method has no prediction for this beat)
   pred_<name>  predicted class
 Every predicted class is checked against the per-beat predictions the paper uses.
+Use xgboost 3.4.1 (as notebook 15); with 3.5.0 the XGBoost refit differs more from the paper.
 """
 import hashlib
 import json
