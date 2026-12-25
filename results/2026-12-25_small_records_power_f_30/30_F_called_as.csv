@@ -1,0 +1,17 @@
+method,F beats from,called N,called S,called V,called F
+Mondéjar original,213,243,0,72,47
+Mondéjar original,other records,14,2,10,0
+Mondéjar strict,213,331,1,4,26
+Mondéjar strict,other records,13,0,12,1
+Saenz original,213,251,0,54,57
+Saenz original,other records,22,1,3,0
+Saenz strict,213,345,0,9,8
+Saenz strict,other records,23,0,3,0
+Zhang original,213,357,0,5,0
+Zhang original,other records,23,0,3,0
+Zhang strict,213,360,0,2,0
+Zhang strict,other records,25,0,1,0
+CNN,213,359,0,1,2
+CNN,other records,20,1,5,0
+XGBoost,213,361,0,1,0
+XGBoost,other records,24,0,2,0
