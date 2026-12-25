@@ -1,0 +1,20 @@
+{
+  "notebook": "31_svdb_external_strict",
+  "svdb_counts": {
+    "N": 162229,
+    "S": 12195,
+    "V": 9941,
+    "F": 23
+  },
+  "top_record": "865",
+  "top_share": 0.14907749077490776,
+  "records_with_S": 73,
+  "pairs_significant": {
+    "SVDB": 5,
+    "DS2": 2
+  },
+  "possible_duplicates_removed": [
+    "873",
+    "877"
+  ]
+}
