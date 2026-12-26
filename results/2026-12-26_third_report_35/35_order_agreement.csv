@@ -1,0 +1,3 @@
+measure,"Kendall tau DS2 vs SVDB, median",low,high,same order,opposite tendency (tau < 0)
+pooled S-F1,0.0,-0.6666666666666666,0.6666666666666666,0.0092,0.2036
+mean per-record S-F1,0.6666666666666666,0.3333333333333333,1.0,0.2757,0.0011
