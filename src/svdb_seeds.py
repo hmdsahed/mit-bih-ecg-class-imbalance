@@ -3,7 +3,7 @@
     python -m src.svdb_seeds SEEDS_MODELS_DIR NB27_WEIGHTS_DIR OUT_FILE
 
 Writes one row per scored beat of notebook 31: exact decision (N, S, V, F = 0..3) of every seed, and rounded S, V, F
-probabilities. Stops if notebook 27's weights do not reproduce notebook 31's saved predictions. Prints no score.
+probabilities (not for the original protocol, to keep the file small). Stops if notebook 27's weights do not reproduce notebook 31's saved predictions. Prints no score.
 """
 import sys
 from pathlib import Path
@@ -78,6 +78,8 @@ def main(seeds_dir, nb27_dir, out_file):
             p = (cnn_probs(Xc, rr, [seeds_dir / f"{n}_f{k}.pt" for k in range(4)]) if arm == "cnn" else zhang_probs(Xz[RR[arm]], seeds_dir / f"{n}.pt"))
             out[f"{n}_pred"] = p.argmax(1).astype(np.int8)
             for i, c in enumerate(cfg.CLASSES[1:], 1):
+                if arm == "zhang_original":                              # decisions are enough, keeps the file small
+                    break
                 out[f"{n}_{c}"] = trim(p[:, i])
         print("done", arm, flush=True)
     out = pd.DataFrame(out)

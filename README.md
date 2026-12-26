@@ -37,6 +37,7 @@ src/          shared code, imported by notebooks
   splits.py     de Chazal DS1/DS2, LOSO (43 subjects), inner subject split
   metrics.py    macro F1, per-class P/R/F1, AP, subject bootstrap CI
   seed_study.py many training seeds of the Zhang-style CNN and our CNN, resumable (notebook 33)
+  svdb.py, svdb_seeds.py SVDB conversion; the seeds of notebook 33 on SVDB (notebook 34)
   crossed_tests.py tests over records and seeds together (notebook 33)
   strict_models.py the four strict models, ready to test on any database (notebook 31)
   utils.py      device, seeds, results folder

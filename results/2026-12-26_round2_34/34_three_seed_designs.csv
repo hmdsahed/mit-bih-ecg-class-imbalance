@@ -1,0 +1,15 @@
+database,pair,share of draws with Holm p < 0.05
+DS2,Mondéjar vs Saenz,0.004
+DS2,Mondéjar vs Zhang-style,0.19
+DS2,Mondéjar vs CNN,0.0
+DS2,Saenz vs Zhang-style,0.008
+DS2,Saenz vs CNN,0.138
+DS2,Zhang-style vs CNN,0.4
+DS2,mean number of pairs,0.74
+SVDB,Mondéjar vs Saenz,1.0
+SVDB,Mondéjar vs Zhang-style,0.847
+SVDB,Mondéjar vs CNN,0.0
+SVDB,Saenz vs Zhang-style,0.228
+SVDB,Saenz vs CNN,0.987
+SVDB,Zhang-style vs CNN,0.956
+SVDB,mean number of pairs,4.018

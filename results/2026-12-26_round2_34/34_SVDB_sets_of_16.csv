@@ -1,0 +1,7 @@
+pair,found in share of sets
+Mondéjar vs Saenz,0.207
+Mondéjar vs Zhang-style,0.213
+Mondéjar vs CNN,0.009
+Saenz vs Zhang-style,0.006
+Saenz vs CNN,0.239
+Zhang-style vs CNN,0.447
