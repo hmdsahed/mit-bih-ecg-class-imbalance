@@ -1,4 +1,4 @@
-# Plan of notebook 35: Wang et al. 2020 as a fifth method (faithful reproduction)
+# Plan of notebook 36: Wang et al. 2020 as a fifth method (faithful reproduction)
 
 Fixed on 2026-12-26, before any Wang model was trained under the strict protocol and before any Wang score on SVDB or INCART existed. Answers major comment 1 of the practice referee report ("too few published methods").
 
@@ -29,8 +29,8 @@ Channel 0 of each record; median filters 200 and 600 ms; R moved to the local ma
 CPU, 1 thread per model, float32. Number of seeds is final. Collapsed seeds: same rule as notebook 33 (pooled DS2 S-F1 below half of the arm's median); every seed counts, none is dropped or retrained. SVDB and INCART: conversion, beats and R shifts exactly as notebooks 31 and 27; no retraining, nothing tuned there.
 
 ## Saved per-beat predictions (same format as notebooks 33 and 34)
-* `35_probs_DS2_wang.parquet`: record, sample, y, then `wang_{original,strict}_sNN_{pred,S,V,F}`.
-* `35_seeds_SVDB_wang.parquet`, `35_seeds_INCART_wang.parquet`: same columns, strict arm only.
+* `36_probs_DS2_wang.parquet`: record, sample, y, then `wang_{original,strict}_sNN_{pred,S,V,F}`.
+* `36_seeds_SVDB_wang.parquet`, `36_seeds_INCART_wang.parquet`: same columns, strict arm only.
 * Also one-model columns `pred_Wang` / `pS_Wang` (mean probability over the 20 strict seeds) to join notebook 31's table, and rows `method = "Wang"` for notebook 27's INCART table.
 
 ## Primary analysis (planned)

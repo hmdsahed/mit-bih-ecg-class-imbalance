@@ -1,4 +1,4 @@
-"""All Wang et al. 2020 trainings of notebook 35 (docs/PLAN_35_wang_reproduction.md).
+"""All Wang et al. 2020 trainings of notebook 36 (docs/PLAN_36_wang_reproduction.md).
 
     python -m src.wang_runs OUT_DIR choice   [--workers 4]   # DS1 loss choice: 2 losses x seeds 1-3 x 4 DS1 folds
     python -m src.wang_runs OUT_DIR main     [--workers 4]   # 20 seeds per arm, trained on DS1, DS2 probabilities
