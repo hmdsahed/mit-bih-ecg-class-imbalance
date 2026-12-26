@@ -1,0 +1,9 @@
+records,S beats,"pairs found, per-record test","pairs found, pooled permutation test",right method first,whole order right,largest change from one record
+16,as in SVDB,0.945,0.482,0.775,0.552,0.11463957637881171
+16,one record holds 75%,0.945,0.529,0.464,0.293,0.33866375769098056
+30,as in SVDB,2.599,1.144,0.907,0.747,0.07260691220288126
+30,one record holds 75%,2.599,1.192,0.515,0.353,0.32130089109091625
+50,as in SVDB,4.104,2.258,0.984,0.939,0.05137410980103033
+50,one record holds 75%,4.104,2.093,0.539,0.382,0.31034642966471604
+73,as in SVDB,5.0,4.0,1.0,1.0,0.0402730018868972
+73,one record holds 75%,5.0,2.786,0.544,0.418,0.31704001299975376
