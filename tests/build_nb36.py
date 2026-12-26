@@ -133,7 +133,7 @@ for s in WR.SEEDS:
         assert (z["te"] == np.flatnonzero(te)).all()
         cols[f"wang_{arm}_s{s:02d}_pred"] = z["P"].argmax(1).astype(np.int8)
         for k, c in enumerate("SVF", 1):
-            cols[f"wang_{arm}_s{s:02d}_{c}"] = z["P"][:, k].round(5)
+            cols[f"wang_{arm}_s{s:02d}_{c}"] = z["P"][:, k].round(4).astype(np.float32)
         if arm == "strict":
             Pst.append(z["P"])
 cols["pred_Wang"] = np.mean(Pst, 0).argmax(1).astype(np.int8); cols["pS_Wang"] = np.mean(Pst, 0)[:, 1].round(5)
@@ -147,7 +147,7 @@ for db, mod in (("SVDB", svdb), ("INCART", incart)):
     for k in z.files:                                  # strict_sNN (and step2_sNN)
         cols[f"wang_{k}_pred"] = z[k].argmax(1).astype(np.int8)
         for j, c in enumerate("SVF", 1):
-            cols[f"wang_{k}_{c}"] = z[k][:, j].round(5)
+            cols[f"wang_{k}_{c}"] = z[k][:, j].round(4).astype(np.float32)
     P = np.mean([z[f"strict_s{s:02d}"] for s in WR.SEEDS], 0)
     cols["pred_Wang"], cols["pS_Wang"] = P.argmax(1).astype(np.int8), P[:, 1].round(5)
     PRED[db] = frame(Dx, cols)
@@ -331,7 +331,7 @@ x = ax[0]
 for j, a in enumerate(["original", "strict"]):
     v = SEEDTAB.query("arm == @a and subset == 'DS2'")["S_F1"].to_numpy()
     x.scatter(np.full(len(v), j) + np.random.default_rng(j).uniform(-.12, .12, len(v)), v, s=16, color=BLUE, alpha=.8, lw=0)
-x.axhline(REPORTED["S_F1"], color=INK2, ls="--", lw=1); x.text(1.45, REPORTED["S_F1"], "reported", va="center", fontsize=8, color=INK2)
+x.axhline(REPORTED["S_F1"], color=INK2, ls="--", lw=1); x.text(1.45, REPORTED["S_F1"] + .03, "reported", ha="right", va="bottom", fontsize=8, color=INK2)
 x.set_xticks([0, 1], ["original", "strict"]); x.set_xlim(-.5, 1.5); x.set_ylim(0, 1); x.set_ylabel("Pooled DS2 S-F1 (one dot = one seed)", fontsize=8, color=INK2)
 x.set_title("Wang 2020, 20 seeds each", loc="left", fontsize=10, color=INK)
 for x, db in zip(ax[1:], ["DS2", "SVDB"]):
