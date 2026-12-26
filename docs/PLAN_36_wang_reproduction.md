@@ -3,7 +3,7 @@
 Fixed on 2026-12-26, before any Wang model was trained under the strict protocol and before any Wang score on SVDB or INCART existed. Answers major comment 1 of the practice referee report ("too few published methods").
 
 ## Already known when this plan was written
-* Wang, Zhou, Li, Liu and Chen (2020), PeerJ Comput. Sci. 6:e324. Code: github.com/JackAndCole/Deep-Neural-Network-For-Heartbeat-Classification, MIT licence, commit 45663e9. Reported DS2 S Se/+P 81.37/68.34 (S-F1 0.743).
+* ~~Wang, Zhou, Li, Liu and Chen~~ **Wang, Lu, Yang, Hong and Liu** (2020), PeerJ Comput. Sci. 6:e324 (see correction below). Code: github.com/JackAndCole/Deep-Neural-Network-For-Heartbeat-Classification, MIT licence, commit 45663e9. Reported DS2 S Se/+P 81.37/68.34 (S-F1 0.743).
 * **Exact match, go/no-go passed.** Their trained model (`models/model_focalloss.h5`), loaded into our PyTorch port (`src/repro/wang.py`) with our port of their preprocessing, gives on DS2: S Se/+P **81.37/68.34**, confusion matrix row S = 282 / 1494 / 57 / 3. Their cross-entropy model gives 80.72/57.11. So preprocessing, labels, RR features, scaler and network are theirs.
 * Training cost: about 5 minutes per model on 1 CPU thread.
 * All results of notebooks 24 to 34 for the other four methods.
@@ -51,3 +51,7 @@ Wang's place in the per-record and pooled orders (as notebook 34, comment 5); pe
 * Faithful pairs: with Wang there are three pairs of two exact reproductions (Mondéjar–Saenz, Wang–Mondéjar, Wang–Saenz). We report how many are separated on each database, whatever the number.
 * Wang protocol effect significant: "the strict protocol lowers per-record S-F1 of a second, exactly reproduced CNN". Not significant: "no protocol effect was shown for Wang"; not "no effect".
 * If Wang strict ranks first somewhere, we say so.
+
+## Correction, 2026-12-26 (after the results; the analysis plan above is unchanged)
+The co-authors were listed wrongly when this plan was written. The paper's authors are Tao Wang, Changhua Lu, Mei Yang, Feng Hong and Chun Liu: "A hybrid method for heartbeat classification via convolutional neural networks, multilayer perceptrons and focal loss", PeerJ Comput. Sci. 6:e324, doi 10.7717/peerj-cs.324 (checked on PubMed Central, PMC7924512, and in the authors' repository README). Only the names changed; no analysis, run or wording rule did.
+

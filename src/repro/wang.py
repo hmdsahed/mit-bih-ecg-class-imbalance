@@ -1,4 +1,4 @@
-"""Wang et al. 2020, PeerJ Comput. Sci. 6:e324: CNN on the beat + 4 RR features, focal loss.
+"""Wang, Lu, Yang, Hong and Liu 2020, PeerJ Comput. Sci. 6:e324 (doi 10.7717/peerj-cs.324): CNN on the beat + 4 RR features, focal loss.
 
 Public code: github.com/JackAndCole/Deep-Neural-Network-For-Heartbeat-Classification (MIT licence, commit 45663e9),
 Keras 2.3.1 / TF 1.15. This is a PyTorch port of `preprocessing.py` and `main.py`:
