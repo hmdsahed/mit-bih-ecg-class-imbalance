@@ -1,0 +1,4 @@
+measure,Kendall tau of the point estimates,"tau over draws, median",low,high
+pooled S-F1,0.0,0.0,-0.6,0.6
+mean per-record S-F1,0.7999999999999999,0.6,0.2,1.0
+median per-record S-F1,0.39999999999999997,0.4,-0.2,1.0

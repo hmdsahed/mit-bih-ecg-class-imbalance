@@ -1,0 +1,181 @@
+model,subset,seed,pooled S-F1
+"Zhang-style, original",Full DS2,1,0.6645026663575238
+"Zhang-style, original",Full DS2,2,0.6781813563627127
+"Zhang-style, original",Full DS2,3,0.7164702933065932
+"Zhang-style, original",Full DS2,4,0.6861689679382167
+"Zhang-style, original",Full DS2,5,0.5777984208081747
+"Zhang-style, original",Full DS2,6,0.6614570204184522
+"Zhang-style, original",Full DS2,7,0.5641247833622184
+"Zhang-style, original",Full DS2,8,0.6234667900948855
+"Zhang-style, original",Full DS2,9,0.6755358462675536
+"Zhang-style, original",Full DS2,10,0.7416750756811302
+"Zhang-style, original",Full DS2,11,0.6285714285714286
+"Zhang-style, original",Full DS2,12,0.3101173020527859
+"Zhang-style, original",Full DS2,13,0.6488232579603138
+"Zhang-style, original",Full DS2,14,0.7404358353510896
+"Zhang-style, original",Full DS2,15,0.6836345125986256
+"Zhang-style, original",Full DS2,16,0.1505901505901506
+"Zhang-style, original",Full DS2,17,0.6319960376423972
+"Zhang-style, original",Full DS2,18,0.7091284167096441
+"Zhang-style, original",Full DS2,19,0.6468904501691387
+"Zhang-style, original",Full DS2,20,0.6002098635886673
+"Zhang-style, original",Without record 232,1,0.294017094017094
+"Zhang-style, original",Without record 232,2,0.26229508196721313
+"Zhang-style, original",Without record 232,3,0.3698060941828255
+"Zhang-style, original",Without record 232,4,0.3325526932084309
+"Zhang-style, original",Without record 232,5,0.2797131147540984
+"Zhang-style, original",Without record 232,6,0.3448275862068966
+"Zhang-style, original",Without record 232,7,0.2095503013444599
+"Zhang-style, original",Without record 232,8,0.09575104727707959
+"Zhang-style, original",Without record 232,9,0.26808228268082285
+"Zhang-style, original",Without record 232,10,0.2476340694006309
+"Zhang-style, original",Without record 232,11,0.12012987012987013
+"Zhang-style, original",Without record 232,12,0.26991565135895035
+"Zhang-style, original",Without record 232,13,0.2785515320334262
+"Zhang-style, original",Without record 232,14,0.34285714285714286
+"Zhang-style, original",Without record 232,15,0.31865828092243187
+"Zhang-style, original",Without record 232,16,0.10638297872340426
+"Zhang-style, original",Without record 232,17,0.2719298245614035
+"Zhang-style, original",Without record 232,18,0.344419807834442
+"Zhang-style, original",Without record 232,19,0.25769506084466715
+"Zhang-style, original",Without record 232,20,0.2646860229574612
+"Zhang-style, strict",Full DS2,1,0.3321012226329258
+"Zhang-style, strict",Full DS2,2,0.6556498436802144
+"Zhang-style, strict",Full DS2,3,0.04203888596952181
+"Zhang-style, strict",Full DS2,4,0.2219560878243513
+"Zhang-style, strict",Full DS2,5,0.6568598018613029
+"Zhang-style, strict",Full DS2,6,0.20926243567753003
+"Zhang-style, strict",Full DS2,7,0.03571428571428571
+"Zhang-style, strict",Full DS2,8,0.6478740897345548
+"Zhang-style, strict",Full DS2,9,0.7601301390121266
+"Zhang-style, strict",Full DS2,10,0.29651162790697677
+"Zhang-style, strict",Full DS2,11,0.6418030587603971
+"Zhang-style, strict",Full DS2,12,0.08590927338418305
+"Zhang-style, strict",Full DS2,13,0.5053050397877984
+"Zhang-style, strict",Full DS2,14,0.06054590570719603
+"Zhang-style, strict",Full DS2,15,0.7591542031975245
+"Zhang-style, strict",Full DS2,16,0.7220992728422384
+"Zhang-style, strict",Full DS2,17,0.013933547695605574
+"Zhang-style, strict",Full DS2,18,0.18831168831168832
+"Zhang-style, strict",Full DS2,19,0.7349677419354839
+"Zhang-style, strict",Full DS2,20,0.7025557368134856
+"Zhang-style, strict",Without record 232,1,0.15905044510385757
+"Zhang-style, strict",Without record 232,2,0.3087318087318087
+"Zhang-style, strict",Without record 232,3,0.1062992125984252
+"Zhang-style, strict",Without record 232,4,0.3250743310208127
+"Zhang-style, strict",Without record 232,5,0.2782258064516129
+"Zhang-style, strict",Without record 232,6,0.25691980127750175
+"Zhang-style, strict",Without record 232,7,0.03836930455635491
+"Zhang-style, strict",Without record 232,8,0.34532374100719426
+"Zhang-style, strict",Without record 232,9,0.38505096262740657
+"Zhang-style, strict",Without record 232,10,0.14701803051317613
+"Zhang-style, strict",Without record 232,11,0.24061302681992336
+"Zhang-style, strict",Without record 232,12,0.16315307057745188
+"Zhang-style, strict",Without record 232,13,0.22244897959183674
+"Zhang-style, strict",Without record 232,14,0.1276595744680851
+"Zhang-style, strict",Without record 232,15,0.3034825870646766
+"Zhang-style, strict",Without record 232,16,0.25205479452054796
+"Zhang-style, strict",Without record 232,17,0.04564315352697095
+"Zhang-style, strict",Without record 232,18,0.19873817034700317
+"Zhang-style, strict",Without record 232,19,0.38059135708870356
+"Zhang-style, strict",Without record 232,20,0.3421487603305785
+Our CNN,Full DS2,1,0.5969230769230769
+Our CNN,Full DS2,2,0.4144439885104637
+Our CNN,Full DS2,3,0.5615608880915003
+Our CNN,Full DS2,4,0.6009501187648456
+Our CNN,Full DS2,5,0.3715001138174368
+Our CNN,Full DS2,6,0.40500625782227784
+Our CNN,Full DS2,7,0.42059714409346605
+Our CNN,Full DS2,8,0.6191614164675212
+Our CNN,Full DS2,9,0.5850842761486954
+Our CNN,Full DS2,10,0.6260675826216116
+Our CNN,Without record 232,1,0.2845117845117845
+Our CNN,Without record 232,2,0.21503056454512764
+Our CNN,Without record 232,3,0.29598506069094305
+Our CNN,Without record 232,4,0.25264012997562957
+Our CNN,Without record 232,5,0.24470211915233905
+Our CNN,Without record 232,6,0.27533460803059273
+Our CNN,Without record 232,7,0.2540415704387991
+Our CNN,Without record 232,8,0.27403846153846156
+Our CNN,Without record 232,9,0.3173173173173173
+Our CNN,Without record 232,10,0.2565838976674191
+"Wang 2020*, original",Full DS2,1,0.6927048260381594
+"Wang 2020*, original",Full DS2,2,0.7972902553413236
+"Wang 2020*, original",Full DS2,3,0.6926006528835691
+"Wang 2020*, original",Full DS2,4,0.6124497991967871
+"Wang 2020*, original",Full DS2,5,0.7557450841032931
+"Wang 2020*, original",Full DS2,6,0.6706780837769035
+"Wang 2020*, original",Full DS2,7,0.699037816066234
+"Wang 2020*, original",Full DS2,8,0.6430401366353544
+"Wang 2020*, original",Full DS2,9,0.7753861737148645
+"Wang 2020*, original",Full DS2,10,0.7198831832562668
+"Wang 2020*, original",Full DS2,11,0.690088413215449
+"Wang 2020*, original",Full DS2,12,0.7024504084014003
+"Wang 2020*, original",Full DS2,13,0.764763779527559
+"Wang 2020*, original",Full DS2,14,0.7341518416436983
+"Wang 2020*, original",Full DS2,15,0.7458363504706734
+"Wang 2020*, original",Full DS2,16,0.6493506493506493
+"Wang 2020*, original",Full DS2,17,0.7763645998940116
+"Wang 2020*, original",Full DS2,18,0.7572347266881029
+"Wang 2020*, original",Full DS2,19,0.6994076999012833
+"Wang 2020*, original",Full DS2,20,0.6287610619469026
+"Wang 2020*, original",Without record 232,1,0.22608695652173913
+"Wang 2020*, original",Without record 232,2,0.38956521739130434
+"Wang 2020*, original",Without record 232,3,0.34521880064829824
+"Wang 2020*, original",Without record 232,4,0.2746566791510612
+"Wang 2020*, original",Without record 232,5,0.32683254875588436
+"Wang 2020*, original",Without record 232,6,0.2542472173403632
+"Wang 2020*, original",Without record 232,7,0.25614636935391655
+"Wang 2020*, original",Without record 232,8,0.19769192172604114
+"Wang 2020*, original",Without record 232,9,0.3672182821118991
+"Wang 2020*, original",Without record 232,10,0.2857142857142857
+"Wang 2020*, original",Without record 232,11,0.2545676004872107
+"Wang 2020*, original",Without record 232,12,0.2525
+"Wang 2020*, original",Without record 232,13,0.3387334315169367
+"Wang 2020*, original",Without record 232,14,0.3014105419450631
+"Wang 2020*, original",Without record 232,15,0.29453015427769985
+"Wang 2020*, original",Without record 232,16,0.2773722627737226
+"Wang 2020*, original",Without record 232,17,0.3053016453382084
+"Wang 2020*, original",Without record 232,18,0.3955479452054795
+"Wang 2020*, original",Without record 232,19,0.27529249827942187
+"Wang 2020*, original",Without record 232,20,0.26478019201616976
+"Wang 2020*, strict",Full DS2,1,0.6908447589562141
+"Wang 2020*, strict",Full DS2,2,0.7232507814378456
+"Wang 2020*, strict",Full DS2,3,0.6908925732455145
+"Wang 2020*, strict",Full DS2,4,0.6556233653007847
+"Wang 2020*, strict",Full DS2,5,0.6697556866048863
+"Wang 2020*, strict",Full DS2,6,0.6657620985979195
+"Wang 2020*, strict",Full DS2,7,0.6857923497267759
+"Wang 2020*, strict",Full DS2,8,0.6978954514596063
+"Wang 2020*, strict",Full DS2,9,0.6841489112619995
+"Wang 2020*, strict",Full DS2,10,0.6565726083964212
+"Wang 2020*, strict",Full DS2,11,0.6796246648793566
+"Wang 2020*, strict",Full DS2,12,0.7131819246078202
+"Wang 2020*, strict",Full DS2,13,0.6782884310618067
+"Wang 2020*, strict",Full DS2,14,0.6685853442550366
+"Wang 2020*, strict",Full DS2,15,0.6808695652173913
+"Wang 2020*, strict",Full DS2,16,0.6243386243386243
+"Wang 2020*, strict",Full DS2,17,0.7051886792452831
+"Wang 2020*, strict",Full DS2,18,0.675436498445348
+"Wang 2020*, strict",Full DS2,19,0.6599531615925058
+"Wang 2020*, strict",Full DS2,20,0.6525211042664841
+"Wang 2020*, strict",Without record 232,1,0.24666666666666667
+"Wang 2020*, strict",Without record 232,2,0.31502316346790205
+"Wang 2020*, strict",Without record 232,3,0.2445874780573435
+"Wang 2020*, strict",Without record 232,4,0.22245430809399477
+"Wang 2020*, strict",Without record 232,5,0.23019431988041852
+"Wang 2020*, strict",Without record 232,6,0.2626038781163435
+"Wang 2020*, strict",Without record 232,7,0.22850412249705537
+"Wang 2020*, strict",Without record 232,8,0.25350467289719625
+"Wang 2020*, strict",Without record 232,9,0.27744270205066346
+"Wang 2020*, strict",Without record 232,10,0.2648709315375982
+"Wang 2020*, strict",Without record 232,11,0.25027808676307006
+"Wang 2020*, strict",Without record 232,12,0.2576530612244898
+"Wang 2020*, strict",Without record 232,13,0.26229508196721313
+"Wang 2020*, strict",Without record 232,14,0.23273518216421968
+"Wang 2020*, strict",Without record 232,15,0.23504273504273504
+"Wang 2020*, strict",Without record 232,16,0.23416965352449223
+"Wang 2020*, strict",Without record 232,17,0.23216601815823606
+"Wang 2020*, strict",Without record 232,18,0.21147646679561574
+"Wang 2020*, strict",Without record 232,19,0.23297491039426524
+"Wang 2020*, strict",Without record 232,20,0.2650469353948095
