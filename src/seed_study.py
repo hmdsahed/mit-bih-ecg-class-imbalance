@@ -118,6 +118,12 @@ def _one(args):
     return name(job), res["secs"]
 
 
+def trim(x):
+    """float32 with a 10-bit mantissa (relative error below 0.05%), so that the file compresses well."""
+    m = np.asarray(x, np.float32).copy().view(np.uint32)
+    return ((m + 0x1000) & 0xFFFFE000).view(np.float32)
+
+
 def collect(models_dir, out_dir):
     """Saved models -> two small files for notebook 33: DS2 probabilities per seed, and one row per trained model."""
     from .repro import zhang as ZH
@@ -147,9 +153,11 @@ def collect(models_dir, out_dir):
         for run, x in P.items():
             if run.startswith(k):
                 assert len(x) == len(b)
-                for i, c in enumerate(cfg.CLASSES):
-                    b[f"{run}_{c}"] = x[:, i]
-        b.to_parquet(Path(out_dir) / f"33_probs_DS2_{k}.parquet", index=False, compression="zstd")
+                b[f"{run}_pred"] = x.argmax(1).astype(np.int8)          # exact decision, before rounding
+                for i, c in enumerate(cfg.CLASSES[1:], 1):       # N = 1 - (S + V + F), so it is not stored
+                    b[f"{run}_{c}"] = trim(x[:, i])
+        b.to_parquet(Path(out_dir) / f"33_probs_DS2_{k}.parquet", index=False, compression="zstd", compression_level=19,
+                     use_dictionary=False, column_encoding={c: "BYTE_STREAM_SPLIT" for c in b.columns[3:] if b[c].dtype == np.float32})
     pd.DataFrame(runs).to_csv(Path(out_dir) / "33_training_runs.csv", index=False)
 
 

@@ -36,6 +36,8 @@ src/          shared code, imported by notebooks
   paired_tests.py per-record counts + paired tests of notebook 25, reusable (notebook 26)
   splits.py     de Chazal DS1/DS2, LOSO (43 subjects), inner subject split
   metrics.py    macro F1, per-class P/R/F1, AP, subject bootstrap CI
+  seed_study.py many training seeds of the Zhang-style CNN and our CNN, resumable (notebook 33)
+  crossed_tests.py tests over records and seeds together (notebook 33)
   strict_models.py the four strict models, ready to test on any database (notebook 31)
   utils.py      device, seeds, results folder
   repro/        re-implementations of published DS1→DS2 methods (notebook 24): de Chazal 2004,

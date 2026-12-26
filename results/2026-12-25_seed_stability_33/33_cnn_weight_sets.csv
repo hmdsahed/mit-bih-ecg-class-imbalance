@@ -1,0 +1,3 @@
+weights,S-F1,without 232,"share of new 3-seed ensembles below, full","share below, without 232"
+"notebook 27, 12 models",0.4692762858443332,0.2736383442265795,0.056,0.549
+"notebook 23, 12 models (paper now)",0.509522834323162,0.24835079549864184,0.256,0.049
