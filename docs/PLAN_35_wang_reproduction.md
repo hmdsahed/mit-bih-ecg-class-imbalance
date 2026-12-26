@@ -14,7 +14,7 @@ Channel 0 of each record; median filters 200 and 600 ms; R moved to the local ma
 ## Protocol steps (switched one at a time, cumulative, as notebook 24)
 1. **Original.** Pre, post and local RR minus the mean RR of the **whole record** (needs the future of the recording). Focal loss (the paper's choice; the paper compares it with cross-entropy on DS2). DS2 was passed to Keras as validation data; that only logs, so it is dropped.
 2. **+ causal RR.** Minus the mean RR of the **trailing 5 minutes** (same window as every other method).
-3. **+ loss chosen on DS1.** Focal loss or cross-entropy, chosen by pooled S-F1 on held-out DS1 patients: the 4 DS1 patient folds of our CNN (`StratifiedGroupKFold`, seed 20261215), seeds 1 to 3, causal RR. Ties within 0.01 keep focal loss. If DS1 picks focal loss, step 3 equals step 2.
+3. **+ loss chosen on DS1.** Focal loss or cross-entropy, chosen by pooled S-F1 on held-out DS1 patients: the 4 DS1 patient folds of notebook 24 (`24_run_summary.json`; fold 0 is the Zhang-style validation set), seeds 1 to 3, causal RR. Ties within 0.01 keep focal loss. If DS1 picks focal loss, step 3 equals step 2.
 
 **Strict = step 3.** No early stopping exists in their code, so no validation set is needed for training.
 
