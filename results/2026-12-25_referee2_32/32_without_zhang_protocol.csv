@@ -1,0 +1,5 @@
+set,A,B,pooled drop,CI,p permutation,false alarms more/fewer,p false alarms,"p permutation, Holm","p false alarms, Holm"
+DS2,Mondéjar strict,Mondéjar original,-0.06775781417874671,"[-0.15, +0.00]",0.2153392330383481,19/3,0.0006,0.2153392330383481,0.0012
+DS2,Saenz strict,Saenz original,-0.08741612289999345,"[-0.16, -0.02]",0.05434728263586821,14/6,0.03473,0.10869456527173642,0.03473
+DS2 without 232,Mondéjar strict,Mondéjar original,-0.10007505268120895,"[-0.18, -0.03]",0.006449677516124194,19/2,7.5e-05,0.012899355032248387,0.00015
+DS2 without 232,Saenz strict,Saenz original,-0.11391756297134017,"[-0.18, +0.01]",0.01774911254437278,14/5,0.01885,0.01774911254437278,0.01885

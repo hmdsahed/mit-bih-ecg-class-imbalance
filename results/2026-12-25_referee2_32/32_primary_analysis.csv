@@ -1,0 +1,22 @@
+set,family,A,B,records,typical difference,A better/worse,p,p_holm,significant
+DS2,protocol (3),Mondéjar strict,Mondéjar original,16,-0.05922868068187253,6/10,0.07391357421875,0.1478271484375,False
+DS2,protocol (3),Saenz strict,Saenz original,16,-0.004530578545885948,5/6,0.6376953125,0.6376953125,False
+DS2,protocol (3),Zhang strict,Zhang original,16,-0.23240782415571573,0/10,0.001953125,0.005859375,True
+DS2,"methods (6), CNN of nb23",Mondéjar strict,Saenz strict,16,0.0896284483241005,12/4,0.021392822265625,0.072265625,False
+DS2,"methods (6), CNN of nb23",Mondéjar strict,Zhang strict,16,0.14937536058225712,14/2,0.00762939453125,0.03814697265625,True
+DS2,"methods (6), CNN of nb23",Mondéjar strict,CNN (nb23),16,-0.11262784390457155,5/11,0.19281005859375,0.3525390625,False
+DS2,"methods (6), CNN of nb23",Saenz strict,Zhang strict,16,0.07272727272727272,10/2,0.17626953125,0.3525390625,False
+DS2,"methods (6), CNN of nb23",Saenz strict,CNN (nb23),16,-0.20085784698458545,4/12,0.01806640625,0.072265625,False
+DS2,"methods (6), CNN of nb23",Zhang strict,CNN (nb23),16,-0.2719182553921215,1/13,0.0023193359375,0.013916015625,True
+DS2,"methods (6), CNN of nb27",Mondéjar strict,Saenz strict,16,0.0896284483241005,12/4,0.021392822265625,0.0855712890625,False
+DS2,"methods (6), CNN of nb27",Mondéjar strict,Zhang strict,16,0.14937536058225712,14/2,0.00762939453125,0.03814697265625,True
+DS2,"methods (6), CNN of nb27",Mondéjar strict,CNN (nb27),16,-0.09736623421370566,6/10,0.274444580078125,0.3525390625,False
+DS2,"methods (6), CNN of nb27",Saenz strict,Zhang strict,16,0.07272727272727272,10/2,0.17626953125,0.3525390625,False
+DS2,"methods (6), CNN of nb27",Saenz strict,CNN (nb27),16,-0.20140048339656863,4/12,0.0257568359375,0.0855712890625,False
+DS2,"methods (6), CNN of nb27",Zhang strict,CNN (nb27),16,-0.23680981595092027,2/12,0.0030517578125,0.018310546875,True
+SVDB,"methods (6), CNN of nb27",Mondéjar strict,Saenz strict,73,0.17011803962439417,49/21,3e-05,0.00012,True
+SVDB,"methods (6), CNN of nb27",Mondéjar strict,Zhang strict,73,0.23753318699696876,53/15,0.0,0.0,True
+SVDB,"methods (6), CNN of nb27",Mondéjar strict,CNN (nb27),73,-0.010265700483091778,31/37,0.740655,0.740655,False
+SVDB,"methods (6), CNN of nb27",Saenz strict,Zhang strict,73,0.0591677244331616,47/15,0.013545,0.02709,True
+SVDB,"methods (6), CNN of nb27",Saenz strict,CNN (nb27),73,-0.13347763347763347,28/42,0.00072,0.00216,True
+SVDB,"methods (6), CNN of nb27",Zhang strict,CNN (nb27),73,-0.2018140589569161,14/45,5e-06,2.5e-05,True
