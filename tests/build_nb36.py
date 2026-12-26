@@ -186,7 +186,7 @@ print(f"Reported S-F1 {REPORTED['S_F1']:.3f}; retrained original seeds: {(o >= R
 # cumulative steps (as notebook 24): mean over seeds of pooled S Se, +P, S-F1
 order = ["original"] + (["step2"] if "step2" in ARMS else []) + ["strict"]
 label = {"original": "original: whole-record RR, focal loss", "step2": "+ causal RR (focal loss)",
-         "strict": "+ causal RR" + ("" if "step2" in ARMS else ", loss chosen on DS1 = focal (no change)") if "step2" not in ARMS else "+ loss chosen on DS1 (cross-entropy)"}
+         "strict": "+ loss chosen on DS1 (cross-entropy)" if "step2" in ARMS else "+ causal RR (loss chosen on DS1 = focal, no change)"}
 STEPS = pd.DataFrame([{"step": label[a], **SEEDTAB.query("arm == @a and subset == 'DS2'")[["S_Se", "S_+P", "S_F1"]].mean().to_dict(),
                        "S_F1 without 232": SEEDTAB.query("arm == @a and subset == 'DS2 without 232'")["S_F1"].mean()} for a in order])
 STEPS.loc[len(STEPS)] = {"step": "reported in the paper", "S_Se": REPORTED["S_Se"], "S_+P": REPORTED["S_+P"], "S_F1": REPORTED["S_F1"], "S_F1 without 232": np.nan}
@@ -323,10 +323,6 @@ for c in ("pooled S-F1 (mean over seeds)", "mean per-record S-F1"):
     ORDER["rank, " + c.split(" (")[0]] = ORDER.groupby("database")[c].rank(ascending=False).astype(int)
 ORDER.to_csv(OUT / "36_five_methods.csv", index=False); display(ORDER.round(3))
 
-# DS2 pooled S-F1 without record 232, mean over seeds, on the common beats
-i232 = DS2.index("232"); k232 = np.flatnonzero(F5["DS2", "has"])
-print("DS2 without 232 (pooled, mean over seeds) — Wang strict:",
-      round(float(np.mean(SEEDTAB.query("arm == 'strict' and subset == 'DS2 without 232'")["S_F1"])), 3))
 """)
 code("""
 INK, INK2, BLUE, GREY = "#191919", "#666666", "#257de0", "#b5b5b5"
