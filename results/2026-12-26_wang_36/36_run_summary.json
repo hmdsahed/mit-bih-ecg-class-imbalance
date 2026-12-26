@@ -1,0 +1,44 @@
+{
+ "loss": "ce",
+ "arms": {
+  "original": [
+   "global",
+   "focal"
+  ],
+  "strict": [
+   "causal",
+   "ce"
+  ],
+  "step2": [
+   "causal",
+   "focal"
+  ]
+ },
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20
+ ],
+ "wang_commit": "45663e94276572212d47ec567920aa528602e919",
+ "authors_model_DS2": {
+  "S_Se": 81.37,
+  "S_+P": 68.34
+ }
+}
