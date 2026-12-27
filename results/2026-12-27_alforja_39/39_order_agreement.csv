@@ -1,0 +1,7 @@
+methods,measure,Kendall tau of the point estimates,"tau over draws, median",low,high
+6 methods,pooled S-F1,-0.2,-0.2,-0.6,0.6
+6 methods,mean per-record S-F1,0.7333333333333333,0.6,0.06666666666666667,1.0
+6 methods,median per-record S-F1,0.4666666666666666,0.3333333333333333,-0.3333333333333333,0.8666666666666667
+"5 methods, without CNN",pooled S-F1,-0.19999999999999998,-0.2,-0.6,0.6
+"5 methods, without CNN",mean per-record S-F1,0.7999999999999999,0.6,0.0,1.0
+"5 methods, without CNN",median per-record S-F1,0.6,0.4,-0.4,1.0
