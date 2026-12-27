@@ -25,6 +25,8 @@ Bold: Holm p < 0.05 over the five methods. No effect on DS2 or INCART is signifi
 | Saenz-Cogollo | 0.26 | 0.20 | 0.22 |
 | Zhang-style | 0.25 | 0.23 | 0.21 |
 
+**INCART is less stable:** separated primary pairs are 3 of 6 as published, 2 all with, 0 all without. The order still starts with Alforja & Aban, but its lead there is not significant without the next RR.
+
 By the rule in the plan (the lead must halve), the next RR explains **none** of the 12 leads by S-F1, and 2 of 12 by PR-AUC: over Wang on DS2 (0.14 to 0.03) and over Zhang-style on INCART (0.11 to 0.03 with, 0.04 without). None of these two leads was significant.
 
 ## Without a threshold (PR-AUC per record)
