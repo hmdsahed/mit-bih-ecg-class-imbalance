@@ -31,3 +31,9 @@ Difference in mean per-record S-F1, method minus rule. Holm 5 = the five publish
 5. **Limitations:** the threshold 0.81 was added after the results of the *methods* were known, but before any test score of the *rule*. The present sentence can be read as the second.
 
 All other RR-rule sentences match, including the abstract and the contributions.
+
+## Two further checks (added after a review of draft v22)
+
+**S-F1 at a fixed 3.7% prevalence, without record 232:** Alforja & Aban **0.61**, our CNN 0.54, Wang 0.46, Mondéjar-Guerra 0.43, Saenz-Cogollo 0.36, Zhang-style 0.35. Alforja & Aban is the only method whose S-F1 rises without record 232 (0.20 to 0.39). Prevalence alone would have lowered it to 0.12, but its sensitivity rises from 16% to 61%, with the same false-positive rate (1.5%).
+
+**Protocol effect on SVDB** exists for two methods, not one: Zhang-style (planned; -0.03 [-0.08, 0.03], p 0.34) and Saenz-Cogollo (exploratory, 20 forest seeds; -0.01 [-0.04, 0.02], p 0.60). Neither is significant. The original-protocol versions of Mondéjar-Guerra and Wang were not run on SVDB. The sentence "covers only the Zhang-style model" in the limitations must change.
