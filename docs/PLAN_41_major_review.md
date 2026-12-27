@@ -29,3 +29,11 @@ Reconcile the effect of record 232; check the leave-one-patient-out numbers on I
 * RR explanation: ratio of the previous RR to the mean of 5 minutes and to the median of the previous 10 RR, for S beats and other beats.
 
 ## F. Next RR interval on and off (major 6): cost estimate only.
+
+## Amendment (same day, before any result of A to G was computed; only the DS1 models of Saenz-Cogollo and Alforja & Aban had been trained, no score read)
+The reviewer corrected the report. Their own numbers on DS2: Alforja & Aban first at minimum 2, 3 and 6 S beats; at 20, Mondéjar-Guerra 0.45, Wang 0.40, Alforja & Aban 0.37; at 20 without record 232, Alforja & Aban 0.43, Mondéjar-Guerra 0.38. Changes:
+* Order of work: B, then G, then A.
+* A: every DS2 threshold is reported with and without record 232; thresholds 3 and 6 added. INCART with and without P15.
+* C: Figure 5 also shows the Alforja & Aban pairs, and the seed-based per-record differences.
+* E: the question is why Alforja & Aban misses the S beats of record 232 when the others find them. Test on the saved DS2 features and a retrained model: which feature group drives the decision there (replace one group by its values from ordinary N or S beats).
+* **G. Zhang-style with one estimator (major 7).** All DS2 and SVDB results with the 20 single seeds (mean over seeds): pooled S-F1 with and without 232, protocol effect, all pairs. INCART has only the three-seed ensemble. Conclusions with and without this method.
