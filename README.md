@@ -39,6 +39,7 @@ src/          shared code, imported by notebooks
   seed_study.py many training seeds of the Zhang-style CNN and our CNN, resumable (notebook 33)
   svdb.py, svdb_seeds.py SVDB conversion; the seeds of notebook 33 on SVDB (notebook 34)
   saenz_seeds.py Saenz-Cogollo forests with other random seeds (notebook 35)
+  rr_rule.py    simplest S-beat baseline: early beats by RR ratio, threshold from DS1 (notebook 37)
   crossed_tests.py tests over records and seeds together (notebook 33)
   strict_models.py the four strict models, ready to test on any database (notebook 31)
   utils.py      device, seeds, results folder

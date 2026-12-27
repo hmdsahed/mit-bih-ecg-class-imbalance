@@ -1,0 +1,4 @@
+model,minutes per network now,networks per run,networks,hours on 4 cores
+Zhang-style,8.130111792286238,1,250,13.550186320477064
+Our CNN (4 inner folds),11.390532762904963,4,1000,75.93688508603309
+Wang 2020,5.0,1,250,8.333333333333334

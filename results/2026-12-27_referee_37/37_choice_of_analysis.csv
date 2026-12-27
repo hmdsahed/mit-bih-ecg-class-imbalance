@@ -1,0 +1,97 @@
+methods,set,outcome,test,separated,of,pairs
+5 methods (10 pairs),DS2,S-F1,seeds,0,10,
+5 methods (10 pairs),DS2,S-F1,Wilcoxon,1,10,Zhang-style-CNN
+5 methods (10 pairs),DS2,detection,seeds,4,10,Wang-Mondéjar; Mondéjar-Saenz; Mondéjar-Zhang-style; Zhang-style-CNN
+5 methods (10 pairs),DS2,detection,Wilcoxon,5,10,Wang-Mondéjar; Wang-Zhang-style; Mondéjar-Saenz; Mondéjar-Zhang-style; Zhang-style-CNN
+5 methods (10 pairs),DS2,detection,mixed,3,10,Mondéjar-Saenz; Mondéjar-Zhang-style; Zhang-style-CNN
+5 methods (10 pairs),DS2,false alarms,seeds,6,10,Wang-Mondéjar; Mondéjar-Saenz; Mondéjar-Zhang-style; Mondéjar-CNN; Saenz-Zhang-style; Zhang-style-CNN
+5 methods (10 pairs),DS2,false alarms,Wilcoxon,8,10,Wang-Mondéjar; Wang-Saenz; Wang-Zhang-style; Mondéjar-Saenz; Mondéjar-Zhang-style; Mondéjar-CNN; Saenz-Zhang-style; Zhang-style-CNN
+5 methods (10 pairs),DS2,false alarms,mixed,6,10,Wang-Mondéjar; Wang-Saenz; Mondéjar-Saenz; Mondéjar-Zhang-style; Mondéjar-CNN; Saenz-Zhang-style
+5 methods (10 pairs),DS2 without 232,S-F1,seeds,0,10,
+5 methods (10 pairs),DS2 without 232,S-F1,Wilcoxon,1,10,Zhang-style-CNN
+5 methods (10 pairs),DS2 without 232,detection,seeds,4,10,Wang-Mondéjar; Mondéjar-Saenz; Mondéjar-Zhang-style; Zhang-style-CNN
+5 methods (10 pairs),DS2 without 232,detection,Wilcoxon,5,10,Wang-Mondéjar; Mondéjar-Saenz; Mondéjar-Zhang-style; Saenz-CNN; Zhang-style-CNN
+5 methods (10 pairs),DS2 without 232,detection,mixed,4,10,Mondéjar-Saenz; Mondéjar-Zhang-style; Saenz-CNN; Zhang-style-CNN
+5 methods (10 pairs),DS2 without 232,false alarms,seeds,6,10,Wang-Mondéjar; Mondéjar-Saenz; Mondéjar-Zhang-style; Mondéjar-CNN; Saenz-Zhang-style; Zhang-style-CNN
+5 methods (10 pairs),DS2 without 232,false alarms,Wilcoxon,8,10,Wang-Mondéjar; Wang-Saenz; Wang-Zhang-style; Mondéjar-Saenz; Mondéjar-Zhang-style; Mondéjar-CNN; Saenz-Zhang-style; Zhang-style-CNN
+5 methods (10 pairs),DS2 without 232,false alarms,mixed,6,10,Wang-Mondéjar; Wang-Saenz; Mondéjar-Saenz; Mondéjar-Zhang-style; Mondéjar-CNN; Saenz-Zhang-style
+5 methods (10 pairs),SVDB,S-F1,seeds,6,10,Wang-Mondéjar; Wang-CNN; Mondéjar-Saenz; Mondéjar-Zhang-style; Saenz-CNN; Zhang-style-CNN
+5 methods (10 pairs),SVDB,S-F1,Wilcoxon,8,10,Wang-Mondéjar; Wang-Zhang-style; Wang-CNN; Mondéjar-Saenz; Mondéjar-Zhang-style; Saenz-Zhang-style; Saenz-CNN; Zhang-style-CNN
+5 methods (10 pairs),SVDB,detection,seeds,7,10,Wang-Mondéjar; Wang-CNN; Mondéjar-Saenz; Mondéjar-Zhang-style; Mondéjar-CNN; Saenz-CNN; Zhang-style-CNN
+5 methods (10 pairs),SVDB,detection,Wilcoxon,9,10,Wang-Mondéjar; Wang-Zhang-style; Wang-CNN; Mondéjar-Saenz; Mondéjar-Zhang-style; Mondéjar-CNN; Saenz-Zhang-style; Saenz-CNN; Zhang-style-CNN
+5 methods (10 pairs),SVDB,detection,mixed,9,10,Wang-Mondéjar; Wang-Zhang-style; Wang-CNN; Mondéjar-Saenz; Mondéjar-Zhang-style; Mondéjar-CNN; Saenz-Zhang-style; Saenz-CNN; Zhang-style-CNN
+5 methods (10 pairs),SVDB,false alarms,seeds,9,10,Wang-Mondéjar; Wang-Saenz; Wang-CNN; Mondéjar-Saenz; Mondéjar-Zhang-style; Mondéjar-CNN; Saenz-Zhang-style; Saenz-CNN; Zhang-style-CNN
+5 methods (10 pairs),SVDB,false alarms,Wilcoxon,10,10,Wang-Mondéjar; Wang-Saenz; Wang-Zhang-style; Wang-CNN; Mondéjar-Saenz; Mondéjar-Zhang-style; Mondéjar-CNN; Saenz-Zhang-style; Saenz-CNN; Zhang-style-CNN
+5 methods (10 pairs),SVDB,false alarms,mixed,10,10,Wang-Mondéjar; Wang-Saenz; Wang-Zhang-style; Wang-CNN; Mondéjar-Saenz; Mondéjar-Zhang-style; Mondéjar-CNN; Saenz-Zhang-style; Saenz-CNN; Zhang-style-CNN
+4 first methods (6),DS2,S-F1,seeds,0,6,
+4 first methods (6),DS2,S-F1,Wilcoxon,2,6,Mondéjar-Zhang-style; Zhang-style-CNN
+4 first methods (6),DS2,detection,seeds,3,6,Mondéjar-Saenz; Mondéjar-Zhang-style; Zhang-style-CNN
+4 first methods (6),DS2,detection,Wilcoxon,4,6,Mondéjar-Saenz; Mondéjar-Zhang-style; Saenz-CNN; Zhang-style-CNN
+4 first methods (6),DS2,detection,mixed,4,6,Mondéjar-Saenz; Mondéjar-Zhang-style; Saenz-CNN; Zhang-style-CNN
+4 first methods (6),DS2,false alarms,seeds,5,6,Mondéjar-Saenz; Mondéjar-Zhang-style; Mondéjar-CNN; Saenz-Zhang-style; Zhang-style-CNN
+4 first methods (6),DS2,false alarms,Wilcoxon,5,6,Mondéjar-Saenz; Mondéjar-Zhang-style; Mondéjar-CNN; Saenz-Zhang-style; Zhang-style-CNN
+4 first methods (6),DS2,false alarms,mixed,4,6,Mondéjar-Saenz; Mondéjar-Zhang-style; Mondéjar-CNN; Saenz-Zhang-style
+4 first methods (6),DS2 without 232,S-F1,seeds,0,6,
+4 first methods (6),DS2 without 232,S-F1,Wilcoxon,1,6,Zhang-style-CNN
+4 first methods (6),DS2 without 232,detection,seeds,3,6,Mondéjar-Saenz; Mondéjar-Zhang-style; Zhang-style-CNN
+4 first methods (6),DS2 without 232,detection,Wilcoxon,4,6,Mondéjar-Saenz; Mondéjar-Zhang-style; Saenz-CNN; Zhang-style-CNN
+4 first methods (6),DS2 without 232,detection,mixed,4,6,Mondéjar-Saenz; Mondéjar-Zhang-style; Saenz-CNN; Zhang-style-CNN
+4 first methods (6),DS2 without 232,false alarms,seeds,5,6,Mondéjar-Saenz; Mondéjar-Zhang-style; Mondéjar-CNN; Saenz-Zhang-style; Zhang-style-CNN
+4 first methods (6),DS2 without 232,false alarms,Wilcoxon,5,6,Mondéjar-Saenz; Mondéjar-Zhang-style; Mondéjar-CNN; Saenz-Zhang-style; Zhang-style-CNN
+4 first methods (6),DS2 without 232,false alarms,mixed,6,6,Mondéjar-Saenz; Mondéjar-Zhang-style; Mondéjar-CNN; Saenz-Zhang-style; Saenz-CNN; Zhang-style-CNN
+4 first methods (6),SVDB,S-F1,seeds,4,6,Mondéjar-Saenz; Mondéjar-Zhang-style; Saenz-CNN; Zhang-style-CNN
+4 first methods (6),SVDB,S-F1,Wilcoxon,5,6,Mondéjar-Saenz; Mondéjar-Zhang-style; Saenz-Zhang-style; Saenz-CNN; Zhang-style-CNN
+4 first methods (6),SVDB,detection,seeds,5,6,Mondéjar-Saenz; Mondéjar-Zhang-style; Mondéjar-CNN; Saenz-CNN; Zhang-style-CNN
+4 first methods (6),SVDB,detection,Wilcoxon,6,6,Mondéjar-Saenz; Mondéjar-Zhang-style; Mondéjar-CNN; Saenz-Zhang-style; Saenz-CNN; Zhang-style-CNN
+4 first methods (6),SVDB,detection,mixed,6,6,Mondéjar-Saenz; Mondéjar-Zhang-style; Mondéjar-CNN; Saenz-Zhang-style; Saenz-CNN; Zhang-style-CNN
+4 first methods (6),SVDB,false alarms,seeds,6,6,Mondéjar-Saenz; Mondéjar-Zhang-style; Mondéjar-CNN; Saenz-Zhang-style; Saenz-CNN; Zhang-style-CNN
+4 first methods (6),SVDB,false alarms,Wilcoxon,6,6,Mondéjar-Saenz; Mondéjar-Zhang-style; Mondéjar-CNN; Saenz-Zhang-style; Saenz-CNN; Zhang-style-CNN
+4 first methods (6),SVDB,false alarms,mixed,6,6,Mondéjar-Saenz; Mondéjar-Zhang-style; Mondéjar-CNN; Saenz-Zhang-style; Saenz-CNN; Zhang-style-CNN
+3 exact + CNN (6),DS2,S-F1,seeds,0,6,
+3 exact + CNN (6),DS2,S-F1,Wilcoxon,0,6,
+3 exact + CNN (6),DS2,detection,seeds,2,6,Wang-Mondéjar; Mondéjar-Saenz
+3 exact + CNN (6),DS2,detection,Wilcoxon,2,6,Wang-Mondéjar; Mondéjar-Saenz
+3 exact + CNN (6),DS2,detection,mixed,2,6,Mondéjar-Saenz; Saenz-CNN
+3 exact + CNN (6),DS2,false alarms,seeds,3,6,Wang-Mondéjar; Mondéjar-Saenz; Mondéjar-CNN
+3 exact + CNN (6),DS2,false alarms,Wilcoxon,4,6,Wang-Mondéjar; Wang-Saenz; Mondéjar-Saenz; Mondéjar-CNN
+3 exact + CNN (6),DS2,false alarms,mixed,4,6,Wang-Mondéjar; Wang-Saenz; Mondéjar-Saenz; Mondéjar-CNN
+3 exact + CNN (6),DS2 without 232,S-F1,seeds,0,6,
+3 exact + CNN (6),DS2 without 232,S-F1,Wilcoxon,0,6,
+3 exact + CNN (6),DS2 without 232,detection,seeds,2,6,Wang-Mondéjar; Mondéjar-Saenz
+3 exact + CNN (6),DS2 without 232,detection,Wilcoxon,3,6,Wang-Mondéjar; Mondéjar-Saenz; Saenz-CNN
+3 exact + CNN (6),DS2 without 232,detection,mixed,2,6,Mondéjar-Saenz; Saenz-CNN
+3 exact + CNN (6),DS2 without 232,false alarms,seeds,3,6,Wang-Mondéjar; Mondéjar-Saenz; Mondéjar-CNN
+3 exact + CNN (6),DS2 without 232,false alarms,Wilcoxon,4,6,Wang-Mondéjar; Wang-Saenz; Mondéjar-Saenz; Mondéjar-CNN
+3 exact + CNN (6),DS2 without 232,false alarms,mixed,4,6,Wang-Mondéjar; Wang-Saenz; Mondéjar-Saenz; Mondéjar-CNN
+3 exact + CNN (6),SVDB,S-F1,seeds,4,6,Wang-Mondéjar; Wang-CNN; Mondéjar-Saenz; Saenz-CNN
+3 exact + CNN (6),SVDB,S-F1,Wilcoxon,4,6,Wang-Mondéjar; Wang-CNN; Mondéjar-Saenz; Saenz-CNN
+3 exact + CNN (6),SVDB,detection,seeds,5,6,Wang-Mondéjar; Wang-CNN; Mondéjar-Saenz; Mondéjar-CNN; Saenz-CNN
+3 exact + CNN (6),SVDB,detection,Wilcoxon,5,6,Wang-Mondéjar; Wang-CNN; Mondéjar-Saenz; Mondéjar-CNN; Saenz-CNN
+3 exact + CNN (6),SVDB,detection,mixed,5,6,Wang-Mondéjar; Wang-CNN; Mondéjar-Saenz; Mondéjar-CNN; Saenz-CNN
+3 exact + CNN (6),SVDB,false alarms,seeds,6,6,Wang-Mondéjar; Wang-Saenz; Wang-CNN; Mondéjar-Saenz; Mondéjar-CNN; Saenz-CNN
+3 exact + CNN (6),SVDB,false alarms,Wilcoxon,6,6,Wang-Mondéjar; Wang-Saenz; Wang-CNN; Mondéjar-Saenz; Mondéjar-CNN; Saenz-CNN
+3 exact + CNN (6),SVDB,false alarms,mixed,6,6,Wang-Mondéjar; Wang-Saenz; Wang-CNN; Mondéjar-Saenz; Mondéjar-CNN; Saenz-CNN
+3 exact (3),DS2,S-F1,seeds,0,3,
+3 exact (3),DS2,S-F1,Wilcoxon,0,3,
+3 exact (3),DS2,detection,seeds,2,3,Wang-Mondéjar; Mondéjar-Saenz
+3 exact (3),DS2,detection,Wilcoxon,2,3,Wang-Mondéjar; Mondéjar-Saenz
+3 exact (3),DS2,detection,mixed,2,3,Wang-Mondéjar; Mondéjar-Saenz
+3 exact (3),DS2,false alarms,seeds,3,3,Wang-Mondéjar; Wang-Saenz; Mondéjar-Saenz
+3 exact (3),DS2,false alarms,Wilcoxon,3,3,Wang-Mondéjar; Wang-Saenz; Mondéjar-Saenz
+3 exact (3),DS2,false alarms,mixed,3,3,Wang-Mondéjar; Wang-Saenz; Mondéjar-Saenz
+3 exact (3),DS2 without 232,S-F1,seeds,0,3,
+3 exact (3),DS2 without 232,S-F1,Wilcoxon,0,3,
+3 exact (3),DS2 without 232,detection,seeds,2,3,Wang-Mondéjar; Mondéjar-Saenz
+3 exact (3),DS2 without 232,detection,Wilcoxon,2,3,Wang-Mondéjar; Mondéjar-Saenz
+3 exact (3),DS2 without 232,detection,mixed,1,3,Mondéjar-Saenz
+3 exact (3),DS2 without 232,false alarms,seeds,3,3,Wang-Mondéjar; Wang-Saenz; Mondéjar-Saenz
+3 exact (3),DS2 without 232,false alarms,Wilcoxon,3,3,Wang-Mondéjar; Wang-Saenz; Mondéjar-Saenz
+3 exact (3),DS2 without 232,false alarms,mixed,3,3,Wang-Mondéjar; Wang-Saenz; Mondéjar-Saenz
+3 exact (3),SVDB,S-F1,seeds,2,3,Wang-Mondéjar; Mondéjar-Saenz
+3 exact (3),SVDB,S-F1,Wilcoxon,2,3,Wang-Mondéjar; Mondéjar-Saenz
+3 exact (3),SVDB,detection,seeds,2,3,Wang-Mondéjar; Mondéjar-Saenz
+3 exact (3),SVDB,detection,Wilcoxon,2,3,Wang-Mondéjar; Mondéjar-Saenz
+3 exact (3),SVDB,detection,mixed,2,3,Wang-Mondéjar; Mondéjar-Saenz
+3 exact (3),SVDB,false alarms,seeds,3,3,Wang-Mondéjar; Wang-Saenz; Mondéjar-Saenz
+3 exact (3),SVDB,false alarms,Wilcoxon,3,3,Wang-Mondéjar; Wang-Saenz; Mondéjar-Saenz
+3 exact (3),SVDB,false alarms,mixed,3,3,Wang-Mondéjar; Wang-Saenz; Mondéjar-Saenz
