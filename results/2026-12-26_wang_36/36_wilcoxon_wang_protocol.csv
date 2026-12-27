@@ -1,0 +1,3 @@
+set,comparison,records,strict higher,original higher,mean diff,p (raw)
+DS2,"Wang ensemble, strict minus original",16,4,5,-0.02190176725822151,0.5703125
+DS2 without 232,"Wang ensemble, strict minus original",15,3,5,-0.023717074646947094,0.546875
