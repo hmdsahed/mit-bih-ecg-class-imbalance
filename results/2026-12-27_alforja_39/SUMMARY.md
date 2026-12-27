@@ -1,6 +1,6 @@
-# Notebook 38: Alforja and Aban 2026 as a sixth method (exact reproduction)
+# Notebook 39: Alforja and Aban 2026 as a sixth method (exact reproduction)
 
-Plan: `docs/PLAN_38_alforja_reproduction.md`, committed after the go/no-go and before any comparison, SVDB or INCART score.
+Plan: `docs/PLAN_39_alforja_reproduction.md`, committed after the go/no-go and before any comparison, SVDB or INCART score.
 **Added after the other results were known; reported whichever way it fell.** Strict by construction, so there is no protocol effect.
 
 ## Go/no-go

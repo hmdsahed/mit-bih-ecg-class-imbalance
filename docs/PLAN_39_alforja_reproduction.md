@@ -1,4 +1,4 @@
-# Plan of notebook 38: Alforja and Aban 2026 as a sixth method (exact reproduction)
+# Plan of notebook 39: Alforja and Aban 2026 as a sixth method (exact reproduction)
 
 Fixed on 2026-12-27, after the go/no-go and before any comparison with another method, any per-record score, and any SVDB or INCART score of this method.
 
@@ -59,3 +59,6 @@ Mean per-record S-F1, argmax rule, crossed t-test over records and seeds (`src/c
 * **If Alforja ranks first or last somewhere,** we say so.
 * **No protocol effect is claimed or tested for Alforja,** because it is strict by construction.
 * The method was added after the other results were known. The paper says so in the methods section.
+
+## Renumbering, 2026-12-27 (after the results; nothing else changed)
+This plan was committed as PLAN_38 (efc6ad7). Number 38 was taken on main by another notebook in the meantime, so the plan, notebook and results were renamed to 39. Only the number changed.

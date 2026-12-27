@@ -1,4 +1,4 @@
-"""Builds notebooks/38_alforja_reproduction.ipynb (edit the cells here, then re-run this script)."""
+"""Builds notebooks/39_alforja_reproduction.ipynb (edit the cells here, then re-run this script)."""
 from pathlib import Path
 import nbformat as nbf
 
@@ -7,9 +7,9 @@ md = lambda s: cells.append(nbf.v4.new_markdown_cell(s.strip("\n")))
 code = lambda s: cells.append(nbf.v4.new_code_cell(s.strip("\n")))
 
 md("""
-# 38 — Alforja and Aban 2026 as a sixth method: exact reproduction, DS2, SVDB, INCART
+# 39 — Alforja and Aban 2026 as a sixth method: exact reproduction, DS2, SVDB, INCART
 
-**Plan:** `docs/PLAN_38_alforja_reproduction.md`. It was committed after the go/no-go and before any comparison, SVDB or INCART score of this method.
+**Plan:** `docs/PLAN_39_alforja_reproduction.md`. It was committed after the go/no-go and before any comparison, SVDB or INCART score of this method.
 **This method was added after the results of the other five methods were known.** The result is reported whichever way it falls.
 
 The method is strict by construction (all choices on DS1, causal RR, standard labels), so there is one arm and no protocol effect.
@@ -60,12 +60,12 @@ from src import alforja_runs as AR
 
 # ===================== USER SETTINGS =====================
 RUN_TRAINING = False                        # True: train every missing model here (about 40 minutes on 4 CPU cores)
-RUNS = Path(os.environ.get("ALFORJA38_DIR", cfg.DATA_DIR / "alforja38"))
+RUNS = Path(os.environ.get("ALFORJA39_DIR", cfg.DATA_DIR / "alforja39"))
 # =========================================================
 
 pd.set_option("display.width", 220, "display.max_columns", 40)
 RES = REPO_ROOT / "results"
-OUT = Path(os.environ.get("NB38_OUT", RES / "2026-12-27_alforja_38")); OUT.mkdir(parents=True, exist_ok=True)
+OUT = Path(os.environ.get("NB39_OUT", RES / "2026-12-27_alforja_39")); OUT.mkdir(parents=True, exist_ok=True)
 R27, R29, R31, R33, R34, R35, R36 = (RES / d for d in ("2026-12-18_incart_strict_27", "2026-12-25_referee_29", "2026-12-25_svdb_strict_31",
                                                         "2026-12-25_seed_stability_33", "2026-12-26_round2_34", "2026-12-26_third_report_35", "2026-12-26_wang_36"))
 CL = list("NSVF"); CODE = {c: i for i, c in enumerate(CL)}
@@ -105,9 +105,9 @@ f1 = lambda p, s: 2 * p * s / (p + s) / 100
 print(f"S-F1: paper {PUB_S_F1:.3f}, ours {f1(*m42['S']):.3f}")
 assert abs(m42["S"][1] - PUBLISHED["S"][1]) < 0.5 and abs(m42["S"][0] - PUBLISHED["S"][0]) < 0.5
 print("PASS on S: Se equal (282 of 1,837 detected), +P within 0.4 points. F does not match (see the note below).")
-GO.to_csv(OUT / "38_go_no_go_DS2.csv", index=False)
+GO.to_csv(OUT / "39_go_no_go_DS2.csv", index=False)
 ALPHA = pd.read_csv(RUNS / "alpha_choice_DS1.csv"); display(ALPHA.round(4))
-ALPHA.to_csv(OUT / "38_alpha_choice_DS1.csv", index=False)
+ALPHA.to_csv(OUT / "39_alpha_choice_DS1.csv", index=False)
 """)
 md("""
 **Note on F and on alpha** (checked before the plan, see the plan).
@@ -148,7 +148,7 @@ PRED = {"DS2": frame(D[te], PR["ds2"], "DS2")}
 for db in ("SVDB", "INCART"):
     PRED[db] = frame(AR.data(RUNS, db.lower())[0], PR[db.lower()], db)
 for db, d in PRED.items():
-    d.to_parquet(OUT / f"38_{'probs' if db == 'DS2' else 'seeds'}_{db}_alforja.parquet", index=False)
+    d.to_parquet(OUT / f"39_{'probs' if db == 'DS2' else 'seeds'}_{db}_alforja.parquet", index=False)
 print({db: len(d) for db, d in PRED.items()}, "beats with an Alforja prediction")
 """)
 
@@ -176,7 +176,7 @@ SEEDTAB = pd.concat([seed_scores(d, a, k).assign(arm=lab_a, subset=lab) for lab,
                      for a, lab_a in (("alforja", "alpha 0.85"), ("alforja_a100", "alpha 1.0"))], ignore_index=True)
 med = SEEDTAB.query("subset == 'DS2'").groupby("arm")["S_F1"].median()
 SEEDTAB["collapsed"] = SEEDTAB.apply(lambda r: r["subset"] == "DS2" and r["S_F1"] < med[r["arm"]] / 2, axis=1)
-SEEDTAB.to_csv(OUT / "38_seeds.csv", index=False)
+SEEDTAB.to_csv(OUT / "39_seeds.csv", index=False)
 SPREAD = SEEDTAB.groupby(["arm", "subset"], sort=False)[["S_Se", "S_+P", "S_F1"]].agg(["mean", "min", "max"])
 SPREAD[("S_F1", "collapsed")] = SEEDTAB.groupby(["arm", "subset"], sort=False)["collapsed"].sum()
 display(SPREAD.round(3))
@@ -262,7 +262,7 @@ SIX = pairs(M4, "6 pairs, exact reproductions")
 T36 = pd.read_csv(R36 / "36_ten_pairs.csv")[["database", "A", "B", "p"]].rename(columns={"p": "p (notebook 36)"})
 T36 = pd.concat([T36, T36.rename(columns={"A": "B", "B": "A"})])
 SIX = SIX.merge(T36, on=["database", "A", "B"], how="left")
-SIX.to_csv(OUT / "38_six_pairs_exact.csv", index=False)
+SIX.to_csv(OUT / "39_six_pairs_exact.csv", index=False)
 display(SIX.drop(columns=["family"]).round(3))
 for db in RECS:
     t = SIX[SIX["database"] == db]
@@ -277,7 +277,7 @@ The CNN moves to the supplement, so the 10-pair family is the one for the main t
 code("""
 TEN = pairs(M5, "10 pairs, without the CNN"); FIFTEEN = pairs(M6, "15 pairs, all six")
 FAM = pd.concat([SIX.drop(columns=["p (notebook 36)"]), TEN, FIFTEEN], ignore_index=True)
-FAM.to_csv(OUT / "38_pairs_families.csv", index=False)
+FAM.to_csv(OUT / "39_pairs_families.csv", index=False)
 display(TEN.round(3))
 print(FAM.groupby(["family", "database"], sort=False)["significant"].agg(["sum", "size"]).rename(columns={"sum": "separated", "size": "pairs"}))
 """)
@@ -309,12 +309,12 @@ INC = pd.DataFrame([{"A": "Alforja", "B": b, "patients": int(hasI.sum()), "mean 
                     for b in ["Mondéjar", "Saenz", "Wang", "Zhang-style", "CNN"]])
 INC["p_holm_5"] = holm(INC["p"].to_numpy())
 INC.loc[INC["B"] != "CNN", "p_holm_4 (without CNN)"] = holm(INC.loc[INC["B"] != "CNN", "p"].to_numpy())
-INC.to_csv(OUT / "38_incart_pairs.csv", index=False); display(INC.round(3))
+INC.to_csv(OUT / "39_incart_pairs.csv", index=False); display(INC.round(3))
 pf = lambda c, m=slice(None): pooled_f1(c[m].sum(0))
 keep15 = np.array(PATS) != "P15"
 INC_POOL = pd.DataFrame([{"model": k, "pooled S-F1 (mean over seeds)": pf(CI[k]).mean(), "min": pf(CI[k]).min(), "max": pf(CI[k]).max(), "without P15": pf(CI[k], keep15).mean()}
                          for k in ["Alforja", "Wang", "Mondéjar", "Saenz", "Zhang-style", "CNN"]])
-INC_POOL.to_csv(OUT / "38_incart_pooled.csv", index=False); display(INC_POOL.round(3))
+INC_POOL.to_csv(OUT / "39_incart_pooled.csv", index=False); display(INC_POOL.round(3))
 
 # leave one patient out, Alforja (mean over its 20 seeds), as notebooks 27 and 36
 CA = CI["Alforja"]; tot = CA.sum(0)
@@ -323,7 +323,7 @@ LA = pd.DataFrame([{"method": "Alforja", "dropped": p, "S_beats_dropped": int(CA
                    for i, p in enumerate(PATS)])
 LA["delta"] = LA["S_F1"] - LA["S_F1_full"]; LA["S_share_dropped"] = LA["S_beats_dropped"] / LA["S_beats_dropped"].sum()
 LOPO = pd.concat([pd.read_csv(R36 / "36_incart_leave_one_patient_out_with_wang.csv"), LA], ignore_index=True)
-LOPO.to_csv(OUT / "38_incart_leave_one_patient_out_with_alforja.csv", index=False)
+LOPO.to_csv(OUT / "39_incart_leave_one_patient_out_with_alforja.csv", index=False)
 print(LA.loc[LA["delta"].abs().idxmax(), ["dropped", "S_F1_full", "S_F1", "delta"]].to_dict(), "| largest other |change|:", round(LA[LA["dropped"] != "P15"]["delta"].abs().max(), 3))
 """)
 
@@ -334,7 +334,7 @@ The 3 new primary pairs with the alpha = 1.0 seeds, Holm over 6 together with th
 """)
 code("""
 SENS = pairs(M4, "6 pairs, alpha 1.0", src={"Alforja": "Alforja alpha 1.0"})
-SENS.to_csv(OUT / "38_alpha_sensitivity_pairs.csv", index=False)
+SENS.to_csv(OUT / "39_alpha_sensitivity_pairs.csv", index=False)
 display(SENS[SENS["new"]].round(3))
 display(SPREAD.loc["alpha 1.0"].round(3))
 """)
@@ -380,7 +380,7 @@ for set_name, meths in (("6 methods", M6), ("5 methods, without CNN", M5)):
                 for j, m in enumerate(meths):
                     rows.append({"methods": set_name, "database": db, "models": models, "measure": k, "method": m, "score": est[j], "low": np.nanpercentile(x[:, j], 2.5), "high": np.nanpercentile(x[:, j], 97.5),
                                  "rank": er[j], "rank, low": np.percentile(r[:, j], 2.5), "rank, high": np.percentile(r[:, j], 97.5), "ranked first": (r[:, j] == 1).mean(), "ranked last": (r[:, j] == len(meths)).mean()})
-RANKS = pd.DataFrame(rows); RANKS.to_csv(OUT / "38_rank_intervals.csv", index=False)
+RANKS = pd.DataFrame(rows); RANKS.to_csv(OUT / "39_rank_intervals.csv", index=False)
 display(RANKS.query("models == 'all seeds' and methods == '6 methods'").drop(columns=["models", "methods"]).set_index(["measure", "database", "method"]).sort_index(level=[0, 1], sort_remaining=False).round(2))
 rows = []
 for set_name, meths in (("6 methods", M6), ("5 methods, without CNN", M5)):
@@ -391,7 +391,7 @@ for set_name, meths in (("6 methods", M6), ("5 methods, without CNN", M5)):
         e = [RANKS.query("methods == @set_name and models == 'all seeds' and measure == @k and database == @db").set_index("method").loc[meths, "score"].to_numpy() for db in RECS]
         rows.append({"methods": set_name, "measure": k, "Kendall tau of the point estimates": stats.kendalltau(e[0], e[1]).statistic, "tau over draws, median": np.median(con),
                      "low": np.percentile(con, 2.5), "high": np.percentile(con, 97.5)})
-TAU = pd.DataFrame(rows); TAU.to_csv(OUT / "38_order_agreement.csv", index=False); display(TAU.round(2))
+TAU = pd.DataFrame(rows); TAU.to_csv(OUT / "39_order_agreement.csv", index=False); display(TAU.round(2))
 """)
 code("""
 INK, INK2, BLUE, GREY = "#191919", "#666666", "#257de0", "#b5b5b5"
@@ -409,7 +409,7 @@ ax[0].set_yticks(np.arange(6)[::-1], ["Mondéjar", "Saenz", "Wang 2020*", "Alfor
 fig.legend(*ax[0].get_legend_handles_labels(), loc="outside lower left", ncols=2, frameon=False, fontsize=9)
 fig.text(.99, .02, "Line: 95% interval over records and seeds. *Added after the other results were known.", ha="right", fontsize=8, color=INK2)
 for e in ("pdf", "png"):
-    fig.savefig(OUT / f"38_rank_intervals_6.{e}", dpi=300, bbox_inches="tight")
+    fig.savefig(OUT / f"39_rank_intervals_6.{e}", dpi=300, bbox_inches="tight")
 plt.show()
 """)
 
@@ -437,7 +437,7 @@ WIL = pd.DataFrame(rows)
 for fam, meths in (("Holm, 6 exact", M4), ("Holm, 10 without CNN", M5), ("Holm, 15", M6)):
     m = WIL["A"].isin(meths) & WIL["B"].isin(meths)
     WIL.loc[m, fam] = WIL[m].groupby("set")["p"].transform(lambda p: holm(p.to_numpy()))
-WIL.to_csv(OUT / "38_wilcoxon_pairs.csv", index=False)
+WIL.to_csv(OUT / "39_wilcoxon_pairs.csv", index=False)
 display(WIL[(WIL["A"] == "Alforja") | (WIL["B"] == "Alforja")].round(4))
 print({f: WIL.groupby("set")[f].apply(lambda p: int((p < .05).sum())).to_dict() for f in ("Holm, 6 exact", "Holm, 10 without CNN", "Holm, 15")})
 """)
@@ -463,7 +463,7 @@ dsall = {db: rec_counts(PRED[db], al, RECS[db]) for db in RECS}          # all b
 WCI = pd.DataFrame([{"Alforja 2026": lab, "pooled S-F1 (mean of 20 seeds)": e, "low": lo, "high": hi}
                     for lab, C in (("DS2", dsall["DS2"]), ("DS2 without 232", dsall["DS2"][NO232]), ("SVDB", dsall["SVDB"]), ("INCART", CI_ALL), ("INCART without P15", CI_ALL[no15]))
                     for e, lo, hi in [boot_one(C.astype(float))]])
-WCI.to_csv(OUT / "38_alforja_confidence_intervals.csv", index=False); display(WCI.round(3))
+WCI.to_csv(OUT / "39_alforja_confidence_intervals.csv", index=False); display(WCI.round(3))
 """)
 
 md("""
@@ -488,7 +488,7 @@ for db in RECS:
         t["p_holm_5"] = holm(t["p"].to_numpy())
         t.loc[t["B"] != "CNN", "p_holm_4 (without CNN)"] = holm(t.loc[t["B"] != "CNN", "p"].to_numpy())
         rows.append(t)
-GL = pd.concat(rows, ignore_index=True); GL.to_csv(OUT / "38_mixed_model.csv", index=False)
+GL = pd.concat(rows, ignore_index=True); GL.to_csv(OUT / "39_mixed_model.csv", index=False)
 display(GL[["set", "outcome", "A", "B", "records", "rate_A", "rate_B", "or", "or_lo", "or_hi", "p", "p_holm_5", "p_holm_4 (without CNN)"]].round(3))
 """)
 
@@ -539,7 +539,7 @@ for r in NEWA.itertuples():
 FIG5A = pd.DataFrame(rows)
 FIG5 = pd.concat([F36.drop(columns=[c for c in F36.columns if c.startswith("p_holm")]), FIG5A], ignore_index=True)
 FIG5 = FIG5.merge(ALLP[["family", "set", "A", "B", "p_holm with Wang and Alforja"]], on=["family", "set", "A", "B"], how="left")
-FIG5.to_csv(OUT / "38_fig5_data_with_alforja.csv", index=False)
+FIG5.to_csv(OUT / "39_fig5_data_with_alforja.csv", index=False)
 display(FIG5[FIG5["A"] == "Alforja"].round(3))
 """)
 code("""
@@ -550,7 +550,7 @@ SP = pd.concat([pd.read_csv(R36 / "36_seed_spread_pooled.csv"),
                               for s, v in enumerate(pooled_f1(C[msk].sum(0)), 1)])], ignore_index=True)
 SPR = pd.concat([pd.read_csv(R36 / "36_seed_spread_records.csv"),
                  pd.DataFrame([{"model": "Alforja 2026*", "record": DS2[i], "S beats": int(nS[i]), "median": np.median(fr[i]), "min": fr[i].min(), "max": fr[i].max()} for i in np.flatnonzero(nS > 0)])], ignore_index=True)
-SP.to_csv(OUT / "38_seed_spread_pooled_with_alforja.csv", index=False); SPR.to_csv(OUT / "38_seed_spread_records_with_alforja.csv", index=False)
+SP.to_csv(OUT / "39_seed_spread_pooled_with_alforja.csv", index=False); SPR.to_csv(OUT / "39_seed_spread_records_with_alforja.csv", index=False)
 display(SP.groupby(["model", "subset"])["pooled S-F1"].agg(["median", "min", "max"]).round(3))
 """)
 code("""
@@ -580,13 +580,13 @@ for x in ax:
     x.spines[["top", "right"]].set_visible(False); x.tick_params(length=0, colors=INK2, labelsize=8)
 fig.text(.99, -.05, "Filled: Holm p < 0.05 over the 6 pairs of exact reproductions. Line: 95% interval over records and seeds, not Holm-corrected.", ha="right", fontsize=8, color=INK2)
 for e in ("pdf", "png"):
-    fig.savefig(OUT / f"38_alforja.{e}", dpi=300, bbox_inches="tight")
+    fig.savefig(OUT / f"39_alforja.{e}", dpi=300, bbox_inches="tight")
 plt.show()
 json.dump({"alforja_commit": ALFORJA_COMMIT, "alpha_main": 0.85, "seeds": SEEDS, "xgboost": xgboost.__version__,
            "go_no_go_seed42_DS2": {"S_Se": round(m42["S"][1], 2), "S_+P": round(m42["S"][0], 2)}, "published": {"S_Se": 15.35, "S_+P": 28.31, "S_F1": PUB_S_F1}},
-          open(OUT / "38_run_summary.json", "w"), indent=1)
+          open(OUT / "39_run_summary.json", "w"), indent=1)
 """)
 
 nb = nbf.v4.new_notebook(cells=cells, metadata={"kernelspec": {"name": "python3", "display_name": "Python 3"}, "language_info": {"name": "python"}})
-nbf.write(nb, Path(__file__).resolve().parents[1] / "notebooks" / "38_alforja_reproduction.ipynb")
+nbf.write(nb, Path(__file__).resolve().parents[1] / "notebooks" / "39_alforja_reproduction.ipynb")
 print("written")

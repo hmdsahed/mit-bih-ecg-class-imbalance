@@ -1,4 +1,4 @@
-"""Runs of notebook 38 (Alforja and Aban 2026, docs/PLAN_38_alforja_reproduction.md).
+"""Runs of notebook 39 (Alforja and Aban 2026, docs/PLAN_39_alforja_reproduction.md).
 
     python -m src.alforja_runs OUT_DIR          # builds the features, trains every seed, saves the probabilities
 
