@@ -1,0 +1,22 @@
+seed,features replaced,"S found, %"
+1,none,0.5788712011577424
+1,beat shape (waveform + 8 descriptors),14.544138929088277
+1,morphology against previous beats,0.6512301013024602
+1,"RR relative to the median, pre/post ratio",12.373371924746744
+1,RR in seconds,1.9536903039073805
+1,"rhythm (mean, SD, CV of the last 10 RR)",0.43415340086830684
+1,all RR and rhythm features,30.390738060781473
+2,none,0.5788712011577424
+2,beat shape (waveform + 8 descriptors),15.267727930535454
+2,morphology against previous beats,0.723589001447178
+2,"RR relative to the median, pre/post ratio",10.274963820549928
+2,RR in seconds,3.6903039073806077
+2,"rhythm (mean, SD, CV of the last 10 RR)",0.43415340086830684
+2,all RR and rhythm features,35.67293777134587
+3,none,0.43415340086830684
+3,beat shape (waveform + 8 descriptors),14.47178002894356
+3,morphology against previous beats,0.6512301013024602
+3,"RR relative to the median, pre/post ratio",7.452966714905933
+3,RR in seconds,3.3285094066570187
+3,"rhythm (mean, SD, CV of the last 10 RR)",0.2894356005788712
+3,all RR and rhythm features,23.082489146164978
