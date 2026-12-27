@@ -42,9 +42,16 @@ def main(out):
     ds1["label"] = ds1["symbol"].map(AAMI_STANDARD)
     ds1 = ds1.dropna(subset=["label"])
     y = (ds1["label"] == "S").to_numpy()
-    grid = pd.DataFrame({"t": GRID, "DS1 pooled S-F1": [f1(y, (ds1["ratio"] < t).to_numpy()) for t in GRID]})
+    rec = ds1["record"].to_numpy()
+    has = [r for r in np.unique(rec) if y[rec == r].any()]
+    grid = pd.DataFrame({"t": GRID, "DS1 pooled S-F1": [f1(y, (ds1["ratio"] < t).to_numpy()) for t in GRID],
+                         "DS1 mean per-record S-F1": [np.mean([f1(y[rec == r], (ds1["ratio"] < t).to_numpy()[rec == r]) for r in has]) for t in GRID]})
     grid.to_csv(out / "37_rr_rule_threshold_DS1.csv", index=False)
     t = float(grid.loc[grid["DS1 pooled S-F1"].idxmax(), "t"])
+    t2 = float(grid.loc[grid["DS1 mean per-record S-F1"].idxmax(), "t"])
+    n = ds1[ds1["label"] == "S"].groupby("record").size().sort_values(ascending=False)
+    print("DS1 S beats:", n.to_dict(), "| found at t:", ds1[(ds1["label"] == "S") & (ds1["ratio"] < t)].groupby("record").size().to_dict())
+    print(f"second choice, mean per-record S-F1 on DS1: t = {t2} ({grid['DS1 mean per-record S-F1'].max():.3f})")
     print(f"threshold from DS1: {t}, pooled DS1 S-F1 {grid['DS1 pooled S-F1'].max():.3f}, {len(ds1):,} beats, {y.sum()} S")
 
     truth = {"DS2": pd.read_parquet(res / "2026-12-25_referee_29" / "29_scores_DS2.parquet", columns=["record", "sample", "label"])}
@@ -80,7 +87,7 @@ def main(out):
             assert (m["symbol"].map({**AAMI_STANDARD, "n": "N", "B": "N"}).fillna(m["label"]) == m["label"]).all(), (db, r)
             parts.append(m.assign(db=db))
     d = pd.concat(parts, ignore_index=True)
-    d["pred_S"] = d["ratio"] < t
+    d["pred_S"], d["pred_S_per_record_choice"] = d["ratio"] < t, d["ratio"] < t2
     d.drop(columns="symbol").astype({"ratio": "float32"}).to_parquet(out / "37_rr_rule.parquet", index=False, compression="zstd")
     print(d.groupby("db").agg(beats=("label", "size"), no_ratio=("ratio", lambda v: int(v.isna().sum()))))
 
