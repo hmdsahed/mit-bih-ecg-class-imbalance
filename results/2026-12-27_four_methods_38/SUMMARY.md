@@ -17,7 +17,7 @@
 | Mean per record | 0.67 | 0.67 [0.00, 1.00] |
 | Median per record | 0.33 | 0.33 [-0.33, 1.00] |
 
-* Pooled DS2 S-F1 still leaves every rank open (1 to 4). SVDB puts Mondéjar-Guerra first in every draw.
+* Pooled DS2 S-F1 still leaves every rank open (1 to 4). SVDB puts Mondéjar-Guerra first in more than 99% of draws.
 * With four methods there are only six pairs, so tau is very rough. The interval for the per-record tau now reaches 0. Do not call this agreement "shown".
 
 ## 2. Training-variance figure
