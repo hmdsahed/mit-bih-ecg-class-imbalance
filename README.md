@@ -42,6 +42,7 @@ src/          shared code, imported by notebooks
   rr_rule.py    simplest S-beat baseline: early beats by RR ratio, threshold from DS1 (notebook 37)
   ds1_oof.py    out-of-fold DS1 probabilities of the strict models, to choose S thresholds on DS1 (notebook 41)
   alforja_reference.py  why Alforja and Aban 2026 misses record 232: feature swaps and RR reference (notebook 41)
+  next_rr.py    all five strict methods with and without the next RR interval (notebook 42)
   crossed_tests.py tests over records and seeds together (notebook 33)
   strict_models.py the four strict models, ready to test on any database (notebook 31)
   utils.py      device, seeds, results folder

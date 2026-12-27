@@ -287,10 +287,78 @@ def check(out, methods):
             print(f"{m} {db}: {len(seeds)} seeds, {len(j):,} beats compared ({len(old) - len(j)} saved beats missing); different decisions, worst seed: {max(diff)}", flush=True)
 
 
+def published_beats(method, db):
+    """The beats scored in the published results (record, sample)."""
+    R = cfg.RESULTS_DIR
+    if method in ("Wang", "Alforja", "Zhang") and not (method == "Zhang" and db == "INCART"):
+        d = saved(method, db)
+        if method == "Alforja":                                          # the few beats that the RR rule table also has (notebook 40)
+            r = pd.read_parquet(R / "2026-12-27_referee_37" / "37_rr_rule.parquet", columns=["db", "record", "sample"])
+            d = d.merge(r[r["db"].astype(str) == db][["record", "sample"]].astype({"record": str}), on=["record", "sample"])
+    elif db == "INCART":
+        d = pd.read_parquet(R / "2026-12-18_incart_strict_27" / "27_predictions_INCART.parquet")
+        d = d[d["method"].astype(str) == method]
+    elif db == "DS2" and method == "Saenz":
+        d = pd.read_parquet(R / "2026-12-25_referee_29" / "29_scores_DS2.parquet", columns=["record", "sample"])
+    else:
+        d = pd.read_parquet(R / "2026-12-25_svdb_strict_31" / "31_predictions.parquet")
+        cols = [f"pred_{m}" for m in (("CNN", "Mondejar", "Saenz", "Zhang") if db == "SVDB" else (method,))]
+        d = d[(d["db"].astype(str) == db) & d[cols].notna().all(axis=1)]
+    return pd.DataFrame({"record": d["record"].astype(str), "sample": d["sample"].astype(int)}).reset_index(drop=True)
+
+
+def probabilities(out, method, arm, db):
+    """(beats table, S decisions, S probabilities), one column per seed, for the published beats."""
+    k = pd.read_parquet(Path(out) / f"keys_{method}_{db}.parquet")
+    i = published_beats(method, db).merge(k.reset_index(), on=["record", "sample"], how="left", validate="one_to_one")
+    assert i["index"].notna().all()
+    ix = i["index"].to_numpy(int)
+    seeds = [0] if method == "Mondejar" else list(SEEDS)
+    if arm == "with" and method in ("Wang", "Alforja"):                  # the 20 published seeds (notebooks 36 and 39)
+        f, a = {"Wang": ("2026-12-26_wang_36/36_{}_wang.parquet", "wang_strict"), "Alforja": ("2026-12-27_alforja_39/39_{}_alforja.parquet", "alforja")}[method]
+        d = pd.read_parquet(cfg.RESULTS_DIR / f.format("probs_DS2" if db == "DS2" else f"seeds_{db}")).astype({"record": str})
+        d = i[["record", "sample"]].merge(d, on=["record", "sample"], validate="one_to_one")
+        assert len(d) == len(i)
+        return i, np.stack([d[f"{a}_s{s:02d}_pred"] == S for s in seeds], 1), np.stack([d[f"{a}_s{s:02d}_S"] for s in seeds], 1)
+    z = [np.load(path(out, method, arm, s, db)) for s in seeds]
+    return i, np.stack([q["s"][ix] for q in z], 1), np.stack([q["p"][ix] for q in z], 1)
+
+
+def collect(out, results):
+    """Files of notebook 42: S decisions of every seed, per-record PR-AUC, and S counts at the DS1 thresholds of notebook 41."""
+    from sklearn.metrics import average_precision_score
+    results = Path(results)
+    results.mkdir(parents=True, exist_ok=True)
+    th = pd.read_csv(cfg.RESULTS_DIR / "2026-12-27_major_review_41" / "41_thresholds_DS1.csv").set_index("method")["t, per record"]
+    th = th.rename({"Mondéjar": "Mondejar", "Zhang-style": "Zhang"})
+    AP, TU = [], []
+    for m in PUBLISHED:
+        for db in DBS:
+            col = {}
+            for arm in ARMS:
+                i, d, p = probabilities(out, m, arm, db)
+                y, unit = i["y"].to_numpy(), (i["record"].map(incart.PATIENT_OF) if db == "INCART" else i["record"]).to_numpy(str)
+                col |= {f"{arm}_{j:02d}": d[:, j] for j in range(d.shape[1])}
+                for u in np.unique(unit):
+                    k = unit == u
+                    if (y[k] == S).any():
+                        AP += [(m, db, arm, u, j, average_precision_score(y[k] == S, p[k, j])) for j in range(p.shape[1])]
+                    if arm == PUBLISHED[m]:
+                        q = p[k].astype(float) + 1e-9 >= th[m]
+                        t = (y[k] == S)[:, None]
+                        TU += [(m, db, u, j, *c) for j, c in enumerate(zip((q & t).sum(0), (q & ~t).sum(0), (~q & t).sum(0)))]
+            pd.concat([i[["record", "sample", "y"]].astype({"record": "category", "sample": np.int32}), pd.DataFrame(col)], axis=1).to_parquet(
+                results / f"42_S_decisions_{m}_{db}.parquet", index=False, compression="zstd", compression_level=15)
+            print("collected", m, db, flush=True)
+    pd.DataFrame(AP, columns=["method", "database", "arm", "unit", "seed", "PR-AUC"]).to_parquet(results / "42_pr_auc.parquet", index=False)
+    pd.DataFrame(TU, columns=["method", "database", "unit", "seed", "TP", "FP", "FN"]).to_parquet(results / "42_tuned_counts_published_arm.parquet", index=False)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
     ap.add_argument("method")
+    ap.add_argument("--results", default=str(cfg.RESULTS_DIR / "2026-12-27_next_rr_42"))
     ap.add_argument("--workers", type=int, default=4)
     a = ap.parse_args()
     Path(a.out).mkdir(parents=True, exist_ok=True)
@@ -304,5 +372,7 @@ if __name__ == "__main__":
         nets(a.out, a.workers, "Zhang", _zhang, ARMS)
     elif a.method == "check":
         check(a.out, [m for m in PUBLISHED if (Path(a.out) / f"keys_{m}_DS2.parquet").exists()])
+    elif a.method == "collect":
+        collect(a.out, a.results)
     else:
         {"Saenz": saenz, "Mondejar": mondejar, "Alforja": alforja}[a.method](a.out, a.workers)
