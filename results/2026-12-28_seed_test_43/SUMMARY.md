@@ -8,7 +8,7 @@ True difference set to 0, records and seeds drawn again from our own data (4,000
 
 | Rejects at p < 0.05 | DS2 | SVDB | INCART |
 |---|---|---|---|
-| 6 primary pairs, mean (range) | 5.3% (4.4 to 6.2) | 5.2% (4.7 to 5.8) | **8.2% (5.6 to 15.6)** |
+| 6 primary pairs, mean (range) | 5.3% (4.5 to 6.2) | 5.2% (4.7 to 5.8) | **8.2% (5.6 to 15.6)** |
 | All 10 pairs, mean | 5.3% | 5.0% | 6.8% |
 | Paired t-test that ignores seeds, 10 pairs (highest) | 6.2% (9.4) | 7.7% (16.8) | 7.7% (15.6) |
 
