@@ -1,0 +1,181 @@
+group,S beats,beats,records,method,found
+"DS2, other records",couplet,74,5,Wang,0.547972972972973
+"DS2, other records",isolated,308,14,Wang,0.5256493506493508
+"DS2, other records",run of 3 or more,73,3,Wang,0.1678082191780822
+"DS2, other records",all S beats,455,15,Wang,0.47186813186813187
+"DS2, other records",run: first beat,8,3,Wang,0.34375
+"DS2, other records",run: later beats,65,3,Wang,0.14615384615384616
+"DS2, record 232",couplet,163,1,Wang,0.9343558282208589
+"DS2, record 232",isolated,18,1,Wang,0.9277777777777779
+"DS2, record 232",run of 3 or more,1200,1,Wang,0.9200416666666669
+"DS2, record 232",all S beats,1381,1,Wang,0.9218320057929037
+"DS2, record 232",run: first beat,176,1,Wang,0.9849431818181817
+"DS2, record 232",run: later beats,1024,1,Wang,0.9088867187499999
+"DS2, other records",couplet,74,5,Mondéjar,0.6351351351351351
+"DS2, other records",isolated,308,14,Mondéjar,0.6168831168831169
+"DS2, other records",run of 3 or more,73,3,Mondéjar,0.4931506849315068
+"DS2, other records",all S beats,455,15,Mondéjar,0.6
+"DS2, other records",run: first beat,8,3,Mondéjar,0.75
+"DS2, other records",run: later beats,65,3,Mondéjar,0.46153846153846156
+"DS2, record 232",couplet,164,1,Mondéjar,1.0
+"DS2, record 232",isolated,18,1,Mondéjar,1.0
+"DS2, record 232",run of 3 or more,1200,1,Mondéjar,0.9966666666666667
+"DS2, record 232",all S beats,1382,1,Mondéjar,0.9971056439942113
+"DS2, record 232",run: first beat,176,1,Mondéjar,1.0
+"DS2, record 232",run: later beats,1024,1,Mondéjar,0.99609375
+"DS2, other records",couplet,74,5,Saenz,0.32432432432432434
+"DS2, other records",isolated,308,14,Saenz,0.3474025974025974
+"DS2, other records",run of 3 or more,73,3,Saenz,0.1643835616438356
+"DS2, other records",all S beats,455,15,Saenz,0.3142857142857143
+"DS2, other records",run: first beat,8,3,Saenz,0.125
+"DS2, other records",run: later beats,65,3,Saenz,0.16923076923076924
+"DS2, record 232",couplet,164,1,Saenz,0.8780487804878049
+"DS2, record 232",isolated,18,1,Saenz,0.8888888888888888
+"DS2, record 232",run of 3 or more,1200,1,Saenz,0.7891666666666667
+"DS2, record 232",all S beats,1382,1,Saenz,0.8010130246020261
+"DS2, record 232",run: first beat,176,1,Saenz,0.9147727272727273
+"DS2, record 232",run: later beats,1024,1,Saenz,0.767578125
+"DS2, other records",couplet,74,5,Zhang-style,0.2905405405405405
+"DS2, other records",isolated,308,14,Zhang-style,0.324025974025974
+"DS2, other records",run of 3 or more,73,3,Zhang-style,0.18287671232876712
+"DS2, other records",all S beats,455,15,Zhang-style,0.29593406593406596
+"DS2, other records",run: first beat,8,3,Zhang-style,0.33125
+"DS2, other records",run: later beats,65,3,Zhang-style,0.16461538461538458
+"DS2, record 232",couplet,164,1,Zhang-style,0.41615853658536583
+"DS2, record 232",isolated,18,1,Zhang-style,0.4694444444444444
+"DS2, record 232",run of 3 or more,1200,1,Zhang-style,0.428125
+"DS2, record 232",all S beats,1382,1,Zhang-style,0.42724312590448627
+"DS2, record 232",run: first beat,176,1,Zhang-style,0.5303977272727273
+"DS2, record 232",run: later beats,1024,1,Zhang-style,0.410546875
+"DS2, other records",couplet,74,5,Alforja,0.5351351351351351
+"DS2, other records",isolated,308,14,Alforja,0.722077922077922
+"DS2, other records",run of 3 or more,73,3,Alforja,0.22123287671232875
+"DS2, other records",all S beats,455,15,Alforja,0.6113186813186813
+"DS2, other records",run: first beat,8,3,Alforja,0.7625
+"DS2, other records",run: later beats,65,3,Alforja,0.15461538461538463
+"DS2, record 232",couplet,164,1,Alforja,0.0009146341463414634
+"DS2, record 232",isolated,18,1,Alforja,0.16944444444444443
+"DS2, record 232",run of 3 or more,1200,1,Alforja,0.0040416666666666665
+"DS2, record 232",all S beats,1382,1,Alforja,0.005824891461649783
+"DS2, record 232",run: first beat,176,1,Alforja,0.0
+"DS2, record 232",run: later beats,1024,1,Alforja,0.004736328125
+"DS2, other records",couplet,74,5,"RR rule, t = 0.81",0.9054054054054054
+"DS2, other records",isolated,308,14,"RR rule, t = 0.81",0.8246753246753247
+"DS2, other records",run of 3 or more,73,3,"RR rule, t = 0.81",0.6575342465753424
+"DS2, other records",all S beats,455,15,"RR rule, t = 0.81",0.810989010989011
+"DS2, other records",run: first beat,8,3,"RR rule, t = 0.81",0.75
+"DS2, other records",run: later beats,65,3,"RR rule, t = 0.81",0.6461538461538462
+"DS2, record 232",couplet,164,1,"RR rule, t = 0.81",0.9817073170731707
+"DS2, record 232",isolated,18,1,"RR rule, t = 0.81",1.0
+"DS2, record 232",run of 3 or more,1200,1,"RR rule, t = 0.81",0.9958333333333333
+"DS2, record 232",all S beats,1382,1,"RR rule, t = 0.81",0.9942112879884226
+"DS2, record 232",run: first beat,176,1,"RR rule, t = 0.81",1.0
+"DS2, record 232",run: later beats,1024,1,"RR rule, t = 0.81",0.9951171875
+SVDB,couplet,822,39,Wang,0.13327250608272506
+SVDB,isolated,8795,70,Wang,0.1225412166003411
+SVDB,run of 3 or more,2577,41,Wang,0.06944121071012806
+SVDB,all S beats,12194,73,Wang,0.11204280793833032
+SVDB,run: first beat,169,41,Wang,0.10562130177514793
+SVDB,run: later beats,2408,41,Wang,0.06690199335548172
+SVDB,couplet,822,39,Mondéjar,0.39659367396593675
+SVDB,isolated,8796,70,Mondéjar,0.479649840836744
+SVDB,run of 3 or more,2577,41,Mondéjar,0.6201008925106714
+SVDB,all S beats,12195,73,Mondéjar,0.503731037310373
+SVDB,run: first beat,169,41,Mondéjar,0.28994082840236685
+SVDB,run: later beats,2408,41,Mondéjar,0.6432724252491694
+SVDB,couplet,822,39,Saenz,0.17883211678832117
+SVDB,isolated,8796,70,Saenz,0.1467712596634834
+SVDB,run of 3 or more,2577,41,Saenz,0.05044625533566162
+SVDB,all S beats,12195,73,Saenz,0.12857728577285774
+SVDB,run: first beat,169,41,Saenz,0.10650887573964497
+SVDB,run: later beats,2408,41,Saenz,0.046511627906976744
+SVDB,couplet,822,39,Zhang-style,0.15930656934306572
+SVDB,isolated,8796,70,Zhang-style,0.1313494770350159
+SVDB,run of 3 or more,2577,41,Zhang-style,0.06948001552192472
+SVDB,all S beats,12195,73,Zhang-style,0.12015990159901599
+SVDB,run: first beat,169,41,Zhang-style,0.13609467455621302
+SVDB,run: later beats,2408,41,Zhang-style,0.0648048172757475
+SVDB,couplet,822,39,Alforja,0.4097323600973236
+SVDB,isolated,8796,70,Alforja,0.42483515234197367
+SVDB,run of 3 or more,2577,41,Alforja,0.11230112533954209
+SVDB,all S beats,12195,73,Alforja,0.3577736777367774
+SVDB,run: first beat,169,41,Alforja,0.23905325443786982
+SVDB,run: later beats,2408,41,Alforja,0.10340531561461794
+SVDB,couplet,822,39,"RR rule, t = 0.81",0.694647201946472
+SVDB,isolated,8796,70,"RR rule, t = 0.81",0.6821282401091405
+SVDB,run of 3 or more,2577,41,"RR rule, t = 0.81",0.36592937524253005
+SVDB,all S beats,12195,73,"RR rule, t = 0.81",0.6161541615416154
+SVDB,run: first beat,169,41,"RR rule, t = 0.81",0.48520710059171596
+SVDB,run: later beats,2408,41,"RR rule, t = 0.81",0.35755813953488375
+"INCART, other patients",couplet,54,8,Wang,0.225
+"INCART, other patients",isolated,713,32,Wang,0.2650070126227209
+"INCART, other patients",run of 3 or more,66,10,Wang,0.2909090909090909
+"INCART, other patients",all S beats,833,34,Wang,0.26446578631452583
+"INCART, other patients",run: first beat,12,10,Wang,0.3666666666666667
+"INCART, other patients",run: later beats,54,10,Wang,0.2740740740740741
+"INCART, patient P15",couplet,4,1,Wang,0.44999999999999996
+"INCART, patient P15",isolated,1105,2,Wang,0.7834389140271494
+"INCART, patient P15",run of 3 or more,16,2,Wang,0.17812499999999998
+"INCART, patient P15",all S beats,1125,2,Wang,0.7736444444444444
+"INCART, patient P15",run: first beat,4,2,Wang,0.23750000000000002
+"INCART, patient P15",run: later beats,12,2,Wang,0.15833333333333335
+"INCART, other patients",couplet,54,8,Mondéjar,0.4444444444444444
+"INCART, other patients",isolated,713,32,Mondéjar,0.8162692847124825
+"INCART, other patients",run of 3 or more,66,10,Mondéjar,0.36363636363636365
+"INCART, other patients",all S beats,833,34,Mondéjar,0.7563025210084033
+"INCART, other patients",run: first beat,12,10,Mondéjar,0.4166666666666667
+"INCART, other patients",run: later beats,54,10,Mondéjar,0.35185185185185186
+"INCART, patient P15",couplet,4,1,Mondéjar,0.25
+"INCART, patient P15",isolated,1106,2,Mondéjar,0.8182640144665461
+"INCART, patient P15",run of 3 or more,16,2,Mondéjar,0.75
+"INCART, patient P15",all S beats,1126,2,Mondéjar,0.8152753108348135
+"INCART, patient P15",run: first beat,4,2,Mondéjar,0.75
+"INCART, patient P15",run: later beats,12,2,Mondéjar,0.75
+"INCART, other patients",couplet,54,8,Saenz,0.5
+"INCART, other patients",isolated,713,32,Saenz,0.5063113604488079
+"INCART, other patients",run of 3 or more,66,10,Saenz,0.18181818181818182
+"INCART, other patients",all S beats,833,34,Saenz,0.4801920768307323
+"INCART, other patients",run: first beat,12,10,Saenz,0.25
+"INCART, other patients",run: later beats,54,10,Saenz,0.16666666666666666
+"INCART, patient P15",couplet,4,1,Saenz,0.0
+"INCART, patient P15",isolated,1106,2,Saenz,0.022603978300180832
+"INCART, patient P15",run of 3 or more,16,2,Saenz,0.375
+"INCART, patient P15",all S beats,1126,2,Saenz,0.027531083481349913
+"INCART, patient P15",run: first beat,4,2,Saenz,0.5
+"INCART, patient P15",run: later beats,12,2,Saenz,0.3333333333333333
+"INCART, other patients",couplet,54,8,Zhang-style,0.07407407407407407
+"INCART, other patients",isolated,713,32,Zhang-style,0.02244039270687237
+"INCART, other patients",run of 3 or more,66,10,Zhang-style,0.12121212121212122
+"INCART, other patients",all S beats,833,34,Zhang-style,0.03361344537815126
+"INCART, other patients",run: first beat,12,10,Zhang-style,0.25
+"INCART, other patients",run: later beats,54,10,Zhang-style,0.09259259259259259
+"INCART, patient P15",couplet,4,1,Zhang-style,0.0
+"INCART, patient P15",isolated,1106,2,Zhang-style,0.0867992766726944
+"INCART, patient P15",run of 3 or more,16,2,Zhang-style,0.1875
+"INCART, patient P15",all S beats,1126,2,Zhang-style,0.08792184724689166
+"INCART, patient P15",run: first beat,4,2,Zhang-style,0.0
+"INCART, patient P15",run: later beats,12,2,Zhang-style,0.25
+"INCART, other patients",couplet,54,8,Alforja,0.8009259259259259
+"INCART, other patients",isolated,713,32,Alforja,0.8269284712482469
+"INCART, other patients",run of 3 or more,66,10,Alforja,0.2765151515151515
+"INCART, other patients",all S beats,833,34,Alforja,0.7816326530612245
+"INCART, other patients",run: first beat,12,10,Alforja,0.4166666666666667
+"INCART, other patients",run: later beats,54,10,Alforja,0.24537037037037038
+"INCART, patient P15",couplet,4,1,Alforja,0.1625
+"INCART, patient P15",isolated,1106,2,Alforja,0.9403707052441229
+"INCART, patient P15",run of 3 or more,16,2,Alforja,0.1875
+"INCART, patient P15",all S beats,1126,2,Alforja,0.9269094138543518
+"INCART, patient P15",run: first beat,4,2,Alforja,0.25
+"INCART, patient P15",run: later beats,12,2,Alforja,0.16666666666666666
+"INCART, other patients",couplet,54,8,"RR rule, t = 0.81",0.9444444444444444
+"INCART, other patients",isolated,713,32,"RR rule, t = 0.81",0.9354838709677419
+"INCART, other patients",run of 3 or more,66,10,"RR rule, t = 0.81",0.9242424242424242
+"INCART, other patients",all S beats,833,34,"RR rule, t = 0.81",0.9351740696278511
+"INCART, other patients",run: first beat,12,10,"RR rule, t = 0.81",0.8333333333333334
+"INCART, other patients",run: later beats,54,10,"RR rule, t = 0.81",0.9444444444444444
+"INCART, patient P15",couplet,4,1,"RR rule, t = 0.81",0.75
+"INCART, patient P15",isolated,1106,2,"RR rule, t = 0.81",0.9945750452079566
+"INCART, patient P15",run of 3 or more,16,2,"RR rule, t = 0.81",0.875
+"INCART, patient P15",all S beats,1126,2,"RR rule, t = 0.81",0.9920071047957372
+"INCART, patient P15",run: first beat,4,2,"RR rule, t = 0.81",1.0
+"INCART, patient P15",run: later beats,12,2,"RR rule, t = 0.81",0.8333333333333334
