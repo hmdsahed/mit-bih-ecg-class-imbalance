@@ -1,0 +1,19 @@
+% Suggested text for the paper, notebook 44. NOT in the manuscript; for HMD to decide.
+
+% --- Contribution (would replace or join item 4) ---
+\item \textbf{Other splits.} We retrain the four reproductions on 25 other patient-disjoint divisions of the 44 records. With pooled S-F1 the division decides which method comes first; with mean per-record S-F1 the same method is first in 92\% of runs.
+
+% --- Methods ---
+\textbf{Other splits (exploratory, added last).} We drew 25 random divisions of the 44 records into two halves of 22, with records 201 and 202 kept together and at least 12 records with S beats in each half, and used each in both directions (50 runs). The four reproductions were retrained on every split under the strict protocol, with the settings chosen on DS1 and one training seed per run. The plan was fixed before any new split was run. The runs share the same records, so we report shares and ranges, not p-values.
+
+% --- Results ---
+\subsection{Would another split give another winner?}
+On DS1$\rightarrow$DS2, Wang 2020 has the highest pooled S-F1. Over the 50 runs, Mondéjar-Guerra 2019 was first in 38\%, Wang 2020 in 36\% and Alforja and Aban 2026 in 26\% (figure X). The pooled S-F1 of Wang 2020 alone ran from 0.16 to 0.73 (middle 95\% of runs), against a standard deviation of only 0.02 over training seeds on DS2. Much of this follows record 232: Wang 2020 averaged 0.50 when the record was tested and 0.23 when it was in the training half. By mean per-record S-F1, Alforja and Aban 2026 was first in 92\% of runs, and the order of the methods agreed better between splits (mean Kendall's $\tau$ 0.71 against 0.36). Of the 78 differences between the published values in table~\ref{tab:lit}, 70 are smaller than the change that the split alone typically makes to a difference between two of our methods (1.96 standard deviations, 0.37), and 64 if only splits that test record 232 are used. Saenz-Cogollo 2020 fell to a mean of 0.10 because its three features were ranked again on every training half; with the DS1 features kept it averaged 0.40. No method was then first in more than 38\% of runs by pooled S-F1, and the per-record result did not change.
+
+% --- Related work / discussion ---
+\citet{gorman2019} retrained published part-of-speech taggers on random splits and found that some published rankings did not hold. We see the same for pooled S-F1 on MIT-BIH.
+
+% --- Limitation ---
+The settings of each method were chosen on DS1 and kept, and DS1 records appear in the test halves.
+
+% Gorman K and Bedrick S 2019 We need to talk about standard splits Proc. 57th Annual Meeting of the Association for Computational Linguistics 2786--91 https://doi.org/10.18653/v1/P19-1267

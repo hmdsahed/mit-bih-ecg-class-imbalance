@@ -1,0 +1,25 @@
+method,"first, %",low,high,score,runs
+Wang 2020,36.0,24.0,48.0,pooled,all 50
+Mondéjar-Guerra 2019,38.0,30.0,46.0,pooled,all 50
+Saenz-Cogollo 2020,0.0,0.0,0.0,pooled,all 50
+Alforja & Aban 2026,26.0,16.0,36.0,pooled,all 50
+Wang 2020,60.0,40.0,80.0,pooled,232 tested
+Mondéjar-Guerra 2019,40.0,20.0,60.0,pooled,232 tested
+Saenz-Cogollo 2020,0.0,0.0,0.0,pooled,232 tested
+Alforja & Aban 2026,0.0,0.0,0.0,pooled,232 tested
+Wang 2020,12.0,0.0,24.0,pooled,232 in training
+Mondéjar-Guerra 2019,36.0,20.0,56.00000000000001,pooled,232 in training
+Saenz-Cogollo 2020,0.0,0.0,0.0,pooled,232 in training
+Alforja & Aban 2026,52.0,32.0,72.0,pooled,232 in training
+Wang 2020,4.0,0.0,10.0,per record,all 50
+Mondéjar-Guerra 2019,4.0,0.0,10.0,per record,all 50
+Saenz-Cogollo 2020,0.0,0.0,0.0,per record,all 50
+Alforja & Aban 2026,92.0,84.0,98.0,per record,all 50
+Wang 2020,4.0,0.0,12.0,per record,232 tested
+Mondéjar-Guerra 2019,8.0,0.0,20.0,per record,232 tested
+Saenz-Cogollo 2020,0.0,0.0,0.0,per record,232 tested
+Alforja & Aban 2026,88.0,76.0,100.0,per record,232 tested
+Wang 2020,4.0,0.0,12.0,per record,232 in training
+Mondéjar-Guerra 2019,0.0,0.0,0.0,per record,232 in training
+Saenz-Cogollo 2020,0.0,0.0,0.0,per record,232 in training
+Alforja & Aban 2026,96.0,88.0,100.0,per record,232 in training
