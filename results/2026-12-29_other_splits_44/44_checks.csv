@@ -1,0 +1,11 @@
+version,score,"Wang 2020, first %","Mondéjar-Guerra 2019, first %","Saenz-Cogollo 2020, first %","Alforja & Aban 2026, first %",tau,"gaps below split effect, of 78",limit,"same, 232 tested","limit, 232 tested","same, smallest pair"
+as planned,pooled,36.0,38.0,0.0,26.0,0.355,70.0,0.37119407110885744,64.0,0.31879799562127975,40.0
+as planned,per record,4.0,4.0,0.0,92.0,0.7105555555555556,,,,,
+"Saenz: features of DS1, k = 3",pooled,22.0,18.0,38.0,22.0,0.13222222222222224,67.0,0.33076356073660906,55.0,0.27378062464267794,39.0
+"Saenz: features of DS1, k = 3",per record,4.0,4.0,0.0,92.0,0.6044444444444446,,,,,
+"Saenz: features of DS1, k = 6",pooled,16.0,36.0,26.0,22.0,0.03555555555555556,71.0,0.3738133793387098,66.0,0.3221257933177741,40.0
+"Saenz: features of DS1, k = 6",per record,4.0,4.0,0.0,92.0,0.6083333333333334,,,,,
+"Saenz: ranked again, k = 6",pooled,24.0,36.0,16.0,24.0,0.0538888888888889,73.0,0.4031098877729079,72.0,0.3940383152064659,40.0
+"Saenz: ranked again, k = 6",per record,4.0,4.0,0.0,92.0,0.6200000000000001,,,,,
+without Saenz-Cogollo,pooled,36.0,38.0,,26.0,0.06666666666666665,72.0,0.3898418864560022,64.0,0.31590196264694137,40.0
+without Saenz-Cogollo,per record,4.0,4.0,,92.0,0.611111111111111,,,,,
